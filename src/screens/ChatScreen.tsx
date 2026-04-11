@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 //import axios from "axios";
 //import { ArrowUp, ArrowDown, Square, X } from "lucide-react"; // npm install lucide-react
-import { ArrowDown, ArrowUp,Square,Menu, PenSquare } from "lucide-react";
+import { ArrowDown, ArrowUp,Square} from "lucide-react";
 // --- MOCKED DEPENDENCIES ---
 // Replace these with your actual zustand stores and components
 const useAuthStore = () => ({ user: null, error: null, modal: false, setModal: () => {} });
@@ -36,7 +36,7 @@ const AuthGate = ({ isOpen, onClose }: any) => {
 };
 // ----------------------------
 
-const url = 'https://c3b4f1de898f.ngrok-free.app';
+//const url = 'https://c3b4f1de898f.ngrok-free.app';
 
 interface Message {
   role: string;
@@ -45,7 +45,7 @@ interface Message {
 
 // --- SEARCH TAB COMPONENT ---
 const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
-  const { user } = useAuthStore();
+  //const { user } = useAuthStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
 
@@ -58,12 +58,12 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
     }
   };
 
-  const handleFocus = () => {
+  /*const handleFocus = () => {
     if (!user) {
       setIsAuthOpen(true);
       textareaRef.current?.blur();
     }
-  };
+  };*/
 
   const onSend = () => {
     sendMessage();
@@ -113,14 +113,16 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
 
 // --- MAIN CHAT SCREEN COMPONENT ---
 export default function ChatScreen() {
-  const { subject, sessionId, fetchSessionById, reset } = useChatStore();
+  const { subject, 
+    //sessionId
+  } = useChatStore();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   
-  const { error, modal, setModal } = useAuthStore();
+  const { error, modal} = useAuthStore();
   
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -156,11 +158,11 @@ export default function ChatScreen() {
     setIsError(false);
 
     try {
-      const data = {
+      /*const data = {
         chat: { message: input, session_id: sessionId },
         user_id: { uid: "AudchXkDkpaC7eOkFJmNMH9ACP12" }
       };
-      /*
+      
       const response = await axios.post(`${url}/query/`, data, {
         headers: { "Content-Type": "application/json" }
       });
