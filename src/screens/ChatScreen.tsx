@@ -73,7 +73,7 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
   return (
     <div className="fixed bottom-0 left-0 right-0  
     bg-gradient-to-t from-white via-white dark:from-[#141414] dark:via-[#141414] 
-    to-transparent pt-6 pb-4 px-4 md:static md: ">
+    to-transparent pt-6 pb-4 px-4 md:static ">
       <div className="max-w-4xl mx-auto flex items-end gap-2">
         {/* Input Container */}
         <div className="flex-1 bg-white dark:bg-[#212121] rounded-3xl border-1 border-gray-300 dark:border-gray-700 focus-within:border-gray-300 dark:focus-within:border-gray-500 transition-colors shadow-sm relative flex items-end overflow-hidden">
