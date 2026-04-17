@@ -1,7 +1,7 @@
 import React, {useState, useEffect} from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { PenSquare, MessageSquare,Menu, XCircleIcon } from 'lucide-react';
-
+import { PenSquare, MessageSquare,Menu } from 'lucide-react';
+import myImage from "../assets/spiral.png"
 
 
 const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
@@ -23,6 +23,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
         const handleResize =()=>{
             if(window.innerWidth>=768){
                 setIsSidebarOpen(false);
+                
             }
         }
         window.addEventListener('resize',handleResize);
@@ -34,7 +35,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
             {/* Mobile sidebar overlay*/}
             {isSidebarOpen&&(
                 <div
-                className='fixed h-screen inset-0 bg-black/50 z-40 md:hidden'
+                className='fixed inset-0 h-screen bg-black/50 z-40 md:bg-transparent md:w-full'
                 onClick={()=>setIsSidebarOpen(false)}
                 aria-hidden='true'
                 />
@@ -45,14 +46,8 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
             className={`fixed flex flex-col inset-y-0 left-0 z-50 w-64 bg-gray-50 dark:bg-[#212121] border-r border-gray-200 dark:border-gray-800 transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0 md:flex-shrink-0 ${isSidebarOpen?'translate-x-0':"translate-x-full"}`}
             >
                 <div className="flex items-center justify-between h-16 px-4 border-b border-gray-200 dark:border-gray-800">
-                    <span className='font-semibold text-lg'> CBC-BOT</span>
-                    <button 
-                    className="md:hidden p-1"
-                    onClick={()=>setIsSidebarOpen(false)}
-                    
-                    >
-                        <XCircleIcon size={24}/>
-                    </button>
+                    <span className='font-sans font-bold text-lg text-black'> Singularity</span>
+                    <img  src={myImage}  alt='local' className='rounded-full object-cover w-16 h-16'/>
                 </div>
                 <nav className="p-4 space-y-2">
                     {/*New Chat Link*/}
@@ -60,46 +55,50 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
                     onClick={handleNewChat}
                     className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg transition-colors ${location.pathname==='/'?'bg-gray-200 dark:bg-[#414141]':'hover:bg-gray-100 dark:hover:bg-[#313131]'}`}
                     >
-                        <PenSquare size={18}/>
-                        <span className="font-medium">New Chat</span>
+                        <PenSquare size={18} color={'#000000'}/>
+                        <span className="font-sans font-regular text-black">New Chat</span>
                     </button>
                     {/*Chats History link*/}
                     <button
-                    onClick={()=>navigate("/Chats")}
+                    onClick={()=>navigate("/chats")}
                     className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg translation-colors ${location.pathname==='/chats'?'bg-gray-200 dark:bg-[#414141]':'hover:bg-gray-100 dark:hover:bg-[#313131]'}`}
                     >
-                        <MessageSquare size={18}/>
-                        <span className='font-medium'>Chats</span>
+                        <MessageSquare size={18} color={'#000000'}/>
+                        <span className='font-regular text-black'>Chats</span>
                     </button>
                 </nav>
             </aside>
             )}
+            {/*large screen sidebar*/}
+            
             {/* Main Content Area */}
-            <main className='flex-1 flex-col min-w-0 w-full h-screen'>
+            <main className='flex flex-col min-w-0 w-full h-screen md:flex-row'>
                 {/*Header*/}
                 <header
-                className='fixed top-0 left-0 right-0 w-full pt-6 pb-4 px-4 h-16 flex items-center justify-between px-4 lg:px-8 bg-transparent z-50'
+                className={`fixed top-0 left-0 right-0 w-full pt-6 pb-4 px-4 h-16 flex items-center justify-between px-4 bg-transparent z-50 
+                md:static md:flex-col md:items-start md:justify-start md:py-4 md:px-4 md:w-[5%] md:bg-transparent ${isSidebarOpen?'md:hidden':''} md:h-full`}
                 >
                     <div className='flex items-center gap-3'>
                         {!isSidebarOpen&&(
                         <button
-                        className='md:hidden p-2 -ml-2 text-gray-600 dark:text-gray-300'
+                        className='text-gray-900 dark:text-gray-300'
                         onClick={()=> setIsSidebarOpen(true)}
                         >
-                            <Menu size={24}/>
+                            <Menu size={24} color={'#000000'}/>
                         </button>
                         )}
                     </div>
                     {/*Header Right Icon*/}
                     <button
                     onClick={handleNewChat}
-                    className='p-2 tex-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition'
+                    className='text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition md:mt-5 md:hidden'
                     >
-                        <PenSquare size={20}/>
+                        <PenSquare size={20}  color={'#000000'}/>
                     </button>
                 </header>
+                
                 {/*Screen content (outlet equivalent)*/}
-                <div className='flex-1 overflow-hidden h-full min-h-0'>
+                <div className='flex-1 pt-16 min-h-0 md:pt-0'>
                     {children}
                 </div>
             </main>

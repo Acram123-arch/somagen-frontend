@@ -71,10 +71,12 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 w-full bg-gradient-to-t from-white via-white dark:from-[#141414] dark:via-[#141414] to-transparent pt-6 pb-4 px-4">
+    <div className="fixed bottom-0 left-0 right-0  
+    bg-gradient-to-t from-white via-white dark:from-[#141414] dark:via-[#141414] 
+    to-transparent pt-6 pb-4 px-4 md:static md: ">
       <div className="max-w-4xl mx-auto flex items-end gap-2">
         {/* Input Container */}
-        <div className="flex-1 bg-gray-100 dark:bg-[#212121] rounded-3xl border border-transparent dark:border-gray-700 focus-within:border-gray-300 dark:focus-within:border-gray-500 transition-colors shadow-sm relative flex items-end overflow-hidden">
+        <div className="flex-1 bg-white dark:bg-[#212121] rounded-3xl border-1 border-gray-300 dark:border-gray-700 focus-within:border-gray-300 dark:focus-within:border-gray-500 transition-colors shadow-sm relative flex items-end overflow-hidden">
           <textarea
             ref={textareaRef}
             value={input}
@@ -99,7 +101,7 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
           className={`h-[52px] w-[52px] rounded-full flex items-center justify-center transition-colors ${
             input.trim() 
               ? "bg-gray-900 text-white dark:bg-white dark:text-black hover:opacity-80" 
-              : "bg-gray-200 text-gray-400 dark:bg-[#212121] dark:text-gray-600 cursor-not-allowed"
+              : "bg-gray-400 text-white dark:bg-white dark:text-gray-600 cursor-not-allowed"
           }`}
         >
           {loading ? <Square size={18} fill="currentColor" /> : <ArrowUp size={30} />}
@@ -187,7 +189,8 @@ export default function ChatScreen() {
 
   return (
   
-    <div className="flex flex-col h-full w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 font-sans relative overflow-hidden">
+    <div className="flex flex-col h-full w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 
+    font-sans relative overflow-hidden">
       
       {/* Offline/Error Modal */}
       {error && modal && (
@@ -210,7 +213,7 @@ export default function ChatScreen() {
         onScroll={handleScroll}
         className={`flex-1 overflow-y-auto w-full px-4 md:px-8 pb-36 ${isEmpty ? 'flex items-center justify-center' : ''}`}
       >
-        <div className="w-full max-w-4xl mx-auto flex flex-col pt-6 mx-w-full">
+        <div className="w-full max-w-4xl mx-auto flex flex-col pt-6 mx-w-full ">
           {isEmpty ? (
             <Welcome />
           ) : (
@@ -222,7 +225,7 @@ export default function ChatScreen() {
                     <div 
                       className={`max-w-[85%] md:max-w-[75%] px-5 py-3 rounded-2xl ${
                         isUser 
-                          ? "bg-gray-100 dark:bg-[#2f2f2f] text-black dark:text-white rounded-br-sm" 
+                          ? "bg-gray-100 dark:bg-[#2f2f2f] text-black text-left break-words dark:text-white rounded-br-sm" 
                           : "bg-transparent text-gray-900 dark:text-gray-100"
                       }`}
                     >
@@ -250,7 +253,9 @@ export default function ChatScreen() {
       {showScrollBottom && (
         <button 
           onClick={scrollToBottom}
-          className="absolute bottom-28 right-6 md:right-auto md:left-1/2 md:-ml-6 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 p-2 rounded-full shadow-lg border border-gray-200 dark:border-gray-700 z-40 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+          className="absolute bottom-28 left-1/2 md:bottom-28 md:right-28 md:right-auto md:left-1/2 md:-ml-6 bg-white dark:bg-gray-800 text-gray-800 
+          dark:text-gray-200 p-2 rounded-full shadow-lg border border-gray-200 dark:border-gray-700 z-40 hover:bg-gray-50 
+          dark:hover:bg-gray-700 transition"
         >
           <ArrowDown size={20} />
         </button>
