@@ -1,8 +1,8 @@
 import React, {useState, useEffect} from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { PenSquare, MessageSquare,Menu } from 'lucide-react';
-import myImage from "../assets/spiral.png"
-
+//import myImage from "../assets/spiral.png"
+import {CircleDot} from 'lucide-react';
 
 const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -43,28 +43,31 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
             {/* Mobile Sidebar (Drawer)*/}
             {isSidebarOpen&&(
             <aside
-            className={`fixed flex flex-col inset-y-0 left-0 z-50 w-64 bg-gray-50 dark:bg-[#212121] border-r border-gray-200 dark:border-gray-800 transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0 md:flex-shrink-0 ${isSidebarOpen?'translate-x-0':"translate-x-full"}`}
+            className={`fixed flex flex-col inset-y-0 left-0 z-50 w-64 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 
+                dark:border-gray-800 transform transition-transform duration-300 ease-in-out md:relative 
+                md:translate-x-0 md:flex-shrink-0 ${isSidebarOpen?'translate-x-0':"translate-x-full"}`}
             >
-                <div className="flex items-center justify-between h-16 px-4 border-b border-gray-200 dark:border-gray-800">
-                    <span className='font-sans font-bold text-lg text-black'> Singularity</span>
-                    <img  src={myImage}  alt='local' className='rounded-full object-cover w-16 h-16'/>
+                <div className="flex items-center justify-start h-16 px-4 border-b border-gray-200 dark:border-gray-800">
+                    <CircleDot size={30} strokeWidth={4} className='text-black dark:text-white'/>
+                    <span className='ml-4 font-sans font-bold text-lg text-black dark:text-white'> Singularity</span>
+                    
                 </div>
                 <nav className="p-4 space-y-2">
                     {/*New Chat Link*/}
                     <button
                     onClick={handleNewChat}
-                    className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg transition-colors ${location.pathname==='/'?'bg-gray-200 dark:bg-[#414141]':'hover:bg-gray-100 dark:hover:bg-[#313131]'}`}
+                    className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg transition-colors ${location.pathname==='/'?'bg-gray-200 dark:bg-gray-600':'hover:bg-gray-100 dark:hover:dark:bg-gray-600'}`}
                     >
-                        <PenSquare size={18} color={'#000000'}/>
-                        <span className="font-sans font-regular text-black">New Chat</span>
+                        <PenSquare size={18} className='text-black dark:text-gray-200'/>
+                        <span className="font-sans font-regular text-black dark:text-gray-200">New Chat</span>
                     </button>
                     {/*Chats History link*/}
                     <button
                     onClick={()=>navigate("/chats")}
-                    className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg translation-colors ${location.pathname==='/chats'?'bg-gray-200 dark:bg-[#414141]':'hover:bg-gray-100 dark:hover:bg-[#313131]'}`}
+                    className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg translation-colors ${location.pathname==='/chats'?'bg-gray-200 dark:bg-gray-600':'hover:bg-gray-100 dark:hover:dark:bg-gray-700'}`}
                     >
-                        <MessageSquare size={18} color={'#000000'}/>
-                        <span className='font-regular text-black'>Chats</span>
+                        <MessageSquare size={18} className='text-black dark:text-gray-200'/>
+                        <span className='font-sans font-regular text-black dark:text-gray-200'>Chats</span>
                     </button>
                 </nav>
             </aside>
@@ -84,7 +87,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
                         className='text-gray-900 dark:text-gray-300'
                         onClick={()=> setIsSidebarOpen(true)}
                         >
-                            <Menu size={24} color={'#000000'}/>
+                            <Menu size={24} className='text-gray-700 dark:text-white'/>
                         </button>
                         )}
                     </div>
@@ -93,7 +96,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
                     onClick={handleNewChat}
                     className='text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition md:mt-5 md:hidden'
                     >
-                        <PenSquare size={20}  color={'#000000'}/>
+                        <PenSquare size={20}  className='text-gray-700 dark:text-white'/>
                     </button>
                 </header>
                 

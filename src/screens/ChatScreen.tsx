@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 //import axios from "axios";
 //import { ArrowUp, ArrowDown, Square, X } from "lucide-react"; // npm install lucide-react
-import { ArrowDown, ArrowUp,Square} from "lucide-react";
+import { ArrowDown, ArrowUp,Square, X} from "lucide-react";
+import AuthGate from "../components/authSheet";
+
 // --- MOCKED DEPENDENCIES ---
 // Replace these with your actual zustand stores and components
 const useAuthStore = () => ({ user: null, error: null, modal: false, setModal: () => {} });
@@ -20,20 +22,7 @@ const ErrorComp = ({ retry }: { retry: () => void }) => (
   <button onClick={retry} className="text-red-500 text-sm underline mt-1">Error. Click to retry.</button>
 );
 const Subjects = () => <div>Subjects Component</div>;
-const AuthGate = ({ isOpen, onClose }: any) => {
-  if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-xl w-full max-w-sm relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-gray-500">
-          {/*<X size={20} />*/}
-        </button>
-        <h2 className="text-lg font-bold dark:text-white">Sign In Required</h2>
-        <p className="text-gray-500 dark:text-gray-400 mt-2">Please log in to use the chat.</p>
-      </div>
-    </div>
-  );
-};
+
 // ----------------------------
 
 //const url = 'https://c3b4f1de898f.ngrok-free.app';
@@ -45,7 +34,7 @@ interface Message {
 
 // --- SEARCH TAB COMPONENT ---
 const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
-  //const { user } = useAuthStore();
+  const { user } = useAuthStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
 
@@ -58,12 +47,12 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
     }
   };
 
-  /*const handleFocus = () => {
+  const handleFocus = () => {
     if (!user) {
       setIsAuthOpen(true);
       textareaRef.current?.blur();
     }
-  };*/
+  };
 
   const onSend = () => {
     sendMessage();
@@ -76,12 +65,14 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
     to-transparent pt-6 pb-4 px-4 md:static ">
       <div className="max-w-4xl mx-auto flex items-end gap-2">
         {/* Input Container */}
-        <div className="flex-1 bg-white dark:bg-[#212121] rounded-3xl border-1 border-gray-300 dark:border-gray-700 focus-within:border-gray-300 dark:focus-within:border-gray-500 transition-colors shadow-sm relative flex items-end overflow-hidden">
+        <div className="flex-1 bg-white dark:bg-black/5 rounded-3xl border border-gray-300 
+        dark:border-gray-300 focus:border-gray-300 dark:focus:border-gray-500 transition-colors 
+        shadow-sm relative flex items-end overflow-hidden">
           <textarea
             ref={textareaRef}
             value={input}
             onChange={handleInput}
-            //onFocus={handleFocus}
+            onFocus={handleFocus}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
@@ -89,7 +80,8 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
               }
             }}
             placeholder="Ask anything..."
-            className="w-full bg-transparent max-h-[200px] min-h-[52px] py-3.5 px-6 outline-none text-gray-900 dark:text-gray-100 resize-none overflow-y-auto"
+            className="w-full bg-transparent max-h-[200px] min-h-[45px] py-3.5 px-6 outline-none 
+            text-gray-900 dark:text-gray-100 resize-none overflow-y-auto"
             rows={1}
           />
         </div>
@@ -98,13 +90,13 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
         <button
           disabled={!input.trim()}
           onClick={onSend}
-          className={`h-[52px] w-[52px] rounded-full flex items-center justify-center transition-colors ${
+          className={`h-[45px] w-[45px] rounded-full flex items-center justify-center transition-colors ${
             input.trim() 
               ? "bg-gray-900 text-white dark:bg-white dark:text-black hover:opacity-80" 
-              : "bg-gray-400 text-white dark:bg-white dark:text-gray-600 cursor-not-allowed"
+              : "bg-gray-400 text-white dark:bg-indigo-400 dark:text-white cursor-not-allowed"
           }`}
         >
-          {loading ? <Square size={18} fill="currentColor" /> : <ArrowUp size={30} />}
+          {loading ? <Square size={18} fill="currentColor" strokeWidth={3}/> : <ArrowUp size={30} strokeWidth={3} />}
         </button>
       </div>
       
