@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 //import axios from "axios";
 //import { ArrowUp, ArrowDown, Square, X } from "lucide-react"; // npm install lucide-react
-import { ArrowDown, ArrowUp,Square, X} from "lucide-react";
+import { ArrowDown, ArrowUp,Square} from "lucide-react";
 import AuthGate from "../components/authSheet";
 
 // --- MOCKED DEPENDENCIES ---
