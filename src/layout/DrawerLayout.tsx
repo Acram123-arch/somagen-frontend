@@ -3,10 +3,10 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { PenSquare, MessageSquare,Menu } from 'lucide-react';
 //import myImage from "../assets/spiral.png"
 import {CircleDot} from 'lucide-react';
-
+import { useChatStore } from '../components/state';
 const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-    
+    const {setSubject} = useChatStore();   
 
     const navigate = useNavigate();
     const location = useLocation();
@@ -55,7 +55,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
                 <nav className="p-4 space-y-2">
                     {/*New Chat Link*/}
                     <button
-                    onClick={handleNewChat}
+                    onClick={()=>{handleNewChat(),setSubject('')}}
                     className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg transition-colors ${location.pathname==='/'?'bg-gray-200 dark:bg-gray-600':'hover:bg-gray-100 dark:hover:dark:bg-gray-600'}`}
                     >
                         <PenSquare size={18} className='text-black dark:text-gray-200'/>

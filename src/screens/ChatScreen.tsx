@@ -3,7 +3,11 @@ import React, { useState, useRef, useEffect } from "react";
 //import { ArrowUp, ArrowDown, Square, X } from "lucide-react"; // npm install lucide-react
 import { ArrowDown, ArrowUp,Square} from "lucide-react";
 import AuthGate from "../components/authSheet";
+import LLMResponseRenderer from "../utils/textParser";
+import Welcome from "../components/welcome";
+import Error from "../components/error";
 
+import Loading from "../components/loading";
 // --- MOCKED DEPENDENCIES ---
 // Replace these with your actual zustand stores and components
 const useAuthStore = () => ({ user: null, error: null, modal: false, setModal: () => {} });
@@ -15,13 +19,14 @@ const useChatStore = () => ({
   fetchSessionById: () => {},
   reset: () => {}
 });
-const ParsText = ({ children }: { children: React.ReactNode }) => <span >{children}</span>;
-const Welcome = () => <div className="text-center text-gray-500 my-10">Welcome! Ask me anything.</div>;
-const Loading = () => <div className="text-sm text-gray-400 mt-1">AI is typing...</div>;
-const ErrorComp = ({ retry }: { retry: () => void }) => (
+
+//const Loading = () => <div className="text-sm text-gray-400 mt-1">AI is typing...</div>;
+/*const ErrorComp = ({ retry }: { retry: () => void }) => (
+  <>
   <button onClick={retry} className="text-red-500 text-sm underline mt-1">Error. Click to retry.</button>
-);
-const Subjects = () => <div>Subjects Component</div>;
+  </>
+);*/
+//const Subjects = () => <div>Subjects Component</div>;
 
 // ----------------------------
 
@@ -107,7 +112,7 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
 
 // --- MAIN CHAT SCREEN COMPONENT ---
 export default function ChatScreen() {
-  const { subject, 
+  const { 
     //sessionId
   } = useChatStore();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -170,12 +175,12 @@ export default function ChatScreen() {
     }
   };
 
-  const retry = async () => {
+  /*const retry = async () => {
     // Retry logic utilizing the last user message
     sendMessage(); 
-  };
+  };*/
 
-  if (!subject) return <Subjects />;
+  //if (!subject) return <Subjects />;
 
   const isEmpty = messages.length === 0;
 
@@ -221,7 +226,7 @@ export default function ChatScreen() {
                           : "bg-transparent text-gray-900 dark:text-gray-100"
                       }`}
                     >
-                      <ParsText>{item.text}</ParsText>
+                      <LLMResponseRenderer content={item.text}/>
                     </div>
 
                     {/* Loading & Error States (Appended to latest AI spot) */}
@@ -229,7 +234,7 @@ export default function ChatScreen() {
                       <div className="w-full text-left mt-2 pl-4"><Loading /></div>
                     )}
                     {!isUser && isError && !loading && index === messages.length - 1 && (
-                      <div className="w-full text-left mt-2 pl-4"><ErrorComp retry={retry} /></div>
+                      <div className="w-full text-left mt-2 pl-4"><Error sendMessage={sendMessage}/></div>
                     )}
                   </div>
                 );
