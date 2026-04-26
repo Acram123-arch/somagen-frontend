@@ -230,8 +230,8 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
                 <button
                 disabled={!input.trim()}
                 onClick={onSend}
-                className={`h-[40px] w-[40px] rounded-full flex items-center mr-3 mt-2 ml-[90%] md:ml-[93%] justify-center items-center transition-colors ${
-                    input.trim() 
+                className={`h-[40px] w-[40px] rounded-full flex items-center md:mr-5 mt-2 ml-[82%] md:ml-[93%] justify-center items-center transition-colors ${
+                    input.trim()
                     ? "bg-gray-900 text-white dark:bg-white dark:text-black hover:opacity-80" 
                     : "bg-gray-400 text-white dark:text-gray-400 dark:bg-transparent border-2 border-gray-400 dark:text-white cursor-not-allowed"
                 }`}
@@ -247,7 +247,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
     className='bg-gray-300 dark:bg-gray-800 w-[95%] mt-8 rounded-2xl mr-3 gap-3 flex flex-col items-center
     justify-center'
     >
-        <span className='font-[sans-serif] font-bold mt-3 text-2xl text-gray-900 dark:text-white'>Here's why you should give it a try:</span>
+        <span className='font-[sans-serif] font-bold mt-3 text-2xl text-gray-900 w-[80%] dark:text-white'>Here's why you should give it a try:</span>
         <p className='font-[sans-serif] font-regular text-center w-[80%] text-gray-900 dark:text-white text'>
             Are you struggling with homework, preparing for exams, or just curious about certain concepts? Singularity AI 
             provides interactive tutoring that adapts to your unique learning style. Dive deep into your particular concepts with instant
