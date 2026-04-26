@@ -4,7 +4,7 @@ export default function FAQ() {
   // We store the index of the currently open dropdown. 
   // Set it to 0 so the first item is open by default.
     //const [openIndexes, setOpenIndexes] = useState([-1]);
-    const [openIndex, setOpenIndex] = useState(0)
+    const [openIndex, setOpenIndex] = useState<number | null>(0);
 
     const faqs = [
         {
@@ -29,9 +29,9 @@ export default function FAQ() {
         }
     ];
 
-    const handleToggle = ({id}:any) => {
+    const handleToggle = (id: number) => {
         // If clicking the already open item, close it (set to null). Otherwise, open the clicked item.
-        setOpenIndex((prev)=> (prev === id ? 0: id));
+        setOpenIndex((prev)=> (prev === id ? null: id));
         console.log("clicked button of index:",id)
         /* setOpenIndexes((prev)=>{
             if (prev.includes(index)){
@@ -57,7 +57,7 @@ export default function FAQ() {
                         className={`flex items-center w-full p-3 transition-colors duration-300 focus:outline-none ${
                         isOpen 
                             ? 'bg-gray-600 dark:bg-[#181533] rounded-t-xl' // Darker background when open
-                            : 'bg-gray-600 bg-[#1e193b] rounded-xl hover:bg-[#231d45]' // Closed background
+                            : 'bg-gray-600 dark:bg-[#1e193b] rounded-xl hover:bg-[#231d45]' // Closed background
                         }`}
                     >
                         <div className="flex-1 text-center text-white text-[1.1rem] leading-snug pr-2">
@@ -80,7 +80,7 @@ export default function FAQ() {
                     {/* Dropdown Body / Answer */}
                     {/* The grid-rows transition creates the smooth expanding animation */}
                     <div
-                        className={`overflow-hidden transition-all duration-300 eas-in-out ${
+                        className={`overflow-hidden transition-all duration-300 ease-in-out ${
                         isOpen ? 'max-h-40 opacity-100 translate-y-0' : 'max-h-0 opacity-0 translate-y-2'
                         }`}
                     >

@@ -4,6 +4,9 @@ import { PenSquare, MessageSquare,Menu } from 'lucide-react';
 //import myImage from "../assets/spiral.png"
 import {CircleDot} from 'lucide-react';
 import { useChatStore } from '../components/state';
+
+
+
 const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const {setSubject} = useChatStore();   
@@ -31,7 +34,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
 
 
     return(
-        <div className='flex w-full bg-white dark:bg-[#141414]' text-gray-900 dark:text-gray-100 font-sans overflow-hidden>
+        <div className='flex w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 font-sans'>
             {/* Mobile sidebar overlay*/}
             {isSidebarOpen&&(
                 <div

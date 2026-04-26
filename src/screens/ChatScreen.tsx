@@ -38,7 +38,7 @@ interface Message {
 }
 
 // --- SEARCH TAB COMPONENT ---
-const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
+const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty }: any) => {
   const { user } = useAuthStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -65,14 +65,15 @@ const SearchTab = ({ input, setInput, sendMessage, loading }: any) => {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0  
+    <div className={!isEmpty?`fixed bottom-0 left-0 right-0  
     bg-gradient-to-t from-white via-white dark:from-[#141414] dark:via-[#141414] 
-    to-transparent pt-6 pb-4 px-4 md:static ">
+    to-transparent pt-6 pb-4 px-4 md:static`:`hidden`}
+    >
       <div className="max-w-4xl mx-auto flex items-end gap-2">
         {/* Input Container */}
         <div className="flex-1 bg-white dark:bg-black/5 rounded-3xl border border-gray-300 
         dark:border-gray-300 focus:border-gray-300 dark:focus:border-gray-500 transition-colors 
-        shadow-sm relative flex items-end overflow-hidden">
+        shadow-sm relative flex items-end overflow-hidden ">
           <textarea
             ref={textareaRef}
             value={input}
@@ -186,8 +187,8 @@ export default function ChatScreen() {
 
   return (
   
-    <div className="flex flex-col h-full w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 
-    font-sans relative overflow-hidden">
+  <div className={`flex flex-col ${isEmpty?'min-h-screen':'h-full'} w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 
+    font-sans relative overflow-hidden`}>
       
       {/* Offline/Error Modal */}
       {error && modal && (
@@ -212,7 +213,13 @@ export default function ChatScreen() {
       >
         <div className="w-full max-w-4xl mx-auto flex flex-col pt-6 mx-w-full ">
           {isEmpty ? (
-            <Welcome />
+            <Welcome 
+            input={input} 
+            setInput={setInput} 
+            sendMessage={sendMessage} 
+            loading={loading} 
+            isEmpty={isEmpty}
+            />
           ) : (
             <div className="flex flex-col gap-6">
               {messages.map((item, index) => {
@@ -264,6 +271,7 @@ export default function ChatScreen() {
         setInput={setInput} 
         sendMessage={sendMessage} 
         loading={loading} 
+        isEmpty={isEmpty}
       />
     </div>
 
