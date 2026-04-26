@@ -1,13 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useChatStore } from './state'; // Ensure this path is correct for your project
-
+import { Square, Send, FileQuestionMark } from 'lucide-react';
+import AuthGate from "../components/authSheet";
+import { useAuthStore } from './state';
+import FAQ from './faqs';
 const data = [
     { label: 'Electricity', value: '1' },
     { label: 'Magnetism in Matter', value: '2' },
     { label: 'Sound Waves', value: '3' },
 ];
 
-const Welcome = () => {
+const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
     const { subject } = useChatStore();
     
     // UI State
@@ -43,9 +46,33 @@ const Welcome = () => {
     const filteredData = data.filter((item) =>
         item.label.toLowerCase().includes(searchTerm.toLowerCase())
     );
+    const { user } = useAuthStore();
+        const textareaRef = useRef<HTMLTextAreaElement>(null);
+        const [isAuthOpen, setIsAuthOpen] = useState(false);
+        
+        // Auto-resize textarea function
+        const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+            setInput(e.target.value);
+            if (textareaRef.current) {
+                textareaRef.current.style.height = "auto";
+                textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+            }
+        };
+        
+        const handleFocus = () => {
+            if (!user) {
+                setIsAuthOpen(true);
+                textareaRef.current?.blur();
+            }
+        };
+        
+        const onSend = () => {
+            sendMessage();
+            if (textareaRef.current) textareaRef.current.style.height = "auto"; // Reset height
+        };
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-full w-full 
+        <div className="flex flex-col items-center justify-center min-h-screen w-full 
         bg-transparent dark:bg-black/5 transition-colors duration-300 font-[Poppins]">
         
         {/* Header Section */}
@@ -59,14 +86,19 @@ const Welcome = () => {
         </div>
 
         {/* Action Section */}
-        <div className="w-[90%] max-w-2xl flex flex-col items-start min-h-[30vh]">
+        <div className="w-[90%] max-w-2xl flex flex-col items-center min-h-[30vh]">
             {!showQuizOptions ? (
             <button
                 onClick={() => setShowQuizOptions(true)}
-                className="py-2 px-10 bg-gray-300 dark:bg-gray-600 text-gray-900 dark:text-white rounded-full 
-                font-[sans-serif] font-regular text-sm sm:text-base hover:bg-gray-400 transition-all active:scale-95"
+                className="py-5 px-5 bg-gray-300 dark:bg-gray-600 rounded-2xl justify-start items-start
+                hover:bg-gray-400 transition-all active:scale-95"
             >
-                Quiz me
+                <FileQuestionMark size={22} className='text-gray-900 dark:text-white' strokeWidth={2}/>
+                <span className=' font-[sans-serif] font-regular text-sm sm:text-base 
+                text-gray-900 dark:text-white'
+                >
+                    Quiz me
+                </span>
             </button>
             ) : (
             <div className="w-full max-w-md space-y-4">
@@ -77,7 +109,7 @@ const Welcome = () => {
                 {/* Dropdown Trigger Box */}
                 <div
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="min-h-[3rem] w-full bg-[#dfdfdf] dark:bg-[#141414] border 
+                    className="min-h-[3rem] w-[95%] bg-[#dfdfdf] dark:bg-[#141414] border 
                     border-transparent dark:border-[#a5a4a4] rounded-md px-3 py-2 flex 
                     flex-wrap gap-2 items-center cursor-pointer transition-colors"
                 >
@@ -110,11 +142,12 @@ const Welcome = () => {
 
                 {/* Dropdown List */}
                 {isDropdownOpen && (
-                    <div className="absolute z-10 w-full mt-1 bg-white dark:bg-[#1f1f1f] 
+                    <div className="absolute z-10 w-[95%] mt-1 bg-white dark:bg-[#1f1f1f] 
                     border border-gray-200 dark:border-gray-700 rounded-md shadow-lg overflow-hidden">
                     
                     {/* Search Input inside Dropdown */}
-                    <div className="p-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#141414]">
+                    <div className="p-2 border-b border-gray-200 dark:border-gray-700 
+                    bg-gray-50 dark:bg-[#141414]">
                         <input
                         type="text"
                         placeholder="Search..."
@@ -156,17 +189,74 @@ const Welcome = () => {
                 <input
                 type="text"
                 placeholder="Extra info..."
-                className=" font-[sans-serif] w-full h-12 bg-[#dfdfdf] dark:bg-[#141414] 
-                text-gray-800 
-                dark:text-white placeholder-gray-500 dark:placeholder-gray-400  px-4 rounded-md border 
-                border-transparent dark:border-[#a5a4a4] outline-none focus:ring 
+                className=" font-[sans-serif] w-[95%] mr-5 h-12 bg-[#dfdfdf] dark:bg-[#141414] 
+                text-gray-800 dark:text-white placeholder-gray-500 dark:placeholder-gray-400  
+                px-4 rounded-md border border-transparent dark:border-[#a5a4a4] outline-none focus:ring 
                 focus:ring-gray-300 transition-all text-base"
                 />
                 
             </div>
             )}
         </div>
-        </div>
+        {/*chat Area text input */}
+
+        <div className="bg-gray-300 dark:bg-gray-800
+        rounded-xl border dark:border-gray-300 border-gray-500
+        to-transparent w-[96%] md:w-[95%] h-30 mr-3"
+        >
+            <div className=" items gap-2">
+                {/* Input Container */}
+                <div className="flex-1 bg-gradient w-[98%] h-15 mt-1 ml-1 rounded 
+                overflow-y-auto no-scrollbar ">
+                <textarea
+                    ref={textareaRef}
+                    value={input}
+                    onChange={handleInput}
+                    onFocus={handleFocus}
+                    onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        onSend();
+                    }
+                    }}
+                    placeholder="Ask anything..."
+                    className=" font-[sans-serif] w-full bg-transparent max-h-[200px] min-h-[45px] py-3.5 px-6 outline-none 
+                    text-gray-900 dark:text-gray-100 resize-none overflow-hidden"
+                    rows={1}
+                />
+                </div>
+
+                {/* Send Button */}
+                <button
+                disabled={!input.trim()}
+                onClick={onSend}
+                className={`h-[40px] w-[40px] rounded-full flex items-center mr-3 mt-2 ml-[90%] md:ml-[93%] justify-center items-center transition-colors ${
+                    input.trim() 
+                    ? "bg-gray-900 text-white dark:bg-white dark:text-black hover:opacity-80" 
+                    : "bg-gray-400 text-white dark:text-gray-400 dark:bg-transparent border-2 border-gray-400 dark:text-white cursor-not-allowed"
+                }`}
+                >
+                {loading ? <Square size={18} fill="currentColor" strokeWidth={2}/> : <Send size={20} strokeWidth={2} />}
+                </button>
+            </div>
+        
+        <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+    </div>
+    {/*Extra information*/}
+    <div 
+    className='bg-gray-300 dark:bg-gray-800 w-[95%] mt-8 rounded-2xl mr-3 gap-3 flex flex-col items-center
+    justify-center'
+    >
+        <span className='font-[sans-serif] font-bold mt-3 text-2xl text-gray-900 dark:text-white'>Here's why you should give it a try:</span>
+        <p className='font-[sans-serif] font-regular text-center w-[80%] text-gray-900 dark:text-white text'>
+            Are you struggling with homework, preparing for exams, or just curious about certain concepts? Singularity AI 
+            provides interactive tutoring that adapts to your unique learning style. Dive deep into your particular concepts with instant
+            access to expert knowledge, detailed explanations, and step-by-step guidance on complex concepts.
+        </p>
+        <span className='font-[sans-serif] w-[80%] text-gray-900 dark:text-white font-semibold'>SINGULARITY FAQs - HOW IT WORKS & WHAT YOU CAN DO</span>
+        <FAQ/>
+    </div>
+    </div>
     );
     };
 
