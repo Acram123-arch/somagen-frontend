@@ -34,7 +34,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
 
 
     return(
-        <div className='flex w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 font-sans'>
+        <div className='flex w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 font-sans h-full'>
             {/* Mobile sidebar overlay*/}
             {isSidebarOpen&&(
                 <div
@@ -46,7 +46,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
             {/* Mobile Sidebar (Drawer)*/}
             {isSidebarOpen&&(
             <aside
-            className={`fixed flex flex-col inset-y-0 left-0 z-50 w-64 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 
+            className={`fixed flex flex-col min-h-full inset-y-0 left-0 z-50 w-64 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 
                 dark:border-gray-800 transform transition-transform duration-300 ease-in-out md:relative 
                 md:translate-x-0 md:flex-shrink-0 ${isSidebarOpen?'translate-x-0':"translate-x-full"}`}
             >

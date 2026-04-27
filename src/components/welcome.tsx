@@ -72,7 +72,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
         };
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen w-full 
+        <div className="flex flex-col items-center justify-center h-full w-full 
         bg-transparent dark:bg-black/5 transition-colors duration-300 font-[Poppins]">
         
         {/* Header Section */}
@@ -86,7 +86,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
         </div>
 
         {/* Action Section */}
-        <div className="w-[90%] max-w-2xl flex flex-col items-center min-h-[30vh]">
+        <div className="w-[90%] max-w-2xl flex flex-col items-center mb-6">
             {!showQuizOptions ? (
             <button
                 onClick={() => setShowQuizOptions(true)}
@@ -202,11 +202,11 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
 
         <div className="bg-gray-300 dark:bg-gray-800
         rounded-xl border dark:border-gray-300 border-gray-500
-        to-transparent w-[96%] md:w-[95%] h-30 mr-3"
+        to-transparent w-[96%] md:w-[95%] h-30 mr-3 relative"
         >
-            <div className=" items gap-2">
+            <div className=" flex flex-col p-2 items gap-2">
                 {/* Input Container */}
-                <div className="flex-1 bg-gradient w-[98%] h-15 mt-1 ml-1 rounded 
+                <div className="flex-1 bg-gradient rounded 
                 overflow-y-auto no-scrollbar ">
                 <textarea
                     ref={textareaRef}
@@ -220,7 +220,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
                     }
                     }}
                     placeholder="Ask anything..."
-                    className=" font-[sans-serif] w-full bg-transparent max-h-[200px] min-h-[45px] py-3.5 px-6 outline-none 
+                    className=" font-[sans-serif] w-full bg-transparent max-h-[200px] min-h-[45px] py-3 pl-4 pr-14 outline-none 
                     text-gray-900 dark:text-gray-100 resize-none overflow-hidden"
                     rows={1}
                 />
@@ -230,7 +230,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
                 <button
                 disabled={!input.trim()}
                 onClick={onSend}
-                className={`h-[40px] w-[40px] rounded-full flex items-center md:mr-5 mt-2 ml-[82%] md:ml-[93%] justify-center items-center transition-colors ${
+                className={`h-[40px] w-[40px] rounded-full flex items-center mr-1 absolute bottom-2 right-2 shrink-0 justify-center items-center transition-colors ${
                     input.trim()
                     ? "bg-gray-900 text-white dark:bg-white dark:text-black hover:opacity-80" 
                     : "bg-gray-400 text-white dark:text-gray-400 dark:bg-transparent border-2 border-gray-400 dark:text-white cursor-not-allowed"
@@ -244,16 +244,16 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
     </div>
     {/*Extra information*/}
     <div 
-    className='bg-gray-300 dark:bg-gray-800 w-[95%] mt-8 rounded-2xl mr-3 gap-3 flex flex-col items-center
+    className='bg-gray-300 dark:bg-gray-800 w-[98%] mt-15 rounded-2xl mr-3 gap-3 flex flex-col items-center
     justify-center'
     >
-        <span className='font-[sans-serif] font-bold mt-3 text-2xl text-gray-900 w-[80%] dark:text-white'>Here's why you should give it a try:</span>
-        <p className='font-[sans-serif] font-regular text-center w-[80%] text-gray-900 dark:text-white text'>
+        <span className='font-[sans-serif] font-bold mt-3 text-2xl text-gray-900 w-[90%] dark:text-white'>Here's why you should give it a try:</span>
+        <p className='font-[sans-serif] font-regular text-center w-[90%] text-gray-900 dark:text-white text'>
             Are you struggling with homework, preparing for exams, or just curious about certain concepts? Singularity AI 
             provides interactive tutoring that adapts to your unique learning style. Dive deep into your particular concepts with instant
             access to expert knowledge, detailed explanations, and step-by-step guidance on complex concepts.
         </p>
-        <span className='font-[sans-serif] w-[80%] text-gray-900 dark:text-white font-semibold'>SINGULARITY FAQs - HOW IT WORKS & WHAT YOU CAN DO</span>
+        <span className='font-[sans-serif] w-[90%] text-gray-900 dark:text-white font-semibold'>SINGULARITY FAQs - HOW IT WORKS & WHAT YOU CAN DO</span>
         <FAQ/>
     </div>
     </div>

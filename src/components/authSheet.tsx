@@ -51,28 +51,28 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                 <X size={24} className="text-gray-900 dark:text-gray-300" />
             </button>
 
-            <h2 className="mt-4 text-3xl font-extrabold text-gray-900 dark:text-white leading-tight max-w-[280px]">
+            <h2 className="font-[sans-serif] mt-4 text-3xl font-extrabold text-gray-900 dark:text-white leading-tight max-w-[280px]">
                 Keep track of your journey!
             </h2>
-            <p className="mt-4 text-sm text-gray-600 dark:text-gray-300 max-w-[320px] leading-relaxed">
+            <p className="font-[sans-serif] mt-4 text-sm text-gray-600 dark:text-gray-300 max-w-[320px] leading-relaxed">
                 Track what you learned, test what you know. Learn difficult concepts faster, easier. Sign in to sync across devices and get the most from your features.
             </p>
 
             <button 
             onClick={openSignin}
-            className="mt-8 w-32 bg-indigo-700 hover:bg-[#4a02c7] text-white h-10
+            className="font-[sans-serif] mt-8 w-32 bg-indigo-700 hover:bg-[#4a02c7] text-white h-10
             rounded-full font-semibold transition-colors flex items-center justify-center"
             >
                 Sign in
             </button>
 
-            <p className="mt-6 text-sm text-gray-600 dark:text-gray-300 top-3">
+            <p className="font-[sans-serif] mt-6 text-sm text-gray-600 dark:text-gray-300 top-3">
                 Don't have an account?
             </p>
 
             <button 
             onClick={openSignUp}
-            className="mt-2 text-indigo-700 dark:text-indigo-300 font-semibold hover:underline"
+            className="mt-2 font-[sans-serif] text-indigo-700 dark:text-indigo-300 font-semibold hover:underline"
             >
                 Sign up for free
             </button>

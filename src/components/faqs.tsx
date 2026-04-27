@@ -49,7 +49,7 @@ export default function FAQ() {
             const isOpen = openIndex===item.id;
 
             return (
-                <div key={item.id} className="flex flex-col w-[80%]">
+                <div key={item.id} className="flex flex-col w-full">
                 
                 {/* Dropdown Header */}
                     <button

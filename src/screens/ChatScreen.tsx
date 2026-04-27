@@ -187,7 +187,7 @@ export default function ChatScreen() {
 
   return (
   
-  <div className={`flex flex-col ${isEmpty?'min-h-screen':'h-full'} w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 
+  <div className={`flex flex-col ${isEmpty?'min-h-full':'h-full'} w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 
     font-sans relative overflow-hidden`}>
       
       {/* Offline/Error Modal */}
@@ -254,7 +254,7 @@ export default function ChatScreen() {
       </div>
 
       {/* Scroll to Bottom Button */}
-      {showScrollBottom && (
+      {showScrollBottom && !isEmpty&&(
         <button 
           onClick={scrollToBottom}
           className="absolute bottom-28 left-1/2 md:bottom-28 md:right-28 md:right-auto md:left-1/2 md:-ml-6 bg-white dark:bg-gray-800 text-gray-800 
