@@ -72,11 +72,11 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
         };
 
     return (
-        <div className="flex flex-col items-center justify-center h-full w-full 
-        bg-transparent dark:bg-black/5 transition-colors duration-300 font-[Poppins]">
+        <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full pt-5
+        bg-transparent dark:bg-black/5 transition-colors duration-300 font-[sans-serif]">
         
         {/* Header Section */}
-        <div className="w-[90%] max-w-2xl flex flex-col items-center justify-center mb-8">
+        <div className="w-full px-4 max-w-2xl flex flex-col items-center justify-center mb-8">
             <h2 className="text-2xl sm:text-xl font-semibold text-gray-900 dark:text-white mb-2">
             Hello! 👊
             </h2>
@@ -202,7 +202,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
 
         <div className="bg-gray-300 dark:bg-gray-800
         rounded-xl border dark:border-gray-300 border-gray-500
-        to-transparent w-[96%] md:w-[95%] h-30 mr-3 relative"
+        to-transparent w-[96%] md:w-[95%] min-h-30 mr-3 relative"
         >
             <div className=" flex flex-col p-2 items gap-2">
                 {/* Input Container */}
@@ -220,7 +220,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
                     }
                     }}
                     placeholder="Ask anything..."
-                    className=" font-[sans-serif] w-full bg-transparent max-h-[200px] min-h-[45px] py-3 pl-4 pr-14 outline-none 
+                    className=" font-[sans-serif] w-full bg-transparent max-h-[80px] min-h-[45px] py-3 pl-4 pr-14 outline-none 
                     text-gray-900 dark:text-gray-100 resize-none overflow-hidden"
                     rows={1}
                 />
@@ -244,7 +244,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
     </div>
     {/*Extra information*/}
     <div 
-    className='bg-gray-300 dark:bg-gray-800 w-[98%] mt-15 rounded-2xl mr-3 gap-3 flex flex-col items-center
+    className='bg-gray-300 dark:bg-gray-800 w-[98%] mt-13 rounded-2xl mr-3 gap-3 flex flex-col items-center
     justify-center'
     >
         <span className='font-[sans-serif] font-bold mt-3 text-2xl text-gray-900 w-[90%] dark:text-white'>Here's why you should give it a try:</span>

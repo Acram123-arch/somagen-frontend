@@ -209,9 +209,9 @@ export default function ChatScreen() {
       <div 
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className={`flex-1 overflow-y-auto w-full px-4 md:px-8 pb-36 ${isEmpty ? 'flex items-center justify-center' : ''}`}
+        className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-36 ${isEmpty ? 'flex items-center justify-center' : ''}`}
       >
-        <div className="w-full max-w-4xl mx-auto flex flex-col pt-6 mx-w-full ">
+        <div className="w-full max-w-4xl mx-auto flex flex-col pt-5 mx-w-full h-full ">
           {isEmpty ? (
             <Welcome 
             input={input} 
@@ -221,7 +221,7 @@ export default function ChatScreen() {
             isEmpty={isEmpty}
             />
           ) : (
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-6 pb-10">
               {messages.map((item, index) => {
                 const isUser = item.role === "user";
                 return (

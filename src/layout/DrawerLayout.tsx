@@ -38,7 +38,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
             {/* Mobile sidebar overlay*/}
             {isSidebarOpen&&(
                 <div
-                className='fixed inset-0 h-screen bg-black/50 z-40 md:bg-transparent md:w-full'
+                className='fixed inset-0 h-screen bg-black/50 z-40 md:bg-transparent md:w-full md:items-stretch'
                 onClick={()=>setIsSidebarOpen(false)}
                 aria-hidden='true'
                 />
@@ -46,7 +46,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
             {/* Mobile Sidebar (Drawer)*/}
             {isSidebarOpen&&(
             <aside
-            className={`fixed flex flex-col min-h-full inset-y-0 left-0 z-50 w-64 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 
+            className={`fixed flex flex-col inset-y-0 left-0 z-50 w-64 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 
                 dark:border-gray-800 transform transition-transform duration-300 ease-in-out md:relative 
                 md:translate-x-0 md:flex-shrink-0 ${isSidebarOpen?'translate-x-0':"translate-x-full"}`}
             >
@@ -78,11 +78,11 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
             {/*large screen sidebar*/}
             
             {/* Main Content Area */}
-            <main className='flex flex-col min-w-0 w-full h-screen md:flex-row'>
+            <main className='flex flex-1 min-w-0 w-full h-screen md:flex-row'>
                 {/*Header*/}
                 <header
-                className={`fixed top-0 left-0 right-0 w-full pt-6 pb-4 px-4 h-16 flex items-center justify-between px-4 bg-transparent z-50 
-                md:static md:flex-col md:items-start md:justify-start md:py-4 md:px-4 md:w-[5%] md:bg-transparent ${isSidebarOpen?'md:hidden':''} md:h-full`}
+                className={`fixed top-0 left-0 right-0 w-full h-16 flex items-center justify-between px-4 bg-transparent z-50 
+                md:static md:flex-col md:items-start md:justify-start md:py-4 md:px-4 md:w-auto md:bg-transparent ${isSidebarOpen?'md:hidden':''} md:h-full`}
                 >
                     <div className='flex items-center gap-3'>
                         {!isSidebarOpen&&(
@@ -104,7 +104,7 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
                 </header>
                 
                 {/*Screen content (outlet equivalent)*/}
-                <div className='flex-1 pt-16 min-h-0 md:pt-0'>
+                <div className='flex flex-col flex-1 min-h-0 md:pt-0 w-full'>
                     {children}
                 </div>
             </main>
