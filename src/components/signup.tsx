@@ -39,7 +39,7 @@ export default function CreateUserSheet({ isOpen, onClose }: Props) {
         transform transition-transform duration-300 sm:translate-y-0" >
         
         {/*explain*/}
-            <div className='hidden sm:block flex-1 flex-col w-[40%] bg-gradient-to-r from-slate-900 
+            <div className='hidden sm:block flex-1 flex-col w-[40%] bg-linear-45 from-slate-900 
             via-slate-900 to-pink-900 h-full'>
                 <p className='text-gray-300 md:p-3 font-[sans-serif] text-md font-bold'>Join Singularity for free</p>
                 <p className='text-gray-300 text-md font-[sans-serif]'>Discover how we help students get better grades.</p>
