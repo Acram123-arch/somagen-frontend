@@ -6,12 +6,12 @@ import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
 import Error from "../components/error";
-
+import { useChatStore } from "../components/state";
 import Loading from "../components/loading";
 // --- MOCKED DEPENDENCIES ---
 // Replace these with your actual zustand stores and components
 const useAuthStore = () => ({ user: null, error: null, modal: false, setModal: () => {} });
-const useChatStore = () => ({
+/*const useChatStore = () => ({
   subject: "General",
   sessionId: "54bdc755-03de-43c7-8ea1-e3267f27f757",
   messages: [],
@@ -19,7 +19,7 @@ const useChatStore = () => ({
   fetchSessionById: () => {},
   reset: () => {}
 });
-
+*/
 //const Loading = () => <div className="text-sm text-gray-400 mt-1">AI is typing...</div>;
 /*const ErrorComp = ({ retry }: { retry: () => void }) => (
   <>
@@ -114,9 +114,10 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty }: any) => {
 // --- MAIN CHAT SCREEN COMPONENT ---
 export default function ChatScreen() {
   const { 
-    //sessionId
+    messages,
   } = useChatStore();
-  const [messages, setMessages] = useState<Message[]>([]);
+  const setMessages = useChatStore((state)=>state.setMessages)
+  //const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
@@ -152,7 +153,7 @@ export default function ChatScreen() {
     if (!input.trim()) return;
 
     const userMessage: Message = { role: "user", text: input };
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages([...messages, userMessage]);
     setLoading(true);
     setInput("");
     setIsError(false);

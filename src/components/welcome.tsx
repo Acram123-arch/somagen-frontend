@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useChatStore } from './state'; // Ensure this path is correct for your project
-import { Square, Send, FileQuestionMark } from 'lucide-react';
+import { Square, FileQuestionMark, ArrowUp } from 'lucide-react';
 import AuthGate from "../components/authSheet";
 import { useAuthStore } from './state';
 import FAQ from './faqs';
@@ -202,7 +202,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
 
         <div className="bg-gray-300 dark:bg-gray-800
         rounded-xl border dark:border-gray-300 border-gray-500
-        to-transparent w-[96%] md:w-[95%] min-h-30 mr-3 relative"
+        to-transparent w-[96%] md:w-[95%] min-h-40 mr-3 relative"
         >
             <div className=" flex flex-col p-2 items gap-2">
                 {/* Input Container */}
@@ -221,7 +221,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
                     }}
                     placeholder="Ask anything..."
                     className=" font-[sans-serif] w-full bg-transparent max-h-[80px] min-h-[45px] py-3 pl-4 pr-14 outline-none 
-                    text-gray-900 dark:text-gray-100 resize-none overflow-hidden"
+                    text-gray-900 dark:text-gray-100 resize-none"
                     rows={1}
                 />
                 </div>
@@ -236,7 +236,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
                     : "bg-gray-400 text-white dark:text-gray-400 dark:bg-transparent border-2 border-gray-400 dark:text-white cursor-not-allowed"
                 }`}
                 >
-                {loading ? <Square size={18} fill="currentColor" strokeWidth={2}/> : <Send size={20} strokeWidth={2} />}
+                {loading ? <Square size={18} fill="currentColor" strokeWidth={3}/> : <ArrowUp size={20} strokeWidth={3} />}
                 </button>
             </div>
         

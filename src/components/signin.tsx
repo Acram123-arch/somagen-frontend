@@ -34,7 +34,7 @@ export default function AuthSheet({isOpen,onClose}:Props){
     
     return(
         <div
-        className="fixed inset-0 z-[50] flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
+        className="fixed inset-0 z-[50] flex items-center justify-center bg-black/30 backdrop-blur-sm"
         >
             <div
             className="bg-white dark:bg-gray-600 w-full h-full

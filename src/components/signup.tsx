@@ -12,6 +12,7 @@ export default function CreateUserSheet({ isOpen, onClose }: Props) {
     const [lastName, setLastName] = useState("");
     const [phone, setPhone] = useState("");
     const [password, setPassword] = useState("");
+    const [EducLevel, setEducLevel] = useState("");
 
     const prefix = "+256";
 
@@ -29,18 +30,18 @@ export default function CreateUserSheet({ isOpen, onClose }: Props) {
     ]
     return (
     <div 
-    className={`fixed inset-0 z-[110] flex items-end items-stretch 
-        p-0 sm:p-4 bg-black/50 backdrop-blur-sm transition-all duration-300 ${
+    className={`fixed inset-0 z-[110] flex items-stretch 
+        p-0 bg-black/50 backdrop-blur-sm transition-all duration-300 ${
         isOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
     }`}
     >
-        <div className="bg-white dark:bg-gray-600 w-full h-full
-        flex overflow-y-auto items-stretch
-        transform transition-transform duration-300 sm:translate-y-0" >
+        <div className="bg-white dark:bg-gray-600 w-full min-h-0
+        flex flex-row items-stretch overflow-y-auto transform transition-transform 
+        duration-300 sm:translate-y-0" >
         
         {/*explain*/}
-            <div className='hidden sm:block flex-1 flex-col w-[40%] bg-linear-45 from-slate-900 
-            via-slate-900 to-pink-900 h-full'>
+            <div className='hidden sm:block flex-1 flex-col bg-linear-45 from-slate-900 
+            via-slate-900 to-pink-900 min-h-full'>
                 <p className='text-gray-300 md:p-3 font-[sans-serif] text-md font-bold'>Join Singularity for free</p>
                 <p className='text-gray-300 text-md font-[sans-serif]'>Discover how we help students get better grades.</p>
                 <ul className='space-y-4'>
@@ -55,14 +56,14 @@ export default function CreateUserSheet({ isOpen, onClose }: Props) {
                 </ul>
             </div>
         {/*sing up content*/}
-        <div className='bg-transparent h-full flex-1'>
+        <div className='bg-transparent min-h-full flex-1'>
         {/* Close Button */}
         <button 
         onClick={onClose}
-        className="absolute top-3 right-2 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 
+        className="absolute top-3 right-3 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 
         transition-colors"
         >
-            <X size={24} className="text-gray-600 dark:text-gray-300" />
+            <X size={24} className="text-gray-600 dark:text-gray-300 " />
         </button>
 
         <h2 className="text-3xl font-sans font-bold text-center text-gray-900 dark:text-white mt-2 mb-6 p-4 md:p-5">
@@ -116,6 +117,21 @@ export default function CreateUserSheet({ isOpen, onClose }: Props) {
                 if (phone === "") setPhone(prefix);
             }}
             onChange={handlePhoneChange}
+            className="font-[sans-serif] w-full h-12 border border-gray-300 dark:border-gray-700 rounded-lg px-4 
+            focus:ring focus:ring-gray-300 outline-none bg-white dark:bg-[#2a2a2a] text-gray-900 
+            dark:text-white placeholder-gray-400"
+            />
+        </div>
+          {/* Education Level */}
+        <div className="flex flex-col justify-start items-start w-[90%]">
+            <label className=" font-[sans-serif] text-sm font-light text-gray-900 dark:text-gray-200 mb-1 ml-1">
+                Level of Education*
+            </label>
+            <input
+            type="text"
+            placeholder="Enter last name :"
+            value={EducLevel}
+            onChange={(e) => setEducLevel(e.target.value)}
             className="font-[sans-serif] w-full h-12 border border-gray-300 dark:border-gray-700 rounded-lg px-4 
             focus:ring focus:ring-gray-300 outline-none bg-white dark:bg-[#2a2a2a] text-gray-900 
             dark:text-white placeholder-gray-400"

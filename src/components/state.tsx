@@ -179,7 +179,10 @@ interface AuthState {
     setModal: (modal: boolean) => void;
     resetError: () => void;
     signInWithPhoneNumber: (phoneNumber: string, recaptchaContainerId?: string) => Promise<void>;
+    isSideBarOpen:boolean;
+    setIsSideBarOpen:(isOpen:boolean)=>void
 }
+
 
 export const useAuthStore = create<AuthState>((set, get) => ({
     modal: false,
@@ -189,11 +192,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     confirm: null,
     user: null,
     initialization: true,
+    isSideBarOpen:false,
     
     setUser: (user) => set({ user }),
     setCode: (code) => set({ code }),
     resetError: () => set({ error: null }),
     setModal: (modal) => set({ modal }),
+    // OpenSiderBar
+    setIsSideBarOpen:(isOpen:boolean)=>set({isSideBarOpen:isOpen}),
 
     // confirm code
     confirmCode: async () => {
