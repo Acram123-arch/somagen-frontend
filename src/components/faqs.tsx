@@ -9,8 +9,8 @@ export default function FAQ() {
     const faqs = [
         {
         id:0,
-        question: "What can the AI Tutor help me with?",
-        answer: "It guides you step by step through problems, explains concepts in plain language, and gives practice prompts so you learn the process—not just the final answer."
+        question: "What can the Singularity AI help me with?",
+        answer: "It guides you step by step through problems, explains concepts in plain language, and gives practice questions so you learn the process—not just the final answer."
         },
         {
         id:1,
@@ -24,8 +24,8 @@ export default function FAQ() {
         },
         {
         id:3,
-        question: "Can it balance chemical equations?",
-        answer: "Yes, it can safely guide you through balancing equations and understanding stoichiometry."
+        question: "Can it provide standard scenario questions?",
+        answer: "Yes, it can provide scenario questions as required by UNEB and score guides."
         }
     ];
 
@@ -56,11 +56,11 @@ export default function FAQ() {
                         onClick={()=>handleToggle(item.id)}
                         className={`flex items-center w-full p-3 transition-colors duration-300 focus:outline-none ${
                         isOpen 
-                            ? 'bg-gray-600 dark:bg-[#181533] rounded-t-xl' // Darker background when open
-                            : 'bg-gray-600 dark:bg-[#1e193b] rounded-xl hover:bg-[#231d45]' // Closed background
+                            ? 'bg-gray-500 dark:bg-[#181533] rounded-t-xl' // Darker background when open
+                            : 'bg-gray-500 dark:bg-[#1e193b] rounded-xl hover:bg-gray-600 dark:hover:bg-[#231d45]' // Closed background
                         }`}
                     >
-                        <div className="flex-1 text-center text-white text-[1.1rem] leading-snug pr-2">
+                        <div className="flex-1 text-center text-sm text-white text-[1.1rem] leading-snug pr-2">
                         {item.question}
                         </div>
                         
@@ -85,7 +85,7 @@ export default function FAQ() {
                         }`}
                     >
                         <div className=" bg-gray-400 dark:bg-[#2a2652] text-[#ffffff] dark:text-[#e2e1ec] p-5 text-[1.05rem] 
-                        leading-relaxed rounded-b-xl border-t border-[#1e193b]/50 text-left">
+                        leading-relaxed rounded-b-xl border-t border-[#1e193b]/50 text-left text-sm">
                             {item.answer}
                         </div>
                     </div>

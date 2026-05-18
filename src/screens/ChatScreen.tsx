@@ -6,11 +6,13 @@ import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
 import Error from "../components/error";
-import { useChatStore } from "../components/state";
+import { useChatStore,useAuthStore } from "../components/state";
 import Loading from "../components/loading";
+import api from "../services/api";
+
 // --- MOCKED DEPENDENCIES ---
 // Replace these with your actual zustand stores and components
-const useAuthStore = () => ({ user: null, error: null, modal: false, setModal: () => {} });
+//const useAuthStore = () => ({ user: null, error: null, modal: false, setModal: () => {} });
 /*const useChatStore = () => ({
   subject: "General",
   sessionId: "54bdc755-03de-43c7-8ea1-e3267f27f757",
@@ -99,7 +101,7 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty }: any) => {
           className={`h-[45px] w-[45px] rounded-full flex items-center justify-center transition-colors ${
             input.trim() 
               ? "bg-gray-900 text-white dark:bg-white dark:text-black hover:opacity-80" 
-              : "bg-gray-400 text-white dark:bg-indigo-400 dark:text-white cursor-not-allowed"
+              : "bg-gray-400 text-white dark:bg-white dark:text-black cursor-not-allowed"
           }`}
         >
           {loading ? <Square size={18} fill="currentColor" strokeWidth={3}/> : <ArrowUp size={30} strokeWidth={3} />}
@@ -113,17 +115,20 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty }: any) => {
 
 // --- MAIN CHAT SCREEN COMPONENT ---
 export default function ChatScreen() {
-  const { 
-    messages,
-  } = useChatStore();
-  const setMessages = useChatStore((state)=>state.setMessages)
+  const messages = useChatStore((state)=>state.messages);
+  const addMessage = useChatStore((state)=>state.addMessage);
+  const fetchSessionById = useChatStore((state)=>state.fetchSessionById)
+  const sessionId = useChatStore((state)=>state.sessionId)
+  const setSessionId = useChatStore((state)=>state.setSessionId)
+  const isInitialLoading = useChatStore((state)=>state.isInitialLoading)
+  //const setMessages = useChatStore((state)=>state.setMessages)
+
   //const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   
-  const { error, modal} = useAuthStore();
   
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -149,27 +154,35 @@ export default function ChatScreen() {
     setShowScrollBottom(!isNearBottom);
   };
 
+  useEffect(()=>{
+    if(sessionId){
+      fetchSessionById(sessionId);
+    }
+  },[sessionId,messages.length,fetchSessionById]);
+
   const sendMessage = async () => {
     if (!input.trim()) return;
 
     const userMessage: Message = { role: "user", text: input };
-    setMessages([...messages, userMessage]);
+    addMessage(userMessage);
     setLoading(true);
     setInput("");
     setIsError(false);
+    //const sessionId = "9e7b3596-06ec-4860-8ef5-bf62a856f202"
 
     try {
-      /*const data = {
-        chat: { message: input, session_id: sessionId },
+      const data = {
+        chat: { message: input, session_id: sessionId||null },
         user_id: { uid: "AudchXkDkpaC7eOkFJmNMH9ACP12" }
       };
       
-      const response = await axios.post(`${url}/query/`, data, {
+      const response = await api.post(`/query/`, data, {
         headers: { "Content-Type": "application/json" }
       });
-      */
-      //const aiMessage: Message = { role: "agent", text: response.data.final_response };
-      //setMessages((prev) => [...prev, aiMessage]);
+      //console.log("API Response:", response.data.answer);
+      const aiMessage: Message = { role: "agent", text: response.data.answer };
+      setSessionId(response.data.session_id);
+      addMessage(aiMessage);
     } catch (err: any) {
       setIsError(true);
     } finally {
@@ -177,34 +190,27 @@ export default function ChatScreen() {
     }
   };
 
-  /*const retry = async () => {
+  const retry = async () => {
     // Retry logic utilizing the last user message
-    sendMessage(); 
-  };*/
+    try{
+      sendMessage(); 
+    }
+    finally{
+      setLoading(false)
+    }
+    
+  };
 
   //if (!subject) return <Subjects />;
 
-  const isEmpty = messages.length === 0;
+  const isEmpty =!isInitialLoading && messages.length === 0;
 
   return (
   
-  <div className={`flex flex-col ${isEmpty?'min-h-full':'h-full'} w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 
-    font-sans relative overflow-hidden`}>
-      
-      {/* Offline/Error Modal */}
-      {error && modal && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-sm rounded-2xl p-6 shadow-2xl relative">
-            <button /*onClick={() => setModal(false)}*/ className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 dark:hover:text-white">
-              {/*<X size={24} />*/}
-            </button>
-            <h3 className="text-xl font-bold mt-2 text-center">Heads up, you are offline</h3>
-            <p className="text-gray-500 dark:text-gray-400 mt-3 text-center text-sm">
-              Some features may not work correctly. {error}
-            </p>
-          </div>
-        </div>
-      )}
+  <div 
+  key={sessionId}
+  className={`flex flex-col ${isEmpty?'min-h-full':'h-full'} w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 
+    font-sans relative overflow-hidden rounded`}>
 
       {/* Chat Area Container */}
       <div 
@@ -212,7 +218,7 @@ export default function ChatScreen() {
         onScroll={handleScroll}
         className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-36 ${isEmpty ? 'flex items-center justify-center' : ''}`}
       >
-        <div className="w-full max-w-4xl mx-auto flex flex-col pt-5 mx-w-full h-full ">
+        <div className="w-full max-w-4xl mx-auto flex pt-5 mx-w-full h-full ">
           {isEmpty ? (
             <Welcome 
             input={input} 
@@ -222,31 +228,33 @@ export default function ChatScreen() {
             isEmpty={isEmpty}
             />
           ) : (
-            <div className="flex flex-col gap-6 pb-10">
+            <div className="w-full flex flex-col gap-6 pb-10">
               {messages.map((item, index) => {
                 const isUser = item.role === "user";
                 return (
-                  <div key={index + item.text} className={`flex w-full ${isUser ? "justify-end" : "justify-start"}`}>
+                  <>
+                  <div key={index + item.text} className={`w-full flex  ${isUser ? "justify-end" : "justify-start"}`}>
                     <div 
-                      className={`max-w-[85%] md:max-w-[75%] px-5 py-3 rounded-2xl ${
+                      className={`max-w-[85%] text-sm md:max-w-[75%] px-5 py-3 rounded-2xl ${
                         isUser 
-                          ? "bg-gray-100 dark:bg-[#2f2f2f] text-black text-left break-words dark:text-white rounded-br-sm" 
-                          : "bg-transparent text-gray-900 dark:text-gray-100"
+                          ? "bg-gray-100 dark:bg-[#2f2f2f] text-black text-left break-words dark:text-white rounded-tr-sm" 
+                          : "bg-transparent  text-left text-sm text-gray-900 dark:text-gray-100"
                       }`}
                     >
                       <LLMResponseRenderer content={item.text}/>
                     </div>
-
-                    {/* Loading & Error States (Appended to latest AI spot) */}
-                    {!isUser && loading && index === messages.length - 1 && (
+                  </div>
+                  {/* Loading & Error States (Appended to latest AI spot) */}
+                    {loading && index === messages.length - 1 && (
                       <div className="w-full text-left mt-2 pl-4"><Loading /></div>
                     )}
-                    {!isUser && isError && !loading && index === messages.length - 1 && (
-                      <div className="w-full text-left mt-2 pl-4"><Error sendMessage={sendMessage}/></div>
+                    {isError && !loading && index === messages.length - 1 && (
+                      <div className="w-full text-left mt-2 pl-4"><Error sendMessage={retry}/></div>
                     )}
-                  </div>
+                  </>
                 );
               })}
+              
               {/* Dummy div to scroll to */}
               <div ref={messagesEndRef} className="h-4" /> 
             </div>

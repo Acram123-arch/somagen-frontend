@@ -2,30 +2,31 @@ import { useNavigate } from "react-router-dom"
 import {useEffect, useState} from 'react';
 import {Trash2, MoreVertical} from "lucide-react";
 
-const useChatStore = ()=>({
-    sessions:[
-        {id:"session-alpha"},
-        {id:"session-beta"}
-    ],
-    fetchAllSessions:()=>{},
-    setSessionId:(id:string)=>console.log(id)
-})
+import { useChatStore } from "../components/state";
 
 
 const Chats = ()=>{
+    const fetchAllSessions = useChatStore((state)=>state.fetchAllSessions);
+    const isInitialLoading = useChatStore((state)=>state.isInitialLoading);
+    useEffect(() => { 
+    const unsubscribe = fetchAllSessions();
+
+    return () => {
+        if (unsubscribe) unsubscribe();
+    };
+}, [fetchAllSessions]);
 
     const navigate = useNavigate();
-    const {sessions, fetchAllSessions,setSessionId}  = useChatStore();
+    const sessions = useChatStore((state)=>state.sessions);
+    
+    const setActiveSessionId =  useChatStore((state)=>state.setActiveSessionId);
 
     //track chats's dropdown menu is open
     const [activeChatId, setACtiveChatId] = useState<string|null>(null);
 
-    useEffect(()=>{
-        fetchAllSessions();
-    },[fetchAllSessions]);
-
+    
     const handleOpenChat  = (id:string)=>{
-        setSessionId(id);
+        setActiveSessionId(id);
         navigate("/");
     };
 
@@ -97,7 +98,7 @@ const Chats = ()=>{
                         </div>
                     ))
                 }
-                {sessions.length === 0 &&(
+                {!isInitialLoading && sessions.length === 0 &&(
                     <div className="text-center mt-10 text-gray-500">No active chat sessions found</div>
                 )}
             </div>

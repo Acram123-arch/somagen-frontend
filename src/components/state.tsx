@@ -2,15 +2,15 @@ import { create } from 'zustand';
 // Import your initialized Firebase instances (You need to create this file)
 import {db, auth} from '../utils/firebase'
 import { 
-  collection, 
-  doc, 
-  onSnapshot, 
-  getDoc 
+    collection, 
+    doc, 
+    onSnapshot, 
+    getDoc 
 } from "firebase/firestore";
 import { 
-  signOut as firebaseSignOut, 
-  signInWithPhoneNumber,  
-  RecaptchaVerifier 
+    signOut as firebaseSignOut, 
+    signInWithPhoneNumber,  
+    RecaptchaVerifier 
 } from "firebase/auth";
 
 import type {User, ConfirmationResult} from 'firebase/auth';
@@ -37,76 +37,26 @@ interface Session {
 }
 
 // .......................................
-// SESSION STORE
-// .......................................
-
-interface SessionStore {
-    messages: EventMessage[];
-    unsubscribe: null | (() => void);
-    subscribeToSession: (sessionId: string) => void;
-    clearMessages: () => void;
-}
-
-export const useSessionStore = create<SessionStore>((set, get) => ({
-    messages: [],
-    unsubscribe: null,
-
-    subscribeToSession: (sessionId) => {
-        // unsubscribe previous listener
-        const prev = get().unsubscribe;
-        if (prev) prev();
-
-        // Web SDK modular syntax
-        const unsub = onSnapshot(doc(db, "cbc_tutor_sessions", sessionId), (docSnap) => {
-            try {
-                if (!docSnap.exists()) {
-                    set({ messages: [] });
-                    return;
-                }
-
-                const data = docSnap.data();
-                const events: FirestoreEvent[] = data?.events || [];
-
-                // transform events 
-                const messages: EventMessage[] = events.map((ev: any) => {
-                    const parts = ev?.content?.parts || [];
-                    const text = parts.filter((p: any) => p && typeof p.text === 'string').map((p: any) => p.text).join("\n");
-                    return {
-                        role: ev?.author ?? "agent",
-                        text: text.trim(),
-                    };
-                }).filter(m => m.text.trim().length > 0);
-
-                set({ messages });
-            } catch (error) {
-                console.error("Error Message", error);
-                set({ messages: [] });
-            }
-        });
-        
-        set({ unsubscribe: unsub });
-    },
-    clearMessages: () => set({ messages: [] }),
-}));
-
-// .......................................
 // CHAT STORE
 // .......................................
 
 interface ChatState {
     subject: string;
     messages: EventMessage[];
-    sessions?: Session[];
+    sessions: Session[];
     sessionId: string;
     chatError: boolean;
+    isInitialLoading: boolean;
 
     reset: () => void;
     fetchSessionById: (sessionId: string) => Promise<void>;
-    fetchAllSessions: () => void;
+    fetchAllSessions: () => () => void;
     setMessages: (list: EventMessage[]) => void;
     setSessionId: (id: string) => void;
     setSubject: (sub: string) => void;
     setChatError: (err: boolean) => void;
+    addMessage:(newMessage:EventMessage)=>void;
+    setActiveSessionId:(id:string)=>void;
 }
 
 export const useChatStore = create<ChatState>((set) => ({
@@ -115,14 +65,21 @@ export const useChatStore = create<ChatState>((set) => ({
     sessions: [],
     sessionId: '',
     chatError: false,
-
+    isInitialLoading: false,
     setChatError: (error: boolean) => set({ chatError: error }),
-    reset: () => set({ subject: "", messages: [] }),
+    reset: () => set({ messages: [] }),
     setSubject: (name: string) => set({ subject: name }),
     setSessionId: (id: string) => set({ sessionId: id }),
     setMessages: (lis: EventMessage[]) => set({ messages: lis }),
+    addMessage:(newMessage:EventMessage)=>set((state)=>({messages:[...state.messages,newMessage]})),
+    setActiveSessionId:(id:string)=>set(
+        {
+            sessionId:id,
+            messages:[],
+        }
+    ),
 
-    fetchAllSessions: () => {
+    /*fetchAllSessions: () => {
         return onSnapshot(collection(db, 'cbc_tutor_sessions'), 
             (snapshot) => {
                 const sessionsData: Session[] = snapshot.docs.map(doc => ({
@@ -135,26 +92,52 @@ export const useChatStore = create<ChatState>((set) => ({
                 set({ chatError: true });
             }
         );
+    },*/
+    fetchAllSessions: () => {
+        set({ isInitialLoading: true });
+        try{const unsubscribe = onSnapshot(
+            collection(db, 'cbc_tutor_sessions'),
+            (snapshot) => {
+                const sessionsData: Session[] = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                }));
+                set({ sessions: sessionsData });
+            },
+            (error) => {
+                console.error('Error fetching sessions', error);
+                set({ chatError: true });
+            }
+        );
+
+        return unsubscribe; 
+        }finally{
+            set({ isInitialLoading: false });
+        }
+
     },
 
-    fetchSessionById: async (sessionId) => {
+    fetchSessionById: async (sessionId:string) => {
         try {
+            set({ isInitialLoading: true });
             const docSnap = await getDoc(doc(db, "cbc_tutor_sessions", sessionId));
             if (docSnap.exists()) {
                 const data = docSnap.data();
                 const eventsData: FirestoreEvent[] = data?.events || [];
                 
                 // transform events 
-                const messages: EventMessage[] = eventsData.map(ev => ({
+                const loadMessages: EventMessage[] = eventsData.map(ev => ({
                     role: ev?.author ?? "agent",
                     text: ev?.content?.parts?.[0]?.text ?? "",
                 })).filter(m => m.text.length > 0);
 
-                set({ messages });
+                set({ messages:loadMessages,chatError:false });
             }
         } catch (error) {
-            console.error("Error Message", error);
+            console.error("Error fetching session", error);
             set({ messages: [], chatError: true });
+        }
+        finally{
+            set({ isInitialLoading: false });
         }
     }
 }));

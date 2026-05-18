@@ -1,10 +1,23 @@
 import { GraduationCap, LogOut, Phone, Rocket } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from './state';
+import api from '../services/api';
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from '../utils/firebase';
+
+type UserData = {
+    first_name:string;
+    last_name:string;
+    phone_number:string;
+    level_of_education:string;
+    uid:string;
+}
+
 const Profile = () => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const {signOut,user} = useAuthStore();
+    const  [userInfo, setUserInfo]  =  useState<UserData|null>(null)
     // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event:any) => {
@@ -16,7 +29,26 @@ const Profile = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            const userData = await api.get<UserData>('/read_user');
+            setUserInfo(userData.data);
+        }
+    });
+
+    return () => unsubscribe();
+}, []);
+    const handleLogOut = async ()=>{
+        await signOut();
+        setIsOpen(false);
+        if (!user){
+            alert("Logged out successfully");
+        }
+    }
+
     return (
+        user&&(
         <div className="relative inline-block" ref={dropdownRef}>
         {/* Avatar Button */}
         <button
@@ -28,7 +60,7 @@ const Profile = () => {
             aria-expanded={isOpen}
         >
             <span className="sr-only">Open user menu</span>
-            <span className='font-medium text-white leading-none'>AK</span>
+            <span className='font-medium text-white leading-none'>{userInfo?.first_name[0]}{userInfo?.last_name[0]}</span>
         </button>
 
         {/* Dropdown menu */}
@@ -45,7 +77,7 @@ const Profile = () => {
                     <span className='font-medium text-white leading-none'>AK</span>
                 </button>
                 <div className="text-sm">
-                    <div className="font-semibold text-heading font-[sans-serif]">Kagimu Acram</div>
+                    <div className="font-semibold text-heading font-[sans-serif]">{userInfo?.first_name} {userInfo?.last_name}</div>
                     {/*<div className="truncate text-body">name@flowbite.com</div>*/}
                 </div>
                 <span 
@@ -62,14 +94,14 @@ const Profile = () => {
                     <Phone size={20}/>
                     <div className=''>
                         <div className='text-heading text-left font-[sans-serif]'>Phone number</div>
-                        <div className="truncate font-[sans-serif] text-xs text-left">+256787361011</div>
+                        <div className="truncate font-[sans-serif] text-xs text-left">{userInfo?.phone_number}</div>
                     </div>
                 </div>
                 <div className=" flex items-center space-x-5 w-full my-0.5 bg-gray-300  dark:bg-slate-500 px-2 py-3">
                     <GraduationCap size={20}/>
                     <div className=''>
                         <div className='text-heading text-left font-[sans-serif]'>Level of education</div>
-                        <div className="truncate font-[sans-serif] text-xs text-left">A-Level</div>
+                        <div className="truncate font-[sans-serif] text-xs text-left">{userInfo?.level_of_education}</div>
                     </div>
                 </div>
                 <button 
@@ -81,8 +113,8 @@ const Profile = () => {
                     <span className='font-[sans-serif] text-md'>Upgrade to Pro</span>
                 </button>
                 
-                {!user&&(<button 
-                onClick={()=>{signOut; setIsOpen(false)}}
+                {(<button 
+                onClick={handleLogOut}
                 className='inline-flex space-x-5 w-full justify-start px-2 py-2 rounded mt-3
                 dark:hover:bg-slate-500 hover:bg-gray-300'
                 >
@@ -93,7 +125,8 @@ const Profile = () => {
         </div>
         )}
         </div>
-    );
+    )
+);
 };
 
 export default Profile;

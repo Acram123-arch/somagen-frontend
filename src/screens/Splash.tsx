@@ -29,7 +29,7 @@ export default function  SplashScreen({onFinish,duration}:Prop){
             <div
             className='animate-pulse transform translate-y-0 text-black dark:text-white'
             >
-                <CircleDot strokeWidth={4} size={90} color={'#0467fb'}/>
+                <CircleDot strokeWidth={4} size={40} color={'#0467fb'}/>
             </div>
         </div>
     )

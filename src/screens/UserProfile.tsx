@@ -2,11 +2,29 @@ import { GraduationCap, LogOut, Phone, Rocket } from 'lucide-react';
 import { useAuthStore } from '../components/state';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import  {useEffect,  useState}  from  'react';
+import api from '../services/api';
+
+type UserData = {
+    first_name:string;
+    last_name:string;
+    phone_number:string;
+    level_of_education:string;
+    uid:string;
+}
 
 const UserProfile = () => {
     const navigate = useNavigate();
     const {signOut,user} = useAuthStore();
+    const  [userInfo, setUserInfo]  =  useState<UserData|null>(null);
 
+    useEffect(()=>{
+            const fetchUser = async()=>{
+                const userData = await  api.get<UserData>('/read_user')
+                setUserInfo(userData.data)
+            }
+            fetchUser();
+        },[])
     return (
         
             <div
@@ -24,10 +42,10 @@ const UserProfile = () => {
             <div className="p-2">
                 <div className="flex flex-col items-center px-2.5 p-2 space-y-3 text-sm">
                     <button className='font-[sans-serif] w-[80px] h-[80px] rounded-full bg-blue-900 justify-center items-center'>
-                        <span className='font-medium text-white leading-none text-3xl'>AK</span>
+                        <span className='font-medium text-white leading-none text-3xl'>{userInfo?.first_name[0]}{userInfo?.last_name[0]}</span>
                     </button>
                     <div className="text-sm">
-                        <div className="font-semibold text-heading font-[sans-serif] text-lg">Kagimu Acram</div>
+                        <div className="font-semibold text-heading font-[sans-serif] text-lg">{userInfo?.first_name} {userInfo?.last_name}</div>
                     </div>
                     <span 
                     className="bg-blue-700 dark:border text-fg-brand-strong 
@@ -43,14 +61,14 @@ const UserProfile = () => {
                     <Phone size={20}/>
                     <div className=''>
                         <div className='text-heading text-left font-[sans-serif]'>Phone number</div>
-                        <div className="truncate font-[sans-serif] text-xs text-left">+256787361011</div>
+                        <div className="truncate font-[sans-serif] text-xs text-left">{userInfo?.phone_number}</div>
                     </div>
                 </div>
                 <div className=" flex items-center space-x-5 w-full my-0.5 bg-gray-300  dark:bg-slate-500 px-2 py-3">
                     <GraduationCap size={20}/>
                     <div className=''>
                         <div className='text-heading text-left font-[sans-serif]'>Level of education</div>
-                        <div className="truncate font-[sans-serif] text-xs text-left">A-Level</div>
+                        <div className="truncate font-[sans-serif] text-xs text-left">{userInfo?.level_of_education}</div>
                     </div>
                 </div>
                 <button 

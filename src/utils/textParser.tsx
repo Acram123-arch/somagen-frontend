@@ -39,15 +39,15 @@ const extractYoutubeData = (urlString: string) => {
 
 const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) => {
     return (
-    <div className="w-full max-w-4xl mx-auto font-[sans-serif] text-gray-900 dark:text-gray-100">
-        <div className="leading-loose dark:prose-invert max-w-none space-y-4">
+    <div className="w-full max-w-4xl mx-auto font-[sans-serif] text-gray-900 text-sm dark:text-gray-100">
+        <div className="leading-loose dark:prose-invert max-w-none text-sm space-y-4">
         <ReactMarkdown
         remarkPlugins={[remarkMath, remarkGfm]}
         rehypePlugins={[rehypeKatex]}
         components={{
           // 1. Override standard text/paragraphs
             p: ({ node, ...props }) => (
-                <p className="leading-loose text-[15px] sm:text-base mb-4" {...props} />
+                <p className="leading-loose text-[15px] sm:text-sm mb-4" {...props} />
             ),
 
           // 2. Override Links to render YouTube Videos
@@ -79,7 +79,7 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
                 href={href} 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="text-[#5b03f3] hover:underline"
+                className="text-[#5b03f3] text-sm hover:underline"
                 {...props}
                 >
                     {children}
@@ -93,7 +93,7 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
             
         if (!inline) {
             return (
-            <div className="my-4 bg-gray-100 dark:bg-gray-800 rounded-lg p-4 overflow-x-auto border border-gray-200 dark:border-gray-700">
+            <div className="my-4 bg-gray-100 dark:bg-gray-800 rounded-lg p-4 overflow-x-auto border text-sm border-gray-200 dark:border-gray-700">
                 <code className={className} {...props}>
                     {children}
                 </code>

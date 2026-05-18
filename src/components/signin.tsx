@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {Loader2,X,Circle} from 'lucide-react';
 import { useAuthStore } from "./state";
-
+import {auth} from "../utils/firebase.ts";
 interface Props {
     isOpen:boolean;
     onClose:()=>void;
@@ -11,7 +11,7 @@ interface Props {
 export default function AuthSheet({isOpen,onClose}:Props){
     const   [phone, setPhone]  = useState("");
 
-    const {confirm,signInWithPhoneNumber,confirmCode,error,loading,code,setCode} = useAuthStore();
+    const {confirm,signInWithPhoneNumber,confirmCode,error,loading,code,setCode,setUser} = useAuthStore();
     const prefix = "+256";
     const handlePhoneChange =  (e:React.ChangeEvent<HTMLInputElement>)=>{
         const text  =  e.target.value;
@@ -19,10 +19,13 @@ export default function AuthSheet({isOpen,onClose}:Props){
         setPhone(text);
     };
     const handleAuth = async()=>{
+        
         await confirmCode();
         if (!loading&&!error){
             onClose();
+            setUser(auth.currentUser);
             alert("Signed in successfully");
+
         }
     };
     const points = [
@@ -85,7 +88,10 @@ export default function AuthSheet({isOpen,onClose}:Props){
                             />
                             {!loading?(
                                 <button
-                                onClick={()=>signInWithPhoneNumber(phone,'recaptcha-container')}
+                                onClick={()=>{ if (!navigator.onLine){
+                                                alert("You are offline")
+                                                return
+                                            }signInWithPhoneNumber(phone,'recaptcha-container')}}
                                 className="font-[sans-serif] w-full max-w-[300px] bg-gradient-to-r
                                 from-blue-600 via-blue-800 to-blue-600 text-white hover:to-blue-800
                                 h-12  rounded-xl font-semibold transition-colors"

@@ -72,17 +72,17 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
         };
 
     return (
-        <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full pt-5
+        <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full pt-7
         bg-transparent dark:bg-black/5 transition-colors duration-300 font-[sans-serif]">
         
         {/* Header Section */}
         <div className="w-full px-4 max-w-2xl flex flex-col items-center justify-center mb-8">
-            <h2 className="text-2xl sm:text-xl font-semibold text-gray-900 dark:text-white mb-2">
+            <p className="text-2xl sm:text-xl font-semibold text-gray-600 dark:text-white mb-2">
             Hello! 👊
-            </h2>
-            <h2 className="text-2xl sm:text-xl font-semibold text-gray-800 dark:text-gray-200">
-            What can I help with in {subject}?
-            </h2>
+            </p>
+            <p className="text-sm sm:text-sm font-semibold text-gray-600 dark:text-gray-200">
+            I'm here to help you better understand any topic or question in <strong>{subject}</strong>
+            </p>
         </div>
 
         {/* Action Section */}
@@ -90,15 +90,15 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
             {!showQuizOptions ? (
             <button
                 onClick={() => setShowQuizOptions(true)}
-                className="py-5 px-5 bg-gray-300 dark:bg-gray-600 rounded-2xl justify-start items-start
-                hover:bg-gray-400 transition-all active:scale-95"
+                className="py-5 px-5 bg-gray-100 dark:bg-gray-600 rounded-xl justify-start items-start
+                hover:bg-gray-400 transition-all active:scale-95 shadow-md/20 gap-2"
             >
-                <FileQuestionMark size={22} className='text-gray-900 dark:text-white' strokeWidth={2}/>
-                <span className=' font-[sans-serif] font-regular text-sm sm:text-base 
-                text-gray-900 dark:text-white'
+                <FileQuestionMark size={22} className='text-gray-600 dark:text-white' strokeWidth={2}/>
+                <p className=' font-[sans-serif] font-semibold text-xs
+                text-gray-600 dark:text-white'
                 >
                     Quiz me
-                </span>
+                </p>
             </button>
             ) : (
             <div className="w-full max-w-md space-y-4">
@@ -199,61 +199,61 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
             )}
         </div>
         {/*chat Area text input */}
-
-        <div className="bg-gray-300 dark:bg-gray-800
-        rounded-xl border dark:border-gray-300 border-gray-500
-        to-transparent w-[96%] md:w-[95%] min-h-40 mr-3 relative"
-        >
-            <div className=" flex flex-col p-2 items gap-2">
-                {/* Input Container */}
-                <div className="flex-1 bg-gradient rounded 
-                overflow-y-auto no-scrollbar ">
-                <textarea
-                    ref={textareaRef}
-                    value={input}
-                    onChange={handleInput}
-                    onFocus={handleFocus}
-                    onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        onSend();
-                    }
-                    }}
-                    placeholder="Ask anything..."
-                    className=" font-[sans-serif] w-full bg-transparent max-h-[80px] min-h-[45px] py-3 pl-4 pr-14 outline-none 
-                    text-gray-900 dark:text-gray-100 resize-none"
-                    rows={1}
-                />
+        <div className='min-h-41 bg-black w-[96%] md:w-[95%] p-[2px] rounded-2xl bg-gradient-to-r from-blue-500
+        via-violet-700 to-pink-500'>
+            <div className="bg-white dark:bg-gray-800
+            rounded-[calc(1rem-2px)] w-full md:w-full min-h-40 mr-3 relative "
+            >
+                <div className=" flex flex-col p-2 items gap-2">
+                    {/* Input Container */}
+                    <div className="flex-1 bg-gradient rounded 
+                    overflow-y-auto no-scrollbar ">
+                    <textarea
+                        ref={textareaRef}
+                        value={input}
+                        onChange={handleInput}
+                        onFocus={handleFocus}
+                        onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            onSend();
+                        }
+                        }}
+                        placeholder={`Ask singularity about ${subject}`}
+                        className=" font-[sans-serif] w-full bg-transparent max-h-[80px] min-h-[45px] py-3 pl-4 pr-14 outline-none 
+                        text-gray-900 dark:text-gray-100 resize-none"
+                        rows={1}
+                    />
                 </div>
 
-                {/* Send Button */}
+                    {/* Send Button */}
                 <button
-                disabled={!input.trim()}
-                onClick={onSend}
-                className={`h-[40px] w-[40px] rounded-full flex items-center mr-1 absolute bottom-2 right-2 shrink-0 justify-center items-center transition-colors ${
-                    input.trim()
-                    ? "bg-gray-900 text-white dark:bg-white dark:text-black hover:opacity-80" 
-                    : "bg-gray-400 text-white dark:text-gray-400 dark:bg-transparent border-2 border-gray-400 dark:text-white cursor-not-allowed"
-                }`}
-                >
-                {loading ? <Square size={18} fill="currentColor" strokeWidth={3}/> : <ArrowUp size={20} strokeWidth={3} />}
+                    disabled={!input.trim()}
+                    onClick={onSend}
+                    className={`h-[40px] w-[40px] rounded-full flex items-center mr-1 absolute bottom-2 right-2 shrink-0 justify-center items-center transition-colors ${
+                        input.trim()
+                        ? "bg-gray-900 text-white dark:bg-white dark:text-black hover:opacity-80" 
+                        : "bg-gray-400 text-white dark:text-gray-400 dark:bg-transparent border-2 border-gray-400 dark:text-white cursor-not-allowed"
+                    }`}
+                    >
+                    {loading ? <Square size={18} fill="currentColor" strokeWidth={3}/> : <ArrowUp size={20} strokeWidth={3} />}
                 </button>
             </div>
-        
+        </div>        
         <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
     </div>
     {/*Extra information*/}
     <div 
-    className='bg-gray-300 dark:bg-gray-800 w-[98%] mt-13 rounded-2xl mr-3 gap-3 flex flex-col items-center
+    className='bg-white shadow-md/30 dark:bg-gray-800 w-[98%] mt-13 rounded-2xl mr-3 gap-3 flex flex-col items-center
     justify-center'
     >
-        <span className='font-[sans-serif] font-bold mt-3 text-2xl text-gray-900 w-[90%] dark:text-white'>Here's why you should give it a try:</span>
-        <p className='font-[sans-serif] font-regular text-center w-[90%] text-gray-900 dark:text-white text'>
+        <span className='font-[sans-serif] font-bold mt-3 text-xl text-gray-600 w-[90%] dark:text-white'>Here's why you should give it a try:</span>
+        <p className='font-[sans-serif] font-regular text-center w-[90%] text-gray-600 dark:text-white text-sm'>
             Are you struggling with homework, preparing for exams, or just curious about certain concepts? Singularity AI 
             provides interactive tutoring that adapts to your unique learning style. Dive deep into your particular concepts with instant
             access to expert knowledge, detailed explanations, and step-by-step guidance on complex concepts.
         </p>
-        <span className='font-[sans-serif] w-[90%] text-gray-900 dark:text-white font-semibold'>SINGULARITY FAQs - HOW IT WORKS & WHAT YOU CAN DO</span>
+        <span className='font-[sans-serif] w-[90%] text-gray-600 dark:text-white font-semibold text-sm mt-3'>SINGULARITY FAQs - HOW IT WORKS & WHAT YOU CAN DO</span>
         <FAQ/>
     </div>
     </div>

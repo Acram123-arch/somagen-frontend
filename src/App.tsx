@@ -12,8 +12,10 @@ import UserProfile from './screens/UserProfile';
 
 
 export default function AppNavigator(){
+    
+    const {subject,} = useChatStore();
     const [bootDone, setBootDone] = useState(false)
-    const {subject} = useChatStore();
+
     if (!bootDone){
         return <SplashScreen onFinish={()=>setBootDone(true)} duration={1500}/>
     }

@@ -1,4 +1,4 @@
-import { useChatStore, useAuthStore } from './state'; // Assuming your store works in React
+import { useChatStore} from './state'; // Assuming your store works in React
 import Phy from '../assets/physics.png'
 import Chem from '../assets/chemistry.png';
 const data = [
@@ -18,7 +18,7 @@ const data = [
 
 const Subjects = () => {
     const setSubject = useChatStore((state) => state.setSubject);
-    const { user, signOut } = useAuthStore();
+    const reset = useChatStore((state)=>state.reset)
 
     return (
         <div className="min-h-screen w-full bg-gray-50 dark:bg-gray-900 transition-colors duration-300 font-[Poppins] pb-10">
@@ -28,15 +28,6 @@ const Subjects = () => {
             <p className="text-3xl font-[sans-serif] font-extrabold text-black dark:text-white">
             Singularity
             </p>
-            
-            {user && (
-            <button
-                onClick={signOut}
-                className="text-[#5b03f3] font-semibold text-lg hover:opacity-70 transition-opacity"
-            >
-                sign out
-            </button>
-            )}
         </div>
 
         {/* Banner Card */}
@@ -55,7 +46,7 @@ const Subjects = () => {
             {data.map((item) => (
             <button
                 key={item.id}
-                onClick={() => setSubject(item.subject)}
+                onClick={() => {setSubject(item.subject);reset()}}
                 className="flex flex-col items-center bg-white dark:bg-gray-800 rounded-2xl overflow-hidden border border-transparent hover:border-blue-500 transition-all shadow-sm active:scale-95"
             >
                 {/* Subject Image */}
