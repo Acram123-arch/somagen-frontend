@@ -1,9 +1,9 @@
 import { GraduationCap, LogOut, Phone, Rocket } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from './state';
-import api from '../services/api';
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from '../utils/firebase';
+import { auth, db } from '../utils/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 type UserData = {
     first_name:string;
@@ -32,18 +32,30 @@ const Profile = () => {
     useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
         if (user) {
-            const userData = await api.get<UserData>('/read_user');
-            setUserInfo(userData.data);
+            const docRef = doc(db,"users",user.uid);
+            try {
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    setUserInfo(docSnap.data() as UserData);
+                } else {
+                    console.log("No such document!");
+                }
+            } catch (error) {
+                console.error("Error fetching user data:", error);
+            }
         }
     });
 
     return () => unsubscribe();
-}, []);
+    }, []);
     const handleLogOut = async ()=>{
-        await signOut();
-        setIsOpen(false);
-        if (!user){
+        try{
+            await signOut();
+            setIsOpen(false);
             alert("Logged out successfully");
+        }catch(error){
+            console.error("Error logging out:", error);
+            alert("Error logging out. Please try again.");
         }
     }
 
@@ -74,7 +86,7 @@ const Profile = () => {
             <div className="p-2">
                 <div className="flex items-center px-2.5 p-2 space-x-1.5 text-sm bg-neutral-secondary-strong rounded">
                 <button className='font-[sans-serif] w-[35px] h-[35px] rounded-full bg-blue-900 justify-center items-center'>
-                    <span className='font-medium text-white leading-none'>AK</span>
+                    <span className='font-medium text-white leading-none'>{userInfo?.first_name[0]}{userInfo?.last_name[0]}</span>
                 </button>
                 <div className="text-sm">
                     <div className="font-semibold text-heading font-[sans-serif]">{userInfo?.first_name} {userInfo?.last_name}</div>

@@ -5,7 +5,9 @@ import {
     collection, 
     doc, 
     onSnapshot, 
-    getDoc 
+    getDoc, 
+    query,
+    where
 } from "firebase/firestore";
 import { 
     signOut as firebaseSignOut, 
@@ -95,8 +97,17 @@ export const useChatStore = create<ChatState>((set) => ({
     },*/
     fetchAllSessions: () => {
         set({ isInitialLoading: true });
-        try{const unsubscribe = onSnapshot(
-            collection(db, 'cbc_tutor_sessions'),
+        try{
+            const user = auth.currentUser;
+            if (!user) {
+                set({isInitialLoading:false});
+                return () => {}; // No user, return empty unsubscribe function
+            }
+            const q = query(
+                collection(db, 'cbc_tutor_sessions'),
+                where("uid","==",user.uid)
+            );
+            const unsubscribe = onSnapshot(q,
             (snapshot) => {
                 const sessionsData: Session[] = snapshot.docs.map(doc => ({
                     id: doc.id,
@@ -105,13 +116,13 @@ export const useChatStore = create<ChatState>((set) => ({
             },
             (error) => {
                 console.error('Error fetching sessions', error);
-                set({ chatError: true });
+                set({ chatError: true,isInitialLoading:false });
             }
         );
 
         return unsubscribe; 
         }finally{
-            set({ isInitialLoading: false });
+            set({chatError:true, isInitialLoading: false });
         }
 
     },

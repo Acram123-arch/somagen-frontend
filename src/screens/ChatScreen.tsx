@@ -235,10 +235,10 @@ export default function ChatScreen() {
                   <>
                   <div key={index + item.text} className={`w-full flex  ${isUser ? "justify-end" : "justify-start"}`}>
                     <div 
-                      className={`max-w-[85%] text-sm md:max-w-[75%] px-5 py-3 rounded-2xl ${
+                      className={`px-5 py-3 rounded-2xl   ${
                         isUser 
-                          ? "bg-gray-100 dark:bg-[#2f2f2f] text-black text-left break-words dark:text-white rounded-tr-sm" 
-                          : "bg-transparent  text-left text-sm text-gray-900 dark:text-gray-100"
+                          ? "bg-gray-100 dark:bg-[#2f2f2f] text-black text-left break-words dark:text-white rounded-tr-sm  max-w-[85%] text-sm md:max-w-[75%]" 
+                          : "bg-transparent  text-left text-sm text-gray-900 dark:text-gray-100 max-w-[95%] break-words"
                       }`}
                     >
                       <LLMResponseRenderer content={item.text}/>

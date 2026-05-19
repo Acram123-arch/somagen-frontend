@@ -3,7 +3,9 @@ import { useAuthStore } from '../components/state';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import  {useEffect,  useState}  from  'react';
-import api from '../services/api';
+import { onAuthStateChanged } from "firebase/auth";
+import { auth, db } from '../utils/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 type UserData = {
     first_name:string;
@@ -15,16 +17,38 @@ type UserData = {
 
 const UserProfile = () => {
     const navigate = useNavigate();
-    const {signOut,user} = useAuthStore();
+    const {signOut} = useAuthStore();
     const  [userInfo, setUserInfo]  =  useState<UserData|null>(null);
 
-    useEffect(()=>{
-            const fetchUser = async()=>{
-                const userData = await  api.get<UserData>('/read_user')
-                setUserInfo(userData.data)
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const docRef = doc(db,"users",user.uid);
+                try {
+                    const docSnap = await getDoc(docRef);
+                    if (docSnap.exists()) {
+                        setUserInfo(docSnap.data() as UserData);
+                    } else {
+                        console.log("No such document!");
+                    }
+                } catch (error) {
+                    console.error("Error fetching user data:", error);
+                }
             }
-            fetchUser();
-        },[])
+        });
+    
+        return () => unsubscribe();
+    }, []);
+    
+    const handleLogOut = async ()=>{
+        try{
+            await signOut();
+            alert("Logged out successfully");
+        }catch(error){
+            console.error("Error logging out:", error);
+            alert("Error logging out. Please try again.");
+        }
+    }
     return (
         
             <div
@@ -79,14 +103,14 @@ const UserProfile = () => {
                     <span className='font-[sans-serif] text-md'>Upgrade to Pro</span>
                 </button>
                 
-                {!user&&(<button 
-                onClick={signOut}
+                <button 
+                onClick={handleLogOut}
                 className='inline-flex space-x-5 w-full justify-start px-2 py-2 rounded mt-3
                 dark:hover:bg-slate-500 hover:bg-gray-300'
                 >
                     <LogOut size={20} strokeWidth={2} className='text-red-500'/>
                     <span className='text-red-500'>Log out</span>
-                </button>)}
+                </button>
             </div>
         </div>
     );
