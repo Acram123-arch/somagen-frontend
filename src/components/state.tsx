@@ -7,15 +7,25 @@ import {
     onSnapshot, 
     getDoc, 
     query,
-    where
+    where,
+    getDocs
 } from "firebase/firestore";
 import { 
     signOut as firebaseSignOut, 
     signInWithPhoneNumber,  
-    RecaptchaVerifier 
+    RecaptchaVerifier, 
+    onAuthStateChanged
 } from "firebase/auth";
 
 import type {User, ConfirmationResult} from 'firebase/auth';
+
+export type UserData = {
+    first_name:string;
+    last_name:string;
+    level_of_education:string;
+    phone_number:string;
+    uid:string;
+}
 // .......................................
 // INTERFACES
 // .......................................
@@ -105,11 +115,13 @@ export const useChatStore = create<ChatState>((set) => ({
             }
             const q = query(
                 collection(db, 'cbc_tutor_sessions'),
-                where("uid","==",user.uid)
+                where("user_id","==",user.uid)
             );
             const unsubscribe = onSnapshot(q,
             (snapshot) => {
-                const sessionsData: Session[] = snapshot.docs.map(doc => ({
+                const sessionsData: Session[] = snapshot.docs.map(doc => (
+                    console.log(doc.id),
+                    {
                     id: doc.id,
                 }));
                 set({ sessions: sessionsData });
@@ -121,8 +133,10 @@ export const useChatStore = create<ChatState>((set) => ({
         );
 
         return unsubscribe; 
-        }finally{
+        }catch(error){
+            console.error(error)
             set({chatError:true, isInitialLoading: false });
+            return () => {};
         }
 
     },
@@ -174,7 +188,10 @@ interface AuthState {
     resetError: () => void;
     signInWithPhoneNumber: (phoneNumber: string, recaptchaContainerId?: string) => Promise<void>;
     isSideBarOpen:boolean;
-    setIsSideBarOpen:(isOpen:boolean)=>void
+    setIsSideBarOpen:(isOpen:boolean)=>void;
+    userInfo:UserData|null;
+    userError:boolean;
+    fetchUser:()=>(()=>void);
 }
 
 
@@ -187,6 +204,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     user: null,
     initialization: true,
     isSideBarOpen:false,
+    userInfo:null,
+    userError:false,
     
     setUser: (user) => set({ user }),
     setCode: (code) => set({ code }),
@@ -227,6 +246,36 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             set({ error: error.message, loading: false, modal: true });
         }
     },
+    fetchUser:()=>{
+        set({loading:true,userError:false});
+        const unsubscribe = onAuthStateChanged(auth, async(user)=>{
+            if (!user){
+                set({userInfo:null,loading:false});
+                return;
+            }
+            try{
+                const docRef = doc(db,"users",user.uid)
+                const docSnap = await getDoc(docRef);
+                
+                if (docSnap.exists()){
+                    set({
+                        userInfo:docSnap.data() as UserData,
+                        loading:false
+                    });
+                } else {
+                    console.log("No such document")
+                }
+            } catch (error){
+                console.error("Error fetching user data:",error);
+                set({
+                    userError:true,
+                    loading:false
+                })
+            }
+        });
+        return unsubscribe;
+
+    },
 
     // send code (alias for signInWithPhoneNumber)
     sendCode: async (phone, recaptchaContainerId = 'recaptcha-container') => {
@@ -234,3 +283,60 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     },
 }));
 
+// TOPICS STORE
+interface Topic{
+    value:string;
+    label:string;
+};
+
+interface TopicStore{
+    topics:Topic[];
+    loadingTopics:boolean;
+
+    setTopics:(topics:Topic[])=>void;
+    setLoadingTopics:(loading:boolean)=>void;
+    fetchTopics:(subject:string,level:string)=>Promise<void>;
+};
+
+
+export const useTopicStore = create<TopicStore>((set)=>(
+    {
+        topics:[],
+        loadingTopics:false,
+
+        setTopics:(topics)=>set({topics}),
+        setLoadingTopics:(loadingTopics)=>set({loadingTopics}),
+
+        fetchTopics:async (subject, level:string) =>{
+            try{
+                set({loadingTopics:true});
+                const subjectsRef = collection(db, "subjects");
+
+                const q = query(
+                    subjectsRef,
+                    where("name","==",subject),
+                    where("level","==",level.trim()),
+                )
+                const snapShot = await getDocs(q);
+                if (snapShot.empty){
+                    set({topics:[]});
+                    return;
+                }
+                const subjectDoc = snapShot.docs[0];
+
+                const topicsRef = collection(subjectDoc.ref, "topics");
+                const topicsSnapshot = await getDocs(topicsRef);
+                const topics = topicsSnapshot.docs.map((doc)=>({
+                    value:doc.id,
+                    label:doc.id.replace(/_/g," ").replace(/\b\w/g,(l)=>l.toUpperCase()),
+                }));
+                set({topics})
+            }catch (error) {
+                console.error("fetchTopics error:",error)
+                set({topics:[]})
+            }finally{
+                set({loadingTopics:false})
+            }
+        }
+    }
+));

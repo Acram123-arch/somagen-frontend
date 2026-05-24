@@ -6,6 +6,7 @@ import { useAuthStore, useChatStore } from '../components/state';
 import Profile from '../components/profile';
 
 
+
 const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
    // const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const {
@@ -19,6 +20,13 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
     const {isSideBarOpen}= useAuthStore();
     const navigate = useNavigate();
     const location = useLocation();
+
+    const {userInfo,fetchUser} = useAuthStore();
+
+    useEffect(() => {
+        const unsubscribe = fetchUser()
+        return () => {unsubscribe()};
+    }, []);
     // close sidebar on route change (for mobile)
     useEffect(()=>{
         setIsSideBarOpen(false);
@@ -76,8 +84,8 @@ const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
                     onClick={()=>{navigate("/user")}}
                     className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg transition-colors dark:bg-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600`}
                     >
-                        <UserCircle size={18} className='text-black dark:text-gray-200'/>
-                        <span className="font-sans font-regular text-black dark:text-gray-200">Kagimu Acram</span>
+                        <UserCircle size={18} className='text-gray-600 dark:text-gray-200'/>
+                        <span className="font-sans font-semibold text-gray-600 dark:text-gray-200">{userInfo?.first_name} {userInfo?.last_name}</span>
                     </button>
                     </div>)}
                     {/*New Chat Link*/}

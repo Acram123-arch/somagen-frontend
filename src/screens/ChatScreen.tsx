@@ -10,30 +10,6 @@ import { useChatStore,useAuthStore } from "../components/state";
 import Loading from "../components/loading";
 import api from "../services/api";
 
-// --- MOCKED DEPENDENCIES ---
-// Replace these with your actual zustand stores and components
-//const useAuthStore = () => ({ user: null, error: null, modal: false, setModal: () => {} });
-/*const useChatStore = () => ({
-  subject: "General",
-  sessionId: "54bdc755-03de-43c7-8ea1-e3267f27f757",
-  messages: [],
-  setMessages: () => {},
-  fetchSessionById: () => {},
-  reset: () => {}
-});
-*/
-//const Loading = () => <div className="text-sm text-gray-400 mt-1">AI is typing...</div>;
-/*const ErrorComp = ({ retry }: { retry: () => void }) => (
-  <>
-  <button onClick={retry} className="text-red-500 text-sm underline mt-1">Error. Click to retry.</button>
-  </>
-);*/
-//const Subjects = () => <div>Subjects Component</div>;
-
-// ----------------------------
-
-//const url = 'https://c3b4f1de898f.ngrok-free.app';
-
 interface Message {
   role: string;
   text: string;
@@ -87,7 +63,7 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty }: any) => {
                 onSend();
               }
             }}
-            placeholder="Ask anything..."
+            placeholder="Ask singularity..."
             className="w-full bg-transparent max-h-[200px] min-h-[45px] py-3.5 px-6 outline-none 
             text-gray-900 dark:text-gray-100 resize-none overflow-y-auto"
             rows={1}
@@ -121,9 +97,7 @@ export default function ChatScreen() {
   const sessionId = useChatStore((state)=>state.sessionId)
   const setSessionId = useChatStore((state)=>state.setSessionId)
   const isInitialLoading = useChatStore((state)=>state.isInitialLoading)
-  //const setMessages = useChatStore((state)=>state.setMessages)
-
-  //const [messages, setMessages] = useState<Message[]>([]);
+  const {userInfo,fetchUser} = useAuthStore()
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
@@ -132,12 +106,14 @@ export default function ChatScreen() {
   
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-/*
+
   useEffect(() => {
-    fetchSessionById(sessionId);
-  }, [sessionId, fetchSessionById]);
-  */
+        const unsubscribe = fetchUser();
+
+        return () => unsubscribe();
+    }, []);
   // Scroll to bottom functionality
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -160,20 +136,42 @@ export default function ChatScreen() {
     }
   },[sessionId,messages.length,fetchSessionById]);
 
-  const sendMessage = async () => {
-    if (!input.trim()) return;
+  const sendMessage = async (sms:string=input) => {
+    if (!sms.trim()) return;
 
-    const userMessage: Message = { role: "user", text: input };
+    const userMessage: Message = { role: "user", text: sms };
     addMessage(userMessage);
     setLoading(true);
     setInput("");
     setIsError(false);
-    //const sessionId = "9e7b3596-06ec-4860-8ef5-bf62a856f202"
 
     try {
       const data = {
         chat: { message: input, session_id: sessionId||null },
-        user_id: { uid: "AudchXkDkpaC7eOkFJmNMH9ACP12" }
+        user_id: { uid:userInfo?.uid }
+      };
+      
+      const response = await api.post(`/query/`, data, {
+        headers: { "Content-Type": "application/json" }
+      });
+
+      const aiMessage: Message = { role: "agent", text: response.data.answer };
+      setSessionId(response.data.session_id);
+      addMessage(aiMessage);
+    } catch (err: any) {
+      setIsError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const retry = async () => {
+    // Retry logic utilizing the last user message
+
+    try {
+      const data = {
+        chat: { message: messages[-1], session_id: sessionId||null },
+        user_id: { uid: userInfo?.uid }
       };
       
       const response = await api.post(`/query/`, data, {
@@ -188,20 +186,9 @@ export default function ChatScreen() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const retry = async () => {
-    // Retry logic utilizing the last user message
-    try{
-      sendMessage(); 
-    }
-    finally{
-      setLoading(false)
-    }
     
   };
 
-  //if (!subject) return <Subjects />;
 
   const isEmpty =!isInitialLoading && messages.length === 0;
 

@@ -9,12 +9,10 @@ const Chats = ()=>{
     const fetchAllSessions = useChatStore((state)=>state.fetchAllSessions);
     const isInitialLoading = useChatStore((state)=>state.isInitialLoading);
     useEffect(() => { 
-    const unsubscribe = fetchAllSessions();
+        const unsubscribe = fetchAllSessions();
 
-    return () => {
-        if (unsubscribe) unsubscribe();
-    };
-}, [fetchAllSessions]);
+        return unsubscribe;
+    }, [fetchAllSessions]);
 
     const navigate = useNavigate();
     const sessions = useChatStore((state)=>state.sessions);

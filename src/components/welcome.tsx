@@ -1,26 +1,62 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useChatStore } from './state'; // Ensure this path is correct for your project
-import { Square, FileQuestionMark, ArrowUp } from 'lucide-react';
+import { useChatStore } from './state';
+import { Square, FileQuestionMark, ArrowUp,Loader2 } from 'lucide-react';
 import AuthGate from "../components/authSheet";
-import { useAuthStore } from './state';
+import { useAuthStore , useTopicStore} from './state';
 import FAQ from './faqs';
-const data = [
+
+/*const data = [
     { label: 'Electricity', value: '1' },
     { label: 'Magnetism in Matter', value: '2' },
     { label: 'Sound Waves', value: '3' },
-];
+];*/
+type Props ={
+    input:string;
+    setInput:React.Dispatch<React.SetStateAction<string>>;
+    sendMessage:(sms?: string) => Promise<void>;
+    loading:boolean;
+    isEmpty:boolean;
+}
 
-const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
+const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const { subject } = useChatStore();
-    
+    const {userInfo,fetchUser} = useAuthStore();
+    const {topics, fetchTopics,loadingTopics} = useTopicStore();
+
     // UI State
     const [showQuizOptions, setShowQuizOptions] = useState(false);
     const [selectedValues, setSelectedValues] = useState<string[]>([]);
+    const [extraInfo, setExtraInfo] = useState("");
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
-
+    const level = userInfo?.level_of_education || 'O level'
+    
   // Ref to handle clicking outside the dropdown to close it
     const dropdownRef = useRef<HTMLDivElement>(null);
+    // fetch user information
+    useEffect(() => {
+        const unsubscribe = fetchUser();
+
+        return () => unsubscribe();
+    }, []);
+
+    // send quiz info
+    const handleQuizInfo = (e:React.KeyboardEvent<HTMLInputElement>)=>{
+        if (e.key==="Enter"){
+            e.preventDefault();
+            sendMessage();
+            setExtraInfo("");
+        }
+    }
+
+    
+    // fetch topics
+    useEffect(()=>{
+        if (subject && level){
+        fetchTopics(subject.toLowerCase(),level);
+        };
+        console.log("topics",topics,level,subject);
+    },[subject,level,fetchTopics]);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -33,6 +69,13 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
     }, []);
 
     const toggleSelection = (value: string) => {
+        // A-level single selection
+        if (level==="A level"){
+            setSelectedValues([value]);
+            setIsDropdownOpen(false)
+            return;
+        }
+        // O level multiple selections
         setSelectedValues((prev) =>
         prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
         );
@@ -43,7 +86,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
         setSelectedValues((prev) => prev.filter((item) => item !== value));
     };
 
-    const filteredData = data.filter((item) =>
+    const filteredData = topics.filter((item) =>
         item.label.toLowerCase().includes(searchTerm.toLowerCase())
     );
     const { user } = useAuthStore();
@@ -70,7 +113,17 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
             sendMessage();
             if (textareaRef.current) textareaRef.current.style.height = "auto"; // Reset height
         };
-
+        // send quiz
+        const onSendQuiz = ()=>{
+            handleFocus();
+            if (selectedValues.length === 0){
+                alert(`Please select ${level==="A level" ? "a construct" : "at least one topic"} for the quiz.`);
+                return;
+            };
+            const request = `Quiz me in ${selectedValues.join(",")}`;
+            setInput(request)
+            sendMessage(request);
+        }
     return (
         <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full pt-7
         bg-transparent dark:bg-black/5 transition-colors duration-300 font-[sans-serif]">
@@ -78,7 +131,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
         {/* Header Section */}
         <div className="w-full px-4 max-w-2xl flex flex-col items-center justify-center mb-8">
             <p className="text-2xl sm:text-xl font-semibold text-gray-600 dark:text-white mb-2">
-            Hello! 👊
+            Hello {userInfo?.last_name}! 👊
             </p>
             <p className="text-sm sm:text-sm font-semibold text-gray-600 dark:text-gray-200">
             I'm here to help you better understand any topic or question in <strong>{subject}</strong>
@@ -119,7 +172,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
                     
                     {/* Selected Item Pills */}
                     {selectedValues.map((val) => {
-                    const item = data.find((d) => d.value === val);
+                    const item = topics.find((d) => d.value === val);
                     return (
                         <span
                         key={val}
@@ -159,6 +212,9 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
                     </div>
 
                     {/* Options */}
+                    {loadingTopics ? (
+                            (<Loader2 size={32} className="animate-spin text-[#5b03f3] dark:text-gray-300"/>)
+                        ) : (
                     <ul className="max-h-60 overflow-y-auto">
                         {filteredData.length > 0 ? (
                         filteredData.map((item) => (
@@ -181,6 +237,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
                         <li className="px-4 py-3 text-[#686868] text-center">No topics found</li>
                         )}
                     </ul>
+                        )}
                     </div>
                 )}
                 </div>
@@ -189,11 +246,27 @@ const Welcome = ({ input, setInput, sendMessage, loading }: any) => {
                 <input
                 type="text"
                 placeholder="Extra info..."
+                value={extraInfo}
+                onChange={(e)=>setExtraInfo(e.target.value)}
+                onKeyDown={handleQuizInfo}
                 className=" font-[sans-serif] w-[95%] mr-5 h-12 bg-[#dfdfdf] dark:bg-[#141414] 
                 text-gray-800 dark:text-white placeholder-gray-500 dark:placeholder-gray-400  
                 px-4 rounded-md border border-transparent dark:border-[#a5a4a4] outline-none focus:ring 
                 focus:ring-gray-300 transition-all text-base"
                 />
+                {/* Send quiz button */}
+                <button
+                onClick={onSendQuiz}
+                className='rounded-xl border-2 p-2 border-gray-300 dark:hover:bg-gray-700 
+                hover:bg-gray-300 hover:border-gray-400'
+                >
+                    <span 
+                    className='font-[sans-serif] text-sm font-semibold text-gray-600
+                    dark:text-gray-300'
+                    >
+                        Start Quiz
+                    </span>
+                </button>
                 
             </div>
             )}

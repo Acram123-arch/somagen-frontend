@@ -2,47 +2,22 @@ import { GraduationCap, LogOut, Phone, Rocket } from 'lucide-react';
 import { useAuthStore } from '../components/state';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import  {useEffect,  useState}  from  'react';
-import { onAuthStateChanged } from "firebase/auth";
-import { auth, db } from '../utils/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import  {useEffect}  from  'react';
 
-type UserData = {
-    first_name:string;
-    last_name:string;
-    phone_number:string;
-    level_of_education:string;
-    uid:string;
-}
 
 const UserProfile = () => {
     const navigate = useNavigate();
-    const {signOut} = useAuthStore();
-    const  [userInfo, setUserInfo]  =  useState<UserData|null>(null);
+    const {signOut,userInfo,fetchUser} = useAuthStore();
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                const docRef = doc(db,"users",user.uid);
-                try {
-                    const docSnap = await getDoc(docRef);
-                    if (docSnap.exists()) {
-                        setUserInfo(docSnap.data() as UserData);
-                    } else {
-                        console.log("No such document!");
-                    }
-                } catch (error) {
-                    console.error("Error fetching user data:", error);
-                }
-            }
-        });
-    
-        return () => unsubscribe();
+        const unsubscribe = fetchUser()
+        return () => {unsubscribe()};
     }, []);
     
     const handleLogOut = async ()=>{
         try{
             await signOut();
+            navigate(-1);
             alert("Logged out successfully");
         }catch(error){
             console.error("Error logging out:", error);
@@ -57,13 +32,13 @@ const UserProfile = () => {
             h-full w-full block md:hidden"
             >
             <button 
-            onClick={()=>navigate(-1)}
-            className="absolute top-12 left-3 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 
-            transition-colors"
-            >
-            <ArrowLeft size={24} className="text-gray-600 dark:text-gray-300 " />
-        </button>    
-            <div className="p-2">
+                onClick={()=>navigate(-1)}
+                className="absolute top-12 left-3 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 
+                transition-colors"
+                >
+                <ArrowLeft size={24} className="text-gray-600 dark:text-gray-300 " />
+            </button>    
+            <div className="p-2 mt-10">
                 <div className="flex flex-col items-center px-2.5 p-2 space-y-3 text-sm">
                     <button className='font-[sans-serif] w-[80px] h-[80px] rounded-full bg-blue-900 justify-center items-center'>
                         <span className='font-medium text-white leading-none text-3xl'>{userInfo?.first_name[0]}{userInfo?.last_name[0]}</span>
