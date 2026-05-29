@@ -130,7 +130,7 @@ export default function ChatScreen() {
   };
 
   useEffect(()=>{
-    if(sessionId){
+    if(sessionId && messages.length === 0){
       fetchSessionById(sessionId);
     }
   },[sessionId,fetchSessionById]);
@@ -160,7 +160,9 @@ export default function ChatScreen() {
       });
 
       const aiMessage: Message = { role: "agent", text: response.data.answer };
-      setSessionId(response.data.session_id);
+      if (response.data.session_id !== sessionId){
+        setSessionId(response.data.session_id);
+      }
       addMessage(aiMessage);
     } catch (err: any) {
       setIsError(true);
@@ -171,11 +173,22 @@ export default function ChatScreen() {
 
   const retry = async () => {
     // Retry logic utilizing the last user message
+    const lastUserMessage = [...messages].reverse().find(msg => msg.role === "user");
+
+    if (!lastUserMessage) {
+      console.log("No user message found to retry.");
+      return;
+    }
+    setLoading(true);
+    setIsError(false);
 
     try {
       const data = {
-        chat: { message:messages[messages.length - 1].text, session_id: sessionId||null },
-        user_id: { uid: userInfo?.uid }
+        chat: { 
+          message:lastUserMessage.text, 
+          session_id: sessionId||null 
+        },
+        user_id: { uid: user?.uid }
       };
       
       const response = await api.post(`/query/`, data, {
@@ -183,9 +196,13 @@ export default function ChatScreen() {
       });
       //console.log("API Response:", response.data.answer);
       const aiMessage: Message = { role: "agent", text: response.data.answer };
+
+      if (response.data.session_id !== sessionId){
       setSessionId(response.data.session_id);
+      }
       addMessage(aiMessage);
     } catch (err: any) {
+      console.error("Retry failed:", err);
       setIsError(true);
     } finally {
       setLoading(false);
@@ -199,7 +216,6 @@ export default function ChatScreen() {
   return (
   
   <div 
-  key={sessionId}
   className={`flex flex-col ${isEmpty?'min-h-full':'h-full'} w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 
     font-sans relative overflow-hidden rounded`}>
 
@@ -223,8 +239,8 @@ export default function ChatScreen() {
               {messages.map((item, index) => {
                 const isUser = item.role === "user";
                 return (
-                  <>
-                  <div key={index + item.text} className={`w-full flex  ${isUser ? "justify-end" : "justify-start"}`}>
+                  <React.Fragment key={index + item.text}>
+                  <div className={`w-full flex  ${isUser ? "justify-end" : "justify-start"}`}>
                     <div 
                       className={`px-5 py-3 rounded-2xl   ${
                         isUser 
@@ -242,7 +258,7 @@ export default function ChatScreen() {
                     {isError && !loading && index === messages.length - 1 && (
                       <div className="w-full text-left mt-2 pl-4"><Error sendMessage={retry}/></div>
                     )}
-                  </>
+                  </React.Fragment>
                 );
               })}
               
