@@ -5,15 +5,11 @@ import AuthGate from "../components/authSheet";
 import { useAuthStore , useTopicStore} from './state';
 import FAQ from './faqs';
 
-/*const data = [
-    { label: 'Electricity', value: '1' },
-    { label: 'Magnetism in Matter', value: '2' },
-    { label: 'Sound Waves', value: '3' },
-];*/
+
 type Props ={
     input:string;
     setInput:React.Dispatch<React.SetStateAction<string>>;
-    sendMessage:(sms?: string) => Promise<void>;
+    sendMessage:() => Promise<void>;
     loading:boolean;
     isEmpty:boolean;
 }
@@ -55,7 +51,6 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         if (subject && level){
         fetchTopics(subject.toLowerCase(),level);
         };
-        console.log("topics",topics,level,subject);
     },[subject,level,fetchTopics]);
 
     useEffect(() => {
@@ -120,9 +115,9 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                 alert(`Please select ${level==="A level" ? "a construct" : "at least one topic"} for the quiz.`);
                 return;
             };
-            const request = `Quiz me in ${selectedValues.join(",")}`;
+            const request = `Question in topic:${selectedValues.join(",")} in subject:${subject.toLowerCase()}`;
             setInput(request)
-            sendMessage(request);
+            sendMessage();
         }
     return (
         <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full pt-7
@@ -130,9 +125,11 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         
         {/* Header Section */}
         <div className="w-full px-4 max-w-2xl flex flex-col items-center justify-center mb-8">
-            <p className="text-2xl sm:text-xl font-semibold text-gray-600 dark:text-white mb-2">
-            Hello {userInfo?.last_name}! 👊
+            <p className="text-2xl sm:text-xl font-semibold text-gray-600 dark:text-white mb-2 ">
+            Hello <span className='text-transparent bg-gradient-to-r from-blue-500 
+        via-violet-700 to-pink-500 bg-clip-text'>{userInfo?.last_name}</span>! 👊
             </p>
+            
             <p className="text-sm sm:text-sm font-semibold text-gray-600 dark:text-gray-200">
             I'm here to help you better understand any topic or question in <strong>{subject}</strong>
             </p>
@@ -221,7 +218,9 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                             <li
                             key={item.value}
                             onClick={() => toggleSelection(item.value)}
-                            className={`font-[sans-serif] px-4 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between text-[#686868] dark:text-gray-300 ${
+                            className={`font-[sans-serif] px-4 py-3 cursor-pointer truncate whitespace-nowrap hover:bg-gray-100 
+                                dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between 
+                                text-[#686868] dark:text-gray-300 ${
                                 selectedValues.includes(item.value) ? 'bg-gray-50 dark:bg-[#2a2a2a] font-medium' : ''
                             }`}
                             >
@@ -272,7 +271,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
             )}
         </div>
         {/*chat Area text input */}
-        <div className='min-h-41 bg-black w-[96%] md:w-[95%] p-[2px] rounded-2xl bg-gradient-to-r from-blue-500
+        <div className='min-h-41 bg-black w-[96%] md:w-[95%] p-[2.5px] rounded-2xl bg-gradient-to-r from-blue-500
         via-violet-700 to-pink-500'>
             <div className="bg-white dark:bg-gray-800
             rounded-[calc(1rem-2px)] w-full md:w-full min-h-40 mr-3 relative "

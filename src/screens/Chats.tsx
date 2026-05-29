@@ -8,19 +8,29 @@ import { useChatStore } from "../components/state";
 const Chats = ()=>{
     const fetchAllSessions = useChatStore((state)=>state.fetchAllSessions);
     const isInitialLoading = useChatStore((state)=>state.isInitialLoading);
+    const navigate = useNavigate();
+    const sessions = useChatStore((state)=>state.sessions);
+    const setActiveSessionId =  useChatStore((state)=>state.setActiveSessionId);
+    const [activeChatId, setACtiveChatId] = useState<string|null>(null);
+    const [isOnline,setIsOnline] = useState(navigator.onLine);
+
+    useEffect(()=>{
+        const handleStatusChange = ()=>setIsOnline(navigator.onLine);
+
+        window.addEventListener('online',handleStatusChange);
+        window.addEventListener('offline',handleStatusChange);
+        return ()=>{
+            window.removeEventListener('online',handleStatusChange);
+            window.removeEventListener('offline',handleStatusChange);
+        }
+    },[]);
+
     useEffect(() => { 
         const unsubscribe = fetchAllSessions();
 
         return unsubscribe;
     }, [fetchAllSessions]);
 
-    const navigate = useNavigate();
-    const sessions = useChatStore((state)=>state.sessions);
-    
-    const setActiveSessionId =  useChatStore((state)=>state.setActiveSessionId);
-
-    //track chats's dropdown menu is open
-    const [activeChatId, setACtiveChatId] = useState<string|null>(null);
 
     
     const handleOpenChat  = (id:string)=>{
@@ -96,7 +106,7 @@ const Chats = ()=>{
                         </div>
                     ))
                 }
-                {!isInitialLoading && sessions.length === 0 &&(
+                {(!isOnline || (!isInitialLoading && sessions.length === 0)) &&(
                     <div className="text-center mt-10 text-gray-500">No active chat sessions found</div>
                 )}
             </div>

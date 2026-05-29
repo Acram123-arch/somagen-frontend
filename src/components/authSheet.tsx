@@ -13,6 +13,14 @@ interface Props {
 export default function AuthGate({ isOpen, onClose }: Props) {
     const [signInOpen, setSignInOpen] = useState(false);
     const [signUpOpen, setSignUpOpen] = useState(false);
+    const [userPhone, setUserPhone] = useState("");
+    
+      // handle transition between signup and signin
+    const handleSignupSuccess = (phone:string)=>{
+        setSignUpOpen(false); //closes signup sheet
+        setUserPhone(phone); // saves phone number
+        setSignInOpen(true); //opens signin sheet
+    };
 
     const openSignin = () => {
     onClose(); // Hide this main gate modal
@@ -85,10 +93,12 @@ export default function AuthGate({ isOpen, onClose }: Props) {
     <AuthSheet
     isOpen={signInOpen} 
     onClose={() => setSignInOpen(false)} 
+    initialPhone={userPhone}
     />
     <CreateUserSheet 
     isOpen={signUpOpen} 
     onClose={() => setSignUpOpen(false)} 
+    onSignupSuccess={handleSignupSuccess}
     />
 </>
 );

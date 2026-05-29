@@ -1,31 +1,108 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {Loader2,X,Circle} from 'lucide-react';
 import { useAuthStore } from "./state";
 import {auth} from "../utils/firebase.ts";
 interface Props {
     isOpen:boolean;
     onClose:()=>void;
+    initialPhone?:string; 
 }
 
 
-export default function AuthSheet({isOpen,onClose}:Props){
+export default function AuthSheet({isOpen,onClose,initialPhone}:Props){
     const   [phone, setPhone]  = useState("");
-
-    const {confirm,signInWithPhoneNumber,confirmCode,error,loading,code,setCode,setUser} = useAuthStore();
+    // add timer state tracking (2 minutes)
+    const [timer,setTimer] = useState(0);
+    const [timeLeft, setTimeLeft] = useState(0);
+    const intervalRef = useRef<ReturnType<typeof setInterval>| null>(null);
+    const {confirm,SignInWithPhoneNumber,confirmCode,error,loading,code,setCode,setUser,resendTimeout} = useAuthStore();
     const prefix = "+256";
+    
+    // Countdown Effect Logic
+    useEffect (()=>{
+        if (timer>0){
+            intervalRef.current = setInterval(()=>{
+                setTimer((prev)=>prev - 1)
+            },1000);
+        } else if (timer === 0 && intervalRef.current){
+            clearInterval(intervalRef.current);
+        };
+        return ()=>{
+            if (intervalRef.current) clearInterval(intervalRef.current);
+        };
+    },[timer]);
+    
+    //Reset timer when modal opens/closes cleanly
+    useEffect(()=>{
+        if (!isOpen || !resendTimeout){
+            return;
+        }
+        //Function to calculate diff
+        const calculateTimeLeft = ()=>{
+            const diff = Math.max(0, Math.round((resendTimeout-Date.now())/1000));
+            setTimeLeft(diff)
+            return diff;
+        }
+        const initialDiff = calculateTimeLeft();
+
+        let intervalId: number | null = null;
+        if (initialDiff >0){
+            intervalId = window.setInterval(()=>{
+                const currentDiff = calculateTimeLeft();
+                if (currentDiff <= 0 && intervalId){
+                    window.clearInterval(intervalId);
+                }
+            },1000);
+        }
+        return ()=>{
+            if (intervalId) window.clearInterval(intervalId);
+        }
+    },[isOpen,resendTimeout]);
+
+    useEffect(()=>{
+        if(initialPhone){
+            setPhone(initialPhone);
+        }
+    },[initialPhone]);
+    
     const handlePhoneChange =  (e:React.ChangeEvent<HTMLInputElement>)=>{
         const text  =  e.target.value;
         if(text.length<prefix.length && text!=="") return;
         setPhone(text);
     };
+
+    // centralized wrapper for triggering the SMS transmission
+    const triggerSmsSend = async ()=>{
+        if (!navigator.onLine){
+            alert("You are offline");
+            return;
+        }
+
+        const success = await SignInWithPhoneNumber(phone,'recaptcha-container');
+        if (success){
+            setTimer(120);
+        }
+    };
+
+    // Helper to format remaining seconds into 01:45 style layouts
+    const formatTime = (seconds:number)=>{
+        const mins = Math.floor(seconds/60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    }
+    
     const handleAuth = async()=>{
         
         await confirmCode();
-        if (!loading&&!error){
+        if (!confirm) return;
+        try {
+            await confirm.confirm(code);
             onClose();
             setUser(auth.currentUser);
             alert("Signed in successfully");
 
+        } catch (error:any) {
+            console.error("An error occurred during authentication. Please try again.");
         }
     };
     const points = [
@@ -86,25 +163,21 @@ export default function AuthSheet({isOpen,onClose}:Props){
                             rounded-xl px-4 focus:ring focus:ring-gray-300 outline-none bg-transparent 
                             dark:text-white"
                             />
-                            {!loading?(
+                            {
                                 <button
-                                onClick={()=>{ if (!navigator.onLine){
-                                                alert("You are offline")
-                                                return
-                                            }signInWithPhoneNumber(phone,'recaptcha-container')}}
+                                onClick={triggerSmsSend}
+                                disabled={loading}
                                 className="font-[sans-serif] w-full max-w-[300px] bg-gradient-to-r
                                 from-blue-600 via-blue-800 to-blue-600 text-white hover:to-blue-800
-                                h-12  rounded-xl font-semibold transition-colors"
+                                h-12  rounded-xl font-semibold transition-colors items-center justify-center flex"
                                 >
-                                    send Code
+                                    {!loading?'send Code':<Loader2 size={32} className="animate-spin text-white"/>}
                                 </button>
-                            ):(
-                                <Loader2 size={32} className="animate-spin text-[#5b03f3] dark:text-gray-300"/>
-                            )}
+                            }
                             {error &&(
                                 <p
                                 className="font-[sans-serif] text-red-500 text-sm font-medium text-center"
-                                >Something went wrong!</p>
+                                >{error}</p>
                             )}
                         </div>
                     ):(
@@ -120,15 +193,33 @@ export default function AuthSheet({isOpen,onClose}:Props){
                             rounded-xl px-4 focus:ring-2 focus:ring-[#5b03f3] outline-none bg-transparent 
                             dark:text-white text-center tracking-widest"
                             />
-                            {!loading?(
+                            {
                                 <button
                                 onClick={handleAuth}
+                                disabled={loading}
                                 className="font-[sans-serif] w-full max-w-[300px] bg-[#5b03f3] hover:bg-[#4a02c7] text-white 
-                                h-12  rounded-xl font-semibold transition-colors"
-                                >Confirm code</button>
-                            ):(
-                                <Loader2 size={32} className="animate-spin text-[#5b03f3] dark:text-gray-300"/> 
-                            )}
+                                h-12  rounded-xl font-semibold transition-colors items-center justify-center flex"
+                                >{!loading?'Confirm Code':<Loader2 size={32} className="animate-spin text-white"/>}</button>
+                            }
+                            {/* Dynamic CountDown UI Element */}
+                            <div
+                            className="text-sm font-[sans-serif] p-2"
+                            >
+                                {timeLeft >0?(
+                                    <p className="text-gray-500 dark:text-gray-400 font-[sans-serif] text-sm">
+                                        Didn't receive code? Resent in <span className="font-mono font-bold text-[#5b03f3] dark:text-indigo-400">{formatTime(timer)}</span>
+                                    </p>
+                                ):(
+                                    <button
+                                    onClick={triggerSmsSend}
+                                    disabled={loading}
+                                    className="text-[#5b03f3] dark:text-indigo-400 font-semibold underline hover:text-[#4a02c7] disabled:opacity-50"
+                                    >
+                                        Resend Code
+                                    </button>
+                                )}
+
+                            </div>
                             {error && (
                                 <p
                                 className="font-[sans-serif] text-red-500 text-sm font-medium text-center"

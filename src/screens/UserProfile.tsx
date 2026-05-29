@@ -13,6 +13,18 @@ const UserProfile = () => {
         const unsubscribe = fetchUser()
         return () => {unsubscribe()};
     }, []);
+
+    useEffect(()=>{
+        const handleResize =()=>{
+            if (window.innerWidth >=768){
+                navigate("/");
+            }
+        }
+        handleResize();
+
+        window.addEventListener("resize",handleResize);
+        return ()=>window.removeEventListener('resize',handleResize);
+    },[navigate]);
     
     const handleLogOut = async ()=>{
         try{

@@ -102,8 +102,7 @@ export default function ChatScreen() {
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
-  
-  
+  const { user } = useAuthStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -134,12 +133,17 @@ export default function ChatScreen() {
     if(sessionId){
       fetchSessionById(sessionId);
     }
-  },[sessionId,messages.length,fetchSessionById]);
+  },[sessionId,fetchSessionById]);
 
-  const sendMessage = async (sms:string=input) => {
-    if (!sms.trim()) return;
+  const sendMessage = async () => {
+    if (!input.trim()) return;
 
-    const userMessage: Message = { role: "user", text: sms };
+    if (!userInfo) {
+    console.log("User not loaded yet");
+    return;
+  }
+
+    const userMessage: Message = { role: "user", text: input.trim() };
     addMessage(userMessage);
     setLoading(true);
     setInput("");
@@ -148,7 +152,7 @@ export default function ChatScreen() {
     try {
       const data = {
         chat: { message: input, session_id: sessionId||null },
-        user_id: { uid:userInfo?.uid }
+        user_id: { uid:user?.uid }
       };
       
       const response = await api.post(`/query/`, data, {
@@ -170,7 +174,7 @@ export default function ChatScreen() {
 
     try {
       const data = {
-        chat: { message: messages[-1], session_id: sessionId||null },
+        chat: { message:messages[messages.length - 1].text, session_id: sessionId||null },
         user_id: { uid: userInfo?.uid }
       };
       
@@ -189,8 +193,8 @@ export default function ChatScreen() {
     
   };
 
-
-  const isEmpty =!isInitialLoading && messages.length === 0;
+  const isFetchingSession = isInitialLoading && !!sessionId
+  const isEmpty =!isFetchingSession && messages.length === 0;
 
   return (
   

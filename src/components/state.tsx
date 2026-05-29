@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 // Import your initialized Firebase instances (You need to create this file)
 import {db, auth} from '../utils/firebase'
+import {persist} from 'zustand/middleware';
 import { 
     collection, 
     doc, 
@@ -124,7 +125,7 @@ export const useChatStore = create<ChatState>((set) => ({
                     {
                     id: doc.id,
                 }));
-                set({ sessions: sessionsData });
+                set({ sessions: sessionsData, isInitialLoading:false });
             },
             (error) => {
                 console.error('Error fetching sessions', error);
@@ -178,15 +179,16 @@ interface AuthState {
     signOut: () => Promise<void>;
     sendCode: (phone: string, recaptchaContainerId?: string) => Promise<void>;
     confirm: ConfirmationResult | null;
-    confirmCode: () => Promise<void>;
+    confirmCode: () => Promise<boolean>;
     code: string;
     loading: boolean;
     modal: boolean;
     error: string | null;
+    resendTimeout:number | null;
     setCode: (code: string) => void;
     setModal: (modal: boolean) => void;
     resetError: () => void;
-    signInWithPhoneNumber: (phoneNumber: string, recaptchaContainerId?: string) => Promise<void>;
+    SignInWithPhoneNumber: (phoneNumber: string, recaptchaContainerId?: string) => Promise<boolean>;
     isSideBarOpen:boolean;
     setIsSideBarOpen:(isOpen:boolean)=>void;
     userInfo:UserData|null;
@@ -195,7 +197,9 @@ interface AuthState {
 }
 
 
-export const useAuthStore = create<AuthState>((set, get) => ({
+export const useAuthStore = create<AuthState>()(
+    persist(
+    (set, get) => ({
     modal: false,
     error: null,
     loading: false,
@@ -206,6 +210,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     isSideBarOpen:false,
     userInfo:null,
     userError:false,
+    resendTimeout:null as number | null,
     
     setUser: (user) => set({ user }),
     setCode: (code) => set({ code }),
@@ -217,33 +222,87 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // confirm code
     confirmCode: async () => {
         const { confirm, code } = get();
-        if (!confirm) return;
+        if (!confirm) {
+            set({error:"Session expired. Please request a new code."});
+            return false;
+        };
         set({ loading: true, error: null });
         try {
             await confirm.confirm(code);
+            if ((window as any).recaptchaVerifier){
+                try{
+                    (window as any).recaptchaVerifier.clear();
+                    (window as any).recaptchaVerifier = null;
+                } catch (_){}
+            }
             set({ confirm: null, code: '', loading: false });
-        } catch (error) {
-            set({ error: "Invalid code", loading: false });
+            return true;
+        } catch (error:any) {
+            let humanMessage = 'Invalid code. Please try again.';
+
+            if (error.code === 'auth/invalid-verification-code'){
+                humanMessage = 'The code you entered is incorrect. Please check and try again.';
+                set({error:humanMessage});
+            } else if (error.code === 'auth/code-expired'){
+                humanMessage = "This validation code has expired. Please click 'Send Code' to get a new one.";
+                set({error:humanMessage});
+            }
+            set({ error: humanMessage, loading: false });
+            return false;
         }
     },
 
     // sign out user
     signOut: async () => {
-        await firebaseSignOut(auth);
+        set({loading:true,error:null})
+        try{
+            await firebaseSignOut(auth);
+            set({confirm:null, code:'', loading:false});
+        } catch (error:any){
+            set({error:error.message, loading:false});
+        }
     },
 
     // sign in with phone number
-    signInWithPhoneNumber: async (phoneNumber, recaptchaContainerId = 'recaptcha-container') => {
+    SignInWithPhoneNumber: async (phoneNumber, recaptchaContainerId = 'recaptcha-container') => {
         set({ loading: true, error: null });
         try {
-            // Web requires a RecaptchaVerifier
+            if ((window as any).recaptchaVerifier){
+                try{
+                    (window as any).recaptchaVerifier.clear();
+                } catch (_) {/* bypass if element doesn't exist anymore */}
+            }
+            // Initialize the verifier
             const appVerifier = new RecaptchaVerifier(auth, recaptchaContainerId, {
                 size: 'invisible'
             });
+            // Cache it globally so it is safely on next invocation or execution cycle
+            (window as any).recaptchaVerifier = appVerifier;
             const confirmation = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
-            set({ confirm: confirmation, loading: false });
+            set({ confirm: confirmation, loading: false, resendTimeout:Date.now()+120000 });
+            return true;
         } catch (error: any) {
-            set({ error: error.message, loading: false, modal: true });
+            let humanMessage = "Failed to send code. Please try again.";
+            set({error:humanMessage});
+            if (error.code === "auth/invalid-phone-number"){
+                humanMessage = "Please enter a valid phone number.";
+                set({error:humanMessage});
+            } else if (error.code==="auth/quota-exceeded"){
+                humanMessage = "SMS limit exceeded for today. Please try again later.";
+                set({error:humanMessage});
+            } else if (error.code === "auth/too-many-requests"){
+                humanMessage = "Too many requests. This device is temporarily blocked.";
+                set({error:humanMessage});   
+            } else if(error.code === "auth/billing-not-enabled") {
+                humanMessage = "SMS service is temporarily unavailable. Please contact support.";
+                console.error("CRITICAL: You need to upgrade your Firebase plan and enable billing to use phone authentication. Visit the Firebase console to resolve this issue.");
+                set({error:humanMessage});
+            } else if (error.message){
+                humanMessage = error.message;
+                set({error:humanMessage});
+            }
+            set({ error: humanMessage, loading: false, modal: true });
+            return false;
         }
     },
     fetchUser:()=>{
@@ -264,6 +323,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                     });
                 } else {
                     console.log("No such document")
+                    set({loading:false})
                 }
             } catch (error){
                 console.error("Error fetching user data:",error);
@@ -279,9 +339,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     // send code (alias for signInWithPhoneNumber)
     sendCode: async (phone, recaptchaContainerId = 'recaptcha-container') => {
-        get().signInWithPhoneNumber(phone, recaptchaContainerId);
+        get().SignInWithPhoneNumber(phone, recaptchaContainerId);
     },
-}));
+}),{
+    name:'auth-storage',
+    partialize:(state)=>({userInfo:state.userInfo}),
+}
+));
 
 // TOPICS STORE
 interface Topic{

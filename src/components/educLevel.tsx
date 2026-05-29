@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react';
 interface EducationLevelDropdownProps {
     value: string;
     onChange: (val: string) => void;
+    hasError:boolean;
 }
 
 const eduData = [
@@ -10,7 +11,7 @@ const eduData = [
     { value: 'A level', label: 'A level' }
 ];
 
-export default function EducationLevelDropdown({ value, onChange }: EducationLevelDropdownProps) {
+export default function EducationLevelDropdown({ value, onChange,hasError }: EducationLevelDropdownProps) {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -43,10 +44,10 @@ export default function EducationLevelDropdown({ value, onChange }: EducationLev
             {/* Dropdown Trigger Box */}
             <div
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="font-[sans-serif] w-full h-12 border border-gray-300 dark:border-gray-700 rounded-lg px-4 
-            focus:ring focus:ring-gray-300 outline-none bg-white dark:bg-[#2a2a2a] text-gray-900 dark:text-white 
-            placeholder-gray-400 min-h-[3rem] w-full rounded-md px-3 py-2 flex 
-            items-center justify-between cursor-pointer transition-colors"
+            className={`font-[sans-serif] w-full h-12 border rounded-lg px-4 outline-none bg-white dark:bg-[#2a2a2a]
+            text-gray-900 dark:text-white flex items-center justify-between cursor-pointer transition-colors
+            ${hasError?'border-red-500 dark:border-red-700 focus:ring focus:ring-red-300':'border-gray-300 dark:border-gray-700 focus:ring focus:ring-gray-300'}
+            placeholder-gray-400 min-h-[3rem] w-full rounded-md px-3 py-2`}
             >
             {!value ? (
                 <span className="font-[sans-serif] text-[#686868] dark:text-gray-400 ml-1">Select level</span>
