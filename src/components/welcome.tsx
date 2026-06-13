@@ -271,10 +271,10 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
             )}
         </div>
         {/*chat Area text input */}
-        <div className='min-h-41 bg-black w-[96%] md:w-[95%] p-[2.5px] rounded-2xl bg-gradient-to-r from-blue-500
-        via-violet-700 to-pink-500'>
+        <div className='min-h-41 bg-black w-[96%] md:w-[95%] p-0.5 rounded-2xl bg-gradient-to-r from-blue-500
+        via-violet-700 to-pink-500 items-center justify-center flex'>
             <div className="bg-white dark:bg-gray-800
-            rounded-[calc(1rem-2px)] w-full md:w-full min-h-40 mr-3 relative "
+            rounded-[calc(1rem-2px)] w-full md:w-full min-h-40 relative "
             >
                 <div className=" flex flex-col p-2 items gap-2">
                     {/* Input Container */}

@@ -29,7 +29,7 @@ const UserProfile = () => {
     const handleLogOut = async ()=>{
         try{
             await signOut();
-            navigate(-1);
+            navigate("/");
             alert("Logged out successfully");
         }catch(error){
             console.error("Error logging out:", error);
