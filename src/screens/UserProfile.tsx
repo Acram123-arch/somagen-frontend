@@ -1,5 +1,5 @@
 import { GraduationCap, LogOut, Phone, Rocket } from 'lucide-react';
-import { useAuthStore } from '../components/state';
+import { useAuthStore,useChatStore } from '../components/state';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import  {useEffect}  from  'react';
@@ -8,7 +8,7 @@ import  {useEffect}  from  'react';
 const UserProfile = () => {
     const navigate = useNavigate();
     const {signOut,userInfo,fetchUser} = useAuthStore();
-
+    const reset = useChatStore((state)=>state.reset);
     useEffect(() => {
         const unsubscribe = fetchUser()
         return () => {unsubscribe()};
@@ -29,6 +29,7 @@ const UserProfile = () => {
     const handleLogOut = async ()=>{
         try{
             await signOut();
+            reset();
             navigate("/");
             alert("Logged out successfully");
         }catch(error){

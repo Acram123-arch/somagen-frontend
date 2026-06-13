@@ -1,12 +1,13 @@
 import { GraduationCap, LogOut, Phone, Rocket } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
-import { useAuthStore } from './state';
+import { useAuthStore, useChatStore } from './state';
 import { useNavigate } from 'react-router-dom';
 
 const Profile = () => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const {signOut,user,fetchUser,userInfo} = useAuthStore();
+    const reset = useChatStore((state)=>state.reset);
     const navigate = useNavigate();
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -29,6 +30,7 @@ const Profile = () => {
         try{
             await signOut();
             setIsOpen(false);
+            reset();
             navigate("/")
             alert("Logged out successfully");
         }catch(error){
