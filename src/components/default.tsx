@@ -1,6 +1,8 @@
 import { useChatStore} from './state'; // Assuming your store works in React
 import Phy from '../assets/physics.png'
 import Chem from '../assets/chemistry.png';
+import Bio from '../assets/biology.png';
+import Math from '../assets/mathematics.png';
 const data = [
     {
         image: Phy, // Web uses path strings or imports
@@ -13,6 +15,18 @@ const data = [
         subject: 'Chemistry',
         description: 'Need help understanding chemical reactions, molecular structures, or prepping for a chemistry exam?',
         id: 1
+    },
+    {
+        image: Bio,
+        subject: 'Biology',
+        description: 'Struggling with evolution, ecosystems, or the human body? Master key biology concepts with clear explanations and interactive learning.',
+        id: 2
+    },
+    {
+        image: Math,
+        subject: 'Mathematics',
+        description: 'From algebra to calculus, get step-by-step solutions and explanations to conquer your math challenges.',
+        id: 3
     }
 ];
 

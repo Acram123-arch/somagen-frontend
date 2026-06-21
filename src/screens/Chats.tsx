@@ -1,9 +1,9 @@
 import { useNavigate } from "react-router-dom"
 import {useEffect, useState} from 'react';
 import {Trash2, MoreVertical} from "lucide-react";
-
+import api from "../services/api";
 import { useChatStore } from "../components/state";
-
+import { Loader2 } from "lucide-react";
 
 const Chats = ()=>{
     const fetchAllSessions = useChatStore((state)=>state.fetchAllSessions);
@@ -39,8 +39,9 @@ const Chats = ()=>{
     };
 
 
-    const handleDelete= (id:string)=>{
-        console.log(id)
+    const handleDelete= async (id:string)=>{
+        console.log(id);
+        await api.delete(`/delete_session/${id}`);
         setACtiveChatId(null);
     };
 
@@ -106,6 +107,7 @@ const Chats = ()=>{
                         </div>
                     ))
                 }
+                {isOnline&&isInitialLoading&&(<Loader2 size={32} className="animate-spin text-[#5b03f3] dark:text-gray-300"/>)}
                 {(!isOnline || (!isInitialLoading && sessions.length === 0)) &&(
                     <div className="text-center mt-10 text-gray-500">No active chat sessions found</div>
                 )}
