@@ -292,7 +292,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                         }
                         }}
                         placeholder={`Ask singularity about ${subject}`}
-                        className=" font-[sans-serif] w-full bg-transparent max-h-[80px] min-h-[45px] py-3 pl-4 pr-14 outline-none 
+                        className=" font-[sans-serif] w-full bg-transparent max-h-[80px] min-h-[90px] py-3 pl-4 pr-14 outline-none 
                         text-gray-900 dark:text-gray-100 resize-none"
                         rows={1}
                     />

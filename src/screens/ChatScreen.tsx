@@ -43,9 +43,9 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty }: any) => {
   };
 
   return (
-    <div className={!isEmpty?`fixed bottom-0 left-0 right-0  
+    <div className={!isEmpty?`  
     bg-gradient-to-t from-white via-white dark:from-[#141414] dark:via-[#141414] 
-    to-transparent pt-6 pb-4 px-4 md:static`:`hidden`}
+    to-transparent pt-6 pb-4 px-4 w-full`:`hidden`}
     >
       <div className="max-w-4xl mx-auto flex items-end gap-2">
         {/* Input Container */}
@@ -223,7 +223,7 @@ export default function ChatScreen() {
       <div 
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-36 ${isEmpty ? 'flex items-center justify-center' : ''}`}
+        className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-4 ${isEmpty ? 'flex items-center justify-center' : ''}`}
       >
         <div className="w-full max-w-4xl mx-auto flex pt-5 mx-w-full h-full ">
           {isEmpty ? (
