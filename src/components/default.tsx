@@ -61,7 +61,8 @@ const Subjects = () => {
             <button
                 key={item.id}
                 onClick={() => {setSubject(item.subject);reset()}}
-                className="flex flex-col items-center bg-white dark:bg-gray-800 rounded-2xl overflow-hidden border border-transparent hover:border-blue-500 transition-all shadow-sm active:scale-95"
+                className="flex flex-col items-center bg-white dark:bg-gray-800 rounded-2xl overflow-hidden border border-transparent hover:border-blue-500 
+                transition-all shadow-sm active:scale-95 h-100"
             >
                 {/* Subject Image */}
                 <div className="w-[96%] h-80 md:h-70 overflow-hidden mt-2 rounded-2xl">
