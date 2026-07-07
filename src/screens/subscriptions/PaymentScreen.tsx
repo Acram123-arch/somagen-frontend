@@ -1,20 +1,21 @@
 import { useState } from 'react';
 import { 
-  ChevronLeft, 
-  ShieldCheck, 
-  Lock, 
-  Calendar, 
-  Lightbulb, 
-  Phone, 
-  ChevronDown, 
-  ChevronRight, 
-  Check,
-  CircleDot,
-  CreditCard,
-  Wallet
+    ChevronLeft, 
+    ShieldCheck, 
+    Lock, 
+    Calendar, 
+    Lightbulb, 
+    Phone, 
+    ChevronDown, 
+    ChevronRight, 
+    Check,
+    CircleDot,
+    CreditCard,
+    Wallet
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+/*
 const data = [
     {
         id: 0,
@@ -32,6 +33,7 @@ const data = [
         amount: 'UGX 25000'
     }
 ];
+*/
 
 const PaymentPage = () => {
     const [selectedMethod, setSelectedMethod] = useState('mtn');

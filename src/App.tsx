@@ -9,7 +9,6 @@ import { useChatStore } from './components/state';
 import Subjects from './components/default';
 import UserProfile from './screens/UserProfile';
 import PaymentScreen from './screens/subscriptions/SubscriptionPlan';
-import PaymentFailed from './screens/subscriptions/failure';
 import PaymentPage from './screens/subscriptions/PaymentScreen';
 import PaymentSuccessful from './screens/subscriptions/success';
  // AP NAVIGATOR/ ROUTER SETUP

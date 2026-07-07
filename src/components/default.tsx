@@ -3,7 +3,7 @@ import Phy from '../assets/physics.png';
 import Chem from '../assets/chemistry.png';
 import Bio from '../assets/biology.png';
 import Math from '../assets/mathematics.png';
-import { ArrowRight, Sparkles, GraduationCap, CircleDot } from 'lucide-react';
+import { ArrowRight, Sparkles, CircleDot } from 'lucide-react';
 
 const data = [
     {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Sparkles, CircleDot } from 'lucide-react';
+import { X, CircleDot } from 'lucide-react';
 
 // Keep your original import names
 import CreateUserSheet from './signup';
