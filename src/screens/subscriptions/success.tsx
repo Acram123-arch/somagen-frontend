@@ -11,160 +11,189 @@ import {
     Star, 
     ArrowRight, 
     Download, 
-    Headphones 
-    } from 'lucide-react';
-import { useNavigate} from 'react-router-dom';
+    Headphones,
+    CircleDot
+} from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const PaymentSuccessful = () => {
     const navigate = useNavigate();
+
     return (
-        <div className="overflow-auto h-screen bg-[#fafafa] font-sans text-gray-800 flex flex-col">
-        {/* Header */}
-        <header className="bg-[#0b0f19] text-white py-4 px-6 flex justify-between items-center sticky top-0 z-50 h-18">
-            <button 
-            onClick={()=>{navigate('/')}}
-            className="flex items-center gap-2 text-sm font-medium hover:text-gray-300 transition-colors">
-            <ArrowLeft className="w-5 h-5" />
-            Back to home
-            </button>
-            <span className="text-lg font-medium text-white">Payment Successful</span>
-            <div className="flex items-center gap-2 text-sm font-medium text-gray-200">
-            <ShieldCheck className="w-5 h-5" />
-            Secure Payment
-            </div>
-        </header>
-
-        {/* Main Content */}
-        <main className="flex-1 w-full max-w-2xl mx-auto px-4 py-12 flex flex-col items-center">
+        <div className="overflow-x-hidden min-h-screen bg-gray-50 dark:bg-[#09090b] text-gray-800 dark:text-gray-200 font-sans flex flex-col relative">
             
-            {/* Success Graphic */}
-            <div className="relative flex justify-center items-center w-28 h-28 mb-4">
-            {/* Decorative Confetti Dots */}
-            <div className="absolute top-2 right-2 w-2 h-2 bg-[#8b5cf6] rounded-sm transform rotate-45"></div>
-            <div className="absolute top-6 left-0 w-1.5 h-1.5 bg-[#10b981] rounded-full"></div>
-            <div className="absolute top-4 -left-4 w-1.5 h-1.5 bg-[#f59e0b] rounded-sm transform rotate-12"></div>
-            <div className="absolute bottom-2 right-0 w-2 h-2 bg-[#f59e0b] rounded-sm transform rotate-45"></div>
-            <div className="absolute bottom-6 left-2 w-2 h-2 bg-[#10b981] rounded-sm transform rotate-12"></div>
-            <div className="absolute top-12 -right-4 w-1 h-1 bg-[#8b5cf6] rounded-full"></div>
-            
-            {/* Green Checkmark Circle */}
-            <div className="w-20 h-20 bg-[#dcfce7] border-[3px] border-[#22c55e] rounded-full flex justify-center items-center z-10 relative">
-                <div className="absolute -inset-3 border border-[#dcfce7] rounded-full"></div>
-                <Check className="w-10 h-10 text-[#22c55e]" strokeWidth={4} />
-            </div>
-            </div>
+            {/* Background Ambient Glow */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-[400px] bg-emerald-500/10 dark:bg-emerald-500/5 blur-[120px] rounded-full pointer-events-none"></div>
 
-            {/* Headings */}
-            <h2 className="text-3xl font-bold text-gray-900 mb-2 tracking-tight">Payment Successful!</h2>
-            <p className="text-gray-500 text-center mb-8">
-            Your payment has been received and your subscription is now active.
-            </p>
+            {/* Glassmorphic Header */}
+            <header className="bg-white/80 dark:bg-[#09090b]/80 backdrop-blur-md border-b border-gray-200/50 dark:border-white/5 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-50">
+                <button 
+                    onClick={() => { navigate('/') }}
+                    className="flex items-center gap-2 px-3 py-2 border border-gray-200 dark:border-white/10 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors text-sm font-semibold text-gray-700 dark:text-gray-300 focus:outline-none"
+                >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span className="hidden sm:inline">Back to home</span>
+                </button>
+                
+                <div className="flex items-center gap-2.5">
+                    <div className="bg-gradient-to-tr from-violet-600 to-blue-500 p-1.5 rounded-xl hidden xs:block">
+                        <CircleDot strokeWidth={3} className="w-5 h-5 text-white" />
+                    </div>
+                    <span className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Singularity</span>
+                </div>
+                
+                <div className="flex items-center gap-2.5 text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-100 dark:border-emerald-500/20">
+                    <ShieldCheck className="w-4 h-4" />
+                    <span className="hidden sm:inline">Secured</span>
+                </div>
+            </header>
 
-            {/* Subscription Summary Card */}
-            <div className="w-full bg-[#f2fdf4] border border-[#dcfce7] rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-[#dcfce7] rounded-full flex justify-center items-center shrink-0">
-                <FileText className="w-6 h-6 text-[#16a34a]" />
+            {/* Main Content */}
+            <main className="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-10 md:py-16 flex flex-col items-center relative z-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                
+                {/* Success Animated Graphic */}
+                <div className="relative flex justify-center items-center w-32 h-32 mb-8">
+                    {/* Outer glowing pulse rings */}
+                    <div className="absolute inset-0 bg-emerald-400/30 dark:bg-emerald-500/20 rounded-full animate-ping opacity-75"></div>
+                    <div className="absolute -inset-4 bg-emerald-200/50 dark:bg-emerald-500/10 rounded-full animate-pulse blur-xl"></div>
+                    
+                    {/* Core Checkmark */}
+                    <div className="w-24 h-24 bg-gradient-to-tr from-emerald-400 to-emerald-500 dark:from-emerald-500 dark:to-emerald-600 border-[6px] border-white dark:border-[#09090b] rounded-full flex justify-center items-center z-10 relative shadow-2xl shadow-emerald-500/30 transform transition-transform hover:scale-105">
+                        <Check className="w-12 h-12 text-white" strokeWidth={4} />
+                    </div>
                 </div>
-                <div className='flex flex-col items-start justify-start'>
-                <p className="text-sm text-gray-500 mb-0.5">Subscription</p>
-                <p className="font-bold text-gray-900 text-lg">1 Month Subscription</p>
-                <p className="text-sm text-gray-500">AI Tutor Premium</p>
-                </div>
-            </div>
-            <div className="sm:text-right">
-                <p className="text-sm text-gray-500 mb-0.5">Amount Paid</p>
-                <p className="text-xl font-bold text-[#16a34a]">UGX 10,000</p>
-            </div>
-            </div>
 
-            {/* Transaction Details Card */}
-            <div className="w-full bg-white border border-gray-100 rounded-2xl p-6 mb-6 shadow-sm">
-            <h3 className="font-bold text-gray-900 mb-5">Transaction Details</h3>
-            <div className="space-y-4">
-                {/* Row 1 */}
-                <div className="flex justify-between items-center text-sm py-1">
-                <div className="flex items-center gap-3 text-gray-500">
-                    <Calendar className="w-4 h-4" />
-                    <span>Date & Time</span>
+                {/* Headings */}
+                <div className="text-center mb-10">
+                    <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white mb-3 tracking-tight">
+                        Payment Successful!
+                    </h2>
+                    <p className="text-base text-gray-500 dark:text-gray-400 max-w-md mx-auto font-medium">
+                        Your transaction was processed securely. Your premium subscription is now active and ready to use.
+                    </p>
                 </div>
-                <div className="text-gray-800 font-medium text-right">May 31, 2025 • 10:45 AM</div>
-                </div>
-                {/* Row 2 */}
-                <div className="flex justify-between items-center text-sm py-1">
-                <div className="flex items-center gap-3 text-gray-500">
-                    <CreditCard className="w-4 h-4" />
-                    <span>Payment Method</span>
-                </div>
-                <div className="text-gray-800 font-medium text-right flex items-center gap-1.5">
-                    <span className="text-[#16a34a] font-bold tracking-tight">M<span className="text-red-500">-</span>PESA</span>
-                    M-Pesa
-                </div>
-                </div>
-                {/* Row 3 */}
-                <div className="flex justify-between items-center text-sm py-1">
-                <div className="flex items-center gap-3 text-gray-500">
-                    <Smartphone className="w-4 h-4" />
-                    <span>Mobile Number</span>
-                </div>
-                <div className="text-gray-800 font-medium text-right">+256 7XX XXX XXX</div>
-                </div>
-                {/* Row 4 */}
-                <div className="flex justify-between items-center text-sm py-1">
-                <div className="flex items-center gap-3 text-gray-500">
-                    <Hash className="w-4 h-4" />
-                    <span>Transaction ID</span>
-                </div>
-                <div className="text-gray-800 font-medium text-right uppercase">TXN-20250531-104512-8F92K</div>
-                </div>
-                {/* Row 5 */}
-                <div className="flex justify-between items-center text-sm pt-4 mt-2 border-t border-gray-50">
-                <div className="flex items-center gap-3 text-gray-500">
-                    <Clock className="w-4 h-4" />
-                    <span>Status</span>
-                </div>
-                <div className="bg-[#dcfce7] text-[#15803d] px-3 py-1 rounded-full font-medium text-xs">
-                    Completed
-                </div>
-                </div>
-            </div>
-            </div>
 
-            {/* Thank You Note */}
-            <div className="w-full bg-[#f3efff] border border-[#ede9fe] rounded-2xl p-5 mb-8 flex gap-4">
-            <div className="w-10 h-10 bg-white border-2 border-[#4c1d95] rounded-full flex justify-center items-center shrink-0 mt-1">
-                <Star className="w-5 h-5 text-[#4c1d95] fill-[#4c1d95]" />
-            </div>
-            <div>
-                <h4 className="font-bold text-gray-900 mb-1">Thank you!</h4>
-                <p className="text-sm text-gray-600 leading-relaxed">
-                Your subscription is now active. You can start using all premium features.<br/>
-                A confirmation SMS has been sent to your phone.
-                </p>
-            </div>
-            </div>
+                {/* Subscription Summary Card */}
+                <div className="w-full bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/5 rounded-3xl p-6 sm:p-8 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+                    <div className="flex items-center gap-5">
+                        <div className="w-14 h-14 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 rounded-2xl flex justify-center items-center shrink-0">
+                            <FileText className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
+                        </div>
+                        <div className='flex flex-col items-start'>
+                            <p className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">Subscription Tier</p>
+                            <p className="font-bold text-gray-900 dark:text-white text-xl mb-0.5">1 Month Premium</p>
+                            <p className="text-sm font-medium text-violet-600 dark:text-violet-400">AI Tutor Access</p>
+                        </div>
+                    </div>
+                    <div className="sm:text-right pt-4 sm:pt-0 border-t border-gray-100 dark:border-white/5 sm:border-0">
+                        <p className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">Total Paid</p>
+                        <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">UGX 10,000</p>
+                    </div>
+                </div>
 
-            {/* Action Buttons */}
-            <button 
-            onClick={()=>{navigate('/')}}
-            className="w-full bg-[#3b12a8] hover:bg-[#2c0d80] text-white font-medium rounded-xl py-4 mb-4 flex justify-center items-center gap-2 transition-colors">
-            Go to Chat
-            <ArrowRight className="w-5 h-5" />
-            </button>
-            <button className="w-full bg-white text-[#3b12a8] font-medium rounded-xl py-4 border border-[#cfbffe] flex justify-center items-center gap-2 hover:bg-[#f5f3ff] transition-colors shadow-sm">
-            <Download className="w-5 h-5" />
-            Download Receipt
-            </button>
+                {/* Transaction Details Card */}
+                <div className="w-full bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/5 rounded-3xl p-6 sm:p-8 mb-6 shadow-sm">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+                        <Hash className="w-4 h-4 text-violet-500" />
+                        Transaction Receipt
+                    </h3>
+                    
+                    <div className="flex flex-col space-y-4">
+                        {/* Row 1 */}
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2 border-b border-gray-100 dark:border-white/5 gap-1">
+                            <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
+                                <Calendar className="w-4 h-4" />
+                                <span className="text-sm font-medium">Date & Time</span>
+                            </div>
+                            <div className="text-gray-900 dark:text-white font-semibold text-sm sm:text-right ml-7 sm:ml-0">
+                                July 7, 2026 • 12:45 PM
+                            </div>
+                        </div>
+                        {/* Row 2 */}
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2 border-b border-gray-100 dark:border-white/5 gap-1">
+                            <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
+                                <CreditCard className="w-4 h-4" />
+                                <span className="text-sm font-medium">Payment Method</span>
+                            </div>
+                            <div className="text-gray-900 dark:text-white font-semibold text-sm sm:text-right ml-7 sm:ml-0 flex items-center gap-2">
+                                <div className="w-2 h-2 rounded-full bg-[#ffcc00]"></div>
+                                MTN Mobile Money
+                            </div>
+                        </div>
+                        {/* Row 3 */}
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2 border-b border-gray-100 dark:border-white/5 gap-1">
+                            <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
+                                <Smartphone className="w-4 h-4" />
+                                <span className="text-sm font-medium">Mobile Number</span>
+                            </div>
+                            <div className="text-gray-900 dark:text-white font-semibold text-sm sm:text-right ml-7 sm:ml-0">
+                                +256 7XX XXX XXX
+                            </div>
+                        </div>
+                        {/* Row 4 */}
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2 border-b border-gray-100 dark:border-white/5 gap-1">
+                            <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
+                                <FileText className="w-4 h-4" />
+                                <span className="text-sm font-medium">Reference ID</span>
+                            </div>
+                            <div className="text-gray-900 dark:text-white font-mono font-semibold text-sm sm:text-right ml-7 sm:ml-0 uppercase bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded-md">
+                                TXN-260707-1245-8F92K
+                            </div>
+                        </div>
+                        {/* Row 5 */}
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center pt-2 gap-1">
+                            <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
+                                <Clock className="w-4 h-4" />
+                                <span className="text-sm font-medium">Status</span>
+                            </div>
+                            <div className="ml-7 sm:ml-0">
+                                <span className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 w-max">
+                                    <Check className="w-3 h-3" strokeWidth={3} />
+                                    Completed
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-            {/* Footer Support Link */}
-            <div className="mt-8 mb-4 flex justify-center items-center gap-2 text-sm text-gray-500">
-            <Headphones className="w-4 h-4" />
-            <span>
-                Need help? <a href="#" className="text-[#3b12a8] font-medium hover:underline">Contact support</a>
-            </span>
-            </div>
+                {/* Thank You Note */}
+                <div className="w-full bg-violet-50 dark:bg-violet-500/5 border border-violet-100 dark:border-violet-500/10 rounded-2xl p-5 mb-10 flex flex-col sm:flex-row gap-4 sm:items-center">
+                    <div className="w-12 h-12 bg-white dark:bg-white/10 border border-violet-200 dark:border-white/5 rounded-full flex justify-center items-center shrink-0 shadow-sm">
+                        <Star className="w-6 h-6 text-violet-600 dark:text-violet-400 fill-violet-600 dark:fill-violet-400/20" />
+                    </div>
+                    <div>
+                        <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-1">You're all set!</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed font-medium">
+                            Welcome to the premium experience. All pro tools have been unlocked.<br className="hidden sm:block"/>
+                            A digital receipt has been sent to your registered phone number via SMS.
+                        </p>
+                    </div>
+                </div>
 
-        </main>
+                {/* Action Buttons */}
+                <div className="w-full flex flex-col sm:flex-row gap-4 mb-8">
+                    <button 
+                        onClick={() => { navigate('/') }}
+                        className="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-2xl py-4 px-6 flex justify-center items-center gap-2 transition-all shadow-lg shadow-violet-600/25 active:scale-[0.98]"
+                    >
+                        Start Exploring
+                        <ArrowRight className="w-5 h-5" />
+                    </button>
+                    <button className="flex-1 bg-white dark:bg-transparent text-gray-700 dark:text-gray-300 font-bold rounded-2xl py-4 px-6 border-2 border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5 hover:border-gray-300 dark:hover:border-white/20 flex justify-center items-center gap-2 transition-all active:scale-[0.98]">
+                        <Download className="w-5 h-5" />
+                        Download Receipt
+                    </button>
+                </div>
+
+                {/* Footer Support Link */}
+                <div className="flex justify-center items-center gap-2 text-sm text-gray-500 dark:text-gray-400 font-medium">
+                    <Headphones className="w-4 h-4" />
+                    <span>
+                        Need help with your invoice? <a href="#" className="text-violet-600 dark:text-violet-400 font-bold hover:underline">Contact Support</a>
+                    </span>
+                </div>
+
+            </main>
         </div>
     );
 };

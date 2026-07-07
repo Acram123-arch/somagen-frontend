@@ -110,6 +110,7 @@ const UserProfile = () => {
                 {/* Actions Section */}
                 <div className="space-y-3 pt-2">
                     <button 
+                        onClick={()=>{navigate('/subscription')}}
                         className="w-full flex items-center justify-center gap-3 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white p-4 rounded-2xl font-semibold text-base transition-all shadow-lg shadow-violet-500/25 active:translate-y-0.5 group"
                     >
                         <Rocket size={20} className="group-hover:animate-pulse" />
