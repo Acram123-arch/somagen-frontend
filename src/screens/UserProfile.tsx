@@ -1,104 +1,130 @@
-import { GraduationCap, LogOut, Phone, Rocket } from 'lucide-react';
-import { useAuthStore,useChatStore } from '../components/state';
-import { ArrowLeft } from 'lucide-react';
+import { GraduationCap, LogOut, Phone, Rocket, ArrowLeft } from 'lucide-react';
+import { useAuthStore, useChatStore } from '../components/state';
 import { useNavigate } from 'react-router-dom';
-import  {useEffect}  from  'react';
-
+import { useEffect } from 'react';
 
 const UserProfile = () => {
     const navigate = useNavigate();
-    const {signOut,userInfo,fetchUser} = useAuthStore();
-    const reset = useChatStore((state)=>state.reset);
-    useEffect(() => {
-        const unsubscribe = fetchUser()
-        return () => {unsubscribe()};
-    }, []);
+    const { signOut, userInfo, fetchUser } = useAuthStore();
+    const reset = useChatStore((state) => state.reset);
 
-    useEffect(()=>{
-        const handleResize =()=>{
-            if (window.innerWidth >=768){
+    useEffect(() => {
+        const unsubscribe = fetchUser();
+        return () => { unsubscribe() };
+    }, [fetchUser]);
+
+    // Redirect to desktop layout if resized
+    useEffect(() => {
+        const handleResize = () => {
+            if (window.innerWidth >= 768) {
                 navigate("/");
             }
         }
-        handleResize();
+        handleResize(); // Check on mount
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [navigate]);
 
-        window.addEventListener("resize",handleResize);
-        return ()=>window.removeEventListener('resize',handleResize);
-    },[navigate]);
-    
-    const handleLogOut = async ()=>{
-        try{
+    const handleLogOut = async () => {
+        try {
             await signOut();
             reset();
             navigate("/");
-            alert("Logged out successfully");
-        }catch(error){
+            setTimeout(() => alert("Logged out successfully"), 100);
+        } catch (error) {
             console.error("Error logging out:", error);
             alert("Error logging out. Please try again.");
         }
-    }
-    return (
-        
-            <div
-            className=" bg-white
-            dark:bg-slate-700 dark:border-default-medium pt-15
-            h-full w-full block md:hidden"
-            >
-            <button 
-                onClick={()=>navigate(-1)}
-                className="absolute top-12 left-3 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 
-                transition-colors"
-                >
-                <ArrowLeft size={24} className="text-gray-600 dark:text-gray-300 " />
-            </button>    
-            <div className="p-2 mt-10">
-                <div className="flex flex-col items-center px-2.5 p-2 space-y-3 text-sm">
-                    <button className='font-[sans-serif] w-[80px] h-[80px] rounded-full bg-blue-900 justify-center items-center'>
-                        <span className='font-medium text-white leading-none text-3xl'>{userInfo?.first_name[0]}{userInfo?.last_name[0]}</span>
-                    </button>
-                    <div className="text-sm">
-                        <div className="font-semibold text-heading font-[sans-serif] text-lg">{userInfo?.first_name} {userInfo?.last_name}</div>
-                    </div>
-                    <span 
-                    className="bg-blue-700 dark:border text-fg-brand-strong 
-                    text-xs font-medium px-1.5 py-0.5 rounded text-white">
-                        FREE
-                    </span>
-                </div>
-            </div>
-            <div className='px-2 pb-2 text-sm text-body font-medium'>
+    };
 
-                <span className='font-[sans-serif] text-sm'>Action</span>
-                <div className=" flex items-center space-x-5 w-full rounded-t-lg bg-gray-300  dark:bg-slate-500 px-2 py-3">
-                    <Phone size={20}/>
-                    <div className=''>
-                        <div className='text-heading text-left font-[sans-serif]'>Phone number</div>
-                        <div className="truncate font-[sans-serif] text-xs text-left">{userInfo?.phone_number}</div>
-                    </div>
-                </div>
-                <div className=" flex items-center space-x-5 w-full my-0.5 bg-gray-300  dark:bg-slate-500 px-2 py-3">
-                    <GraduationCap size={20}/>
-                    <div className=''>
-                        <div className='text-heading text-left font-[sans-serif]'>Level of education</div>
-                        <div className="truncate font-[sans-serif] text-xs text-left">{userInfo?.level_of_education}</div>
-                    </div>
-                </div>
+    // Safely extract initials to prevent crashes on load
+    const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
+
+    return (
+        <div className="flex flex-col h-full w-full bg-gray-50 dark:bg-[#09090b] font-sans md:hidden overflow-y-auto">
+            
+            {/* Sticky Header */}
+            <div className="sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-gray-50/80 dark:bg-[#09090b]/80 backdrop-blur-md border-b border-gray-200/50 dark:border-white/5">
                 <button 
-                className='inline-flex space-x-5 w-full justify-start px-2 py-3 rounded-b-lg 
-                dark:bg-slate-500 bg-gray-300  hover:bg-gray-400'
+                    onClick={() => navigate(-1)}
+                    className="p-2 -ml-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 transition-colors focus:outline-none"
                 >
-                    <Rocket size={20} strokeWidth={2} />
-                    <span className='font-[sans-serif] text-md'>Upgrade to Pro</span>
+                    <ArrowLeft size={24} className="text-gray-700 dark:text-gray-300" />
                 </button>
+                <span className="font-semibold text-gray-900 dark:text-white text-lg">Profile</span>
+                <div className="w-10"></div> {/* Spacer for centering */}
+            </div>
+
+            <div className="px-5 pb-10 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
                 
-                <button 
-                onClick={handleLogOut}
-                className='inline-flex space-x-5 w-full justify-start px-2 py-2 rounded mt-3
-                dark:hover:bg-slate-500 hover:bg-gray-300'
-                >
-                    <LogOut size={20} strokeWidth={2} className='text-red-500'/>
-                    <span className='text-red-500'>Log out</span>
-                </button>
+                {/* Avatar & Basic Info Section */}
+                <div className="flex flex-col items-center pt-8">
+                    <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shadow-xl shadow-violet-500/20 mb-4 border-4 border-white dark:border-[#121214]">
+                        <span className="font-bold text-white text-3xl tracking-wide">{initials}</span>
+                    </div>
+                    
+                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+                        {userInfo?.first_name} {userInfo?.last_name}
+                    </h2>
+                    
+                    <div className="mt-3 inline-flex items-center justify-center bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-bold px-3 py-1.5 rounded-full tracking-wider">
+                        FREE PLAN
+                    </div>
+                </div>
+
+                {/* Account Details Section */}
+                <div className="space-y-3">
+                    <h3 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider ml-1">
+                        Account Details
+                    </h3>
+                    
+                    <div className="bg-white dark:bg-[#121214] rounded-2xl border border-gray-200 dark:border-white/5 overflow-hidden shadow-sm">
+                        {/* Phone Row */}
+                        <div className="flex items-center gap-4 p-4 border-b border-gray-100 dark:border-white/5">
+                            <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center shrink-0">
+                                <Phone className="text-blue-600 dark:text-blue-400" size={20} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">Phone number</p>
+                                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                    {userInfo?.phone_number || 'Not provided'}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Education Row */}
+                        <div className="flex items-center gap-4 p-4">
+                            <div className="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-500/10 flex items-center justify-center shrink-0">
+                                <GraduationCap className="text-purple-600 dark:text-purple-400" size={20} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">Level of education</p>
+                                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                    {userInfo?.level_of_education || 'Not provided'}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Actions Section */}
+                <div className="space-y-3 pt-2">
+                    <button 
+                        className="w-full flex items-center justify-center gap-3 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white p-4 rounded-2xl font-semibold text-base transition-all shadow-lg shadow-violet-500/25 active:translate-y-0.5 group"
+                    >
+                        <Rocket size={20} className="group-hover:animate-pulse" />
+                        Upgrade to Pro
+                    </button>
+
+                    <button 
+                        onClick={handleLogOut}
+                        className="w-full flex items-center justify-center gap-3 bg-white dark:bg-[#121214] border border-red-100 dark:border-red-500/20 hover:bg-red-50 dark:hover:bg-red-500/10 text-red-600 dark:text-red-400 p-4 rounded-2xl font-semibold text-base transition-all active:translate-y-0.5"
+                    >
+                        <LogOut size={20} />
+                        Log out
+                    </button>
+                </div>
+                
             </div>
         </div>
     );

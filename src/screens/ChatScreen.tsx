@@ -1,12 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
-//import axios from "axios";
-//import { ArrowUp, ArrowDown, Square, X } from "lucide-react"; // npm install lucide-react
-import { ArrowDown, ArrowUp,Square} from "lucide-react";
+import { ArrowDown, ArrowUp, Square } from "lucide-react";
 import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
 import Error from "../components/error";
-import { useChatStore,useAuthStore } from "../components/state";
+import { useChatStore, useAuthStore } from "../components/state";
 import Loading from "../components/loading";
 import api from "../services/api";
 
@@ -43,47 +41,40 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty }: any) => {
   };
 
   return (
-    <div className={!isEmpty?`  
-    bg-gradient-to-t from-white via-white dark:from-[#141414] dark:via-[#141414] 
-    to-transparent pt-6 pb-4 px-4 w-full`:`hidden`}
-    >
-      <div className="max-w-4xl mx-auto flex items-end gap-2">
+    <div className={!isEmpty ? `bg-gradient-to-t from-white via-white dark:from-[#09090b] dark:via-[#09090b] to-transparent pt-8 pb-4 md:pb-6 px-4 md:px-8 w-full shrink-0 z-10` : `hidden`}>
+      <div className="max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#121214] rounded-[24px] border border-gray-200 dark:border-white/10 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:shadow-none focus-within:ring-4 focus-within:ring-violet-500/10 focus-within:border-violet-500/50 transition-all duration-300 pr-2 pl-4 py-2">
+        
         {/* Input Container */}
-        <div className="flex-1 bg-white dark:bg-black/5 rounded-3xl border border-gray-300 
-        dark:border-gray-300 focus:border-gray-300 dark:focus:border-gray-500 transition-colors 
-        shadow-sm relative flex items-end overflow-hidden ">
-          <textarea
-            ref={textareaRef}
-            value={input}
-            onChange={handleInput}
-            onFocus={handleFocus}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                onSend();
-              }
-            }}
-            placeholder="Ask singularity..."
-            className="w-full bg-transparent max-h-[200px] min-h-[45px] py-3.5 px-6 outline-none 
-            text-gray-900 dark:text-gray-100 resize-none overflow-y-auto"
-            rows={1}
-          />
-        </div>
+        <textarea
+          ref={textareaRef}
+          value={input}
+          onChange={handleInput}
+          onFocus={handleFocus}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              onSend();
+            }
+          }}
+          placeholder="Ask Singularity..."
+          className="flex-1 bg-transparent max-h-[200px] min-h-[44px] py-3 outline-none text-gray-900 dark:text-gray-100 resize-none custom-scrollbar text-[15px] leading-relaxed placeholder-gray-400 dark:placeholder-gray-500"
+          rows={1}
+        />
 
         {/* Send Button */}
         <button
           disabled={!input.trim()}
           onClick={onSend}
-          className={`h-[45px] w-[45px] rounded-full flex items-center justify-center transition-colors ${
+          className={`h-11 w-11 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 mb-0.5 ${
             input.trim() 
-              ? "bg-gray-900 text-white dark:bg-white dark:text-black hover:opacity-80" 
-              : "bg-gray-400 text-white dark:bg-white dark:text-black cursor-not-allowed"
+              ? "bg-violet-600 hover:bg-violet-700 text-white shadow-md hover:-translate-y-0.5 active:translate-y-0" 
+              : "bg-gray-100 dark:bg-white/5 text-gray-400 dark:text-gray-600 cursor-not-allowed"
           }`}
         >
-          {loading ? <Square size={18} fill="currentColor" strokeWidth={3}/> : <ArrowUp size={30} strokeWidth={3} />}
+          {loading ? <Square size={16} fill="currentColor" strokeWidth={3} className="animate-pulse" /> : <ArrowUp size={22} strokeWidth={2.5} />}
         </button>
       </div>
-      
+
       <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
     </div>
   );
@@ -91,28 +82,29 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty }: any) => {
 
 // --- MAIN CHAT SCREEN COMPONENT ---
 export default function ChatScreen() {
-  const messages = useChatStore((state)=>state.messages);
-  const addMessage = useChatStore((state)=>state.addMessage);
-  const fetchSessionById = useChatStore((state)=>state.fetchSessionById)
-  const sessionId = useChatStore((state)=>state.sessionId)
-  const setSessionId = useChatStore((state)=>state.setSessionId)
-  const isInitialLoading = useChatStore((state)=>state.isInitialLoading)
-  const {userInfo,fetchUser} = useAuthStore()
+  const messages = useChatStore((state) => state.messages);
+  const addMessage = useChatStore((state) => state.addMessage);
+  const fetchSessionById = useChatStore((state) => state.fetchSessionById);
+  const sessionId = useChatStore((state) => state.sessionId);
+  const setSessionId = useChatStore((state) => state.setSessionId);
+  const isInitialLoading = useChatStore((state) => state.isInitialLoading);
+  const { userInfo, fetchUser } = useAuthStore();
+  
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+  
   const { user } = useAuthStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-        const unsubscribe = fetchUser();
+    const unsubscribe = fetchUser();
+    return () => unsubscribe();
+  }, [fetchUser]);
 
-        return () => unsubscribe();
-    }, []);
   // Scroll to bottom functionality
-
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -129,19 +121,19 @@ export default function ChatScreen() {
     setShowScrollBottom(!isNearBottom);
   };
 
-  useEffect(()=>{
-    if(sessionId && messages.length === 0){
+  useEffect(() => {
+    if (sessionId && messages.length === 0) {
       fetchSessionById(sessionId);
     }
-  },[sessionId,fetchSessionById]);
+  }, [sessionId, fetchSessionById, messages.length]);
 
   const sendMessage = async () => {
     if (!input.trim()) return;
 
     if (!userInfo) {
-    console.log("User not loaded yet");
-    return;
-  }
+      console.log("User not loaded yet");
+      return;
+    }
 
     const userMessage: Message = { role: "user", text: input.trim() };
     addMessage(userMessage);
@@ -151,16 +143,16 @@ export default function ChatScreen() {
 
     try {
       const data = {
-        chat: { message: input, session_id: sessionId||null },
-        user_id: { uid:user?.uid }
+        chat: { message: input, session_id: sessionId || null },
+        user_id: { uid: user?.uid }
       };
-      
+
       const response = await api.post(`/query/`, data, {
         headers: { "Content-Type": "application/json" }
       });
 
       const aiMessage: Message = { role: "agent", text: response.data.answer };
-      if (response.data.session_id !== sessionId){
+      if (response.data.session_id !== sessionId) {
         setSessionId(response.data.session_id);
       }
       addMessage(aiMessage);
@@ -172,7 +164,6 @@ export default function ChatScreen() {
   };
 
   const retry = async () => {
-    // Retry logic utilizing the last user message
     const lastUserMessage = [...messages].reverse().find(msg => msg.role === "user");
 
     if (!lastUserMessage) {
@@ -185,20 +176,20 @@ export default function ChatScreen() {
     try {
       const data = {
         chat: { 
-          message:lastUserMessage.text, 
-          session_id: sessionId||null 
+          message: lastUserMessage.text, 
+          session_id: sessionId || null 
         },
         user_id: { uid: user?.uid }
       };
-      
+
       const response = await api.post(`/query/`, data, {
         headers: { "Content-Type": "application/json" }
       });
-      //console.log("API Response:", response.data.answer);
+      
       const aiMessage: Message = { role: "agent", text: response.data.answer };
 
-      if (response.data.session_id !== sessionId){
-      setSessionId(response.data.session_id);
+      if (response.data.session_id !== sessionId) {
+        setSessionId(response.data.session_id);
       }
       addMessage(aiMessage);
     } catch (err: any) {
@@ -207,77 +198,78 @@ export default function ChatScreen() {
     } finally {
       setLoading(false);
     }
-    
   };
 
-  const isFetchingSession = isInitialLoading && !!sessionId
-  const isEmpty =!isFetchingSession && messages.length === 0;
+  const isFetchingSession = isInitialLoading && !!sessionId;
+  const isEmpty = !isFetchingSession && messages.length === 0;
 
   return (
-  
-  <div 
-  className={`flex flex-col ${isEmpty?'min-h-full':'h-full'} w-full bg-white dark:bg-[#141414] text-gray-900 dark:text-gray-100 
-    font-sans relative overflow-hidden rounded`}>
+    <div className={`flex flex-col ${isEmpty ? 'min-h-full' : 'h-full'} w-full bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans relative overflow-hidden rounded-lg`}>
 
       {/* Chat Area Container */}
       <div 
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-4 ${isEmpty ? 'flex items-center justify-center' : ''}`}
+        className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-4 custom-scrollbar ${isEmpty ? 'flex items-center justify-center' : ''}`}
       >
-        <div className="w-full max-w-4xl mx-auto flex pt-5 mx-w-full h-full ">
+        <div className="w-full max-w-3xl mx-auto flex pt-6 md:pt-10 h-full">
           {isEmpty ? (
             <Welcome 
-            input={input} 
-            setInput={setInput} 
-            sendMessage={sendMessage} 
-            loading={loading} 
-            isEmpty={isEmpty}
+              input={input} 
+              setInput={setInput} 
+              sendMessage={sendMessage} 
+              loading={loading} 
+              isEmpty={isEmpty}
             />
           ) : (
-            <div className="w-full flex flex-col gap-6 pb-10">
+            <div className="w-full flex flex-col gap-8 pb-10">
               {messages.map((item, index) => {
                 const isUser = item.role === "user";
                 return (
                   <React.Fragment key={index + item.text}>
-                  <div className={`w-full flex  ${isUser ? "justify-end" : "justify-start"}`}>
-                    <div 
-                      className={`px-5 py-3 rounded-2xl   ${
-                        isUser 
-                          ? "bg-gray-100 dark:bg-[#2f2f2f] text-black text-left break-words dark:text-white rounded-tr-sm  max-w-[85%] text-sm md:max-w-[75%]" 
-                          : "bg-transparent  text-left text-sm text-gray-900 dark:text-gray-100 max-w-[95%] break-words"
-                      }`}
-                    >
-                      <LLMResponseRenderer content={item.text}/>
+                    <div className={`w-full flex ${isUser ? "justify-end" : "justify-start"} animate-in fade-in slide-in-from-bottom-2 duration-300`}>
+                      <div 
+                        className={`px-5 py-3.5 text-[15px] leading-relaxed shadow-sm ${
+                          isUser 
+                            ? "bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white rounded-3xl rounded-br-sm max-w-[85%] md:max-w-[70%]" 
+                            : "bg-transparent text-gray-800 dark:text-gray-200 w-full shadow-none text-left"
+                        }`}
+                      >
+                        <LLMResponseRenderer content={item.text} />
+                      </div>
                     </div>
-                  </div>
-                  {/* Loading & Error States (Appended to latest AI spot) */}
+                    
+                    {/* Loading State */}
                     {loading && index === messages.length - 1 && (
-                      <div className="w-full text-left mt-2 pl-4"><Loading /></div>
+                      <div className="w-full text-left mt-[-10px] pl-5 animate-in fade-in duration-300">
+                        <Loading />
+                      </div>
                     )}
+                    
+                    {/* Error State */}
                     {isError && !loading && index === messages.length - 1 && (
-                      <div className="w-full text-left mt-2 pl-4"><Error sendMessage={retry}/></div>
+                      <div className="w-full text-left mt-[-10px] pl-5 animate-in fade-in duration-300">
+                        <Error sendMessage={retry} />
+                      </div>
                     )}
                   </React.Fragment>
                 );
               })}
-              
+
               {/* Dummy div to scroll to */}
-              <div ref={messagesEndRef} className="h-4" /> 
+              <div ref={messagesEndRef} className="h-6 shrink-0" /> 
             </div>
           )}
         </div>
       </div>
 
       {/* Scroll to Bottom Button */}
-      {showScrollBottom && !isEmpty&&(
+      {showScrollBottom && !isEmpty && (
         <button 
           onClick={scrollToBottom}
-          className="absolute bottom-28 left-1/2 md:bottom-28 md:right-28 md:right-auto md:left-1/2 md:-ml-6 bg-white dark:bg-gray-800 text-gray-800 
-          dark:text-gray-200 p-2 rounded-full shadow-lg border border-gray-200 dark:border-gray-700 z-40 hover:bg-gray-50 
-          dark:hover:bg-gray-700 transition"
+          className="absolute bottom-[90px] md:bottom-[100px] left-1/2 -translate-x-1/2 bg-white/80 dark:bg-[#1a1a1a]/80 backdrop-blur-md text-gray-700 dark:text-gray-300 p-2.5 rounded-full shadow-lg border border-gray-200/50 dark:border-gray-800/50 z-40 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all animate-in fade-in zoom-in-95 duration-200"
         >
-          <ArrowDown size={20} />
+          <ArrowDown size={18} strokeWidth={2.5} />
         </button>
       )}
 
@@ -290,7 +282,5 @@ export default function ChatScreen() {
         isEmpty={isEmpty}
       />
     </div>
-
   );
 }
-

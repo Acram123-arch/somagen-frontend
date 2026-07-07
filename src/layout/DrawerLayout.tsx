@@ -1,149 +1,171 @@
-import React, { useEffect} from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { PenSquare, MessageSquare,Menu, UserCircle } from 'lucide-react';
-import {CircleDot} from 'lucide-react';
+
+import { useEffect } from 'react';
+import { useNavigate, useLocation,Outlet } from 'react-router-dom';
+import { PenSquare, MessageSquare, Menu, UserCircle, CircleDot, X } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import Profile from '../components/profile';
 
-
-
-const DrawerLayout = ({ children }: { children: React.ReactNode }) => {
-   // const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-    const {
-        setSubject,
-        //messages
-    } = useChatStore();
-    const setSessionId =  useChatStore((state)=>state.setSessionId);
-    const {user} = useAuthStore();
-
-    const setIsSideBarOpen = useAuthStore((s)=>s.setIsSideBarOpen)
-    const {isSideBarOpen}= useAuthStore();
+const DrawerLayout = (
+    //{ children }: { children: React.ReactNode }
+    ) => {
+    const { setSubject } = useChatStore();
+    const setSessionId = useChatStore((state) => state.setSessionId);
+    
+    const { user, userInfo, fetchUser, isSideBarOpen, setIsSideBarOpen } = useAuthStore();
+    
     const navigate = useNavigate();
     const location = useLocation();
 
-    const {userInfo,fetchUser} = useAuthStore();
-
+    // Fetch user on mount
     useEffect(() => {
-        const unsubscribe = fetchUser()
-        return () => {unsubscribe()};
-    }, []);
-    // close sidebar on route change (for mobile)
-    useEffect(()=>{
-        setIsSideBarOpen(false);
-    },[location.pathname]);
+        const unsubscribe = fetchUser();
+        return () => { unsubscribe() };
+    }, [fetchUser]);
 
-    const handleNewChat =()=>{
+    // Close mobile sidebar on route change
+    useEffect(() => {
+        setIsSideBarOpen(false);
+    }, [location.pathname, setIsSideBarOpen]);
+
+    // Clean up sidebar state on desktop resize to prevent overlay bugs
+    useEffect(() => {
+        const handleResize = () => {
+            if (window.innerWidth >= 768) {
+                setIsSideBarOpen(false);
+            }
+        }
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [setIsSideBarOpen]);
+
+    const handleNewChat = () => {
         setIsSideBarOpen(false);
         setSessionId("");
+        setSubject('');
         navigate("/");
     };
 
-    useEffect(()=>{
-        const handleResize =()=>{
-            if(window.innerWidth>=768){
-                setIsSideBarOpen(false);
-                
-            }
-        }
-        window.addEventListener('resize',handleResize);
-    },[]);
+    return (
+        <div className="flex w-full h-[100dvh] bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans overflow-hidden">
+            
+            {/* Mobile Sidebar Overlay */}
+            <div
+                className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300 ${
+                    isSideBarOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+                }`}
+                onClick={() => setIsSideBarOpen(false)}
+                aria-hidden="true"
+            />
 
-    //const isEmpty = messages.length === 0;    
-    return(
-        <div className='flex w-full bg-transparent dark:bg-[#141414] text-gray-900 dark:text-gray-100 font-sans h-full'>
-            {/* Mobile sidebar overlay*/}
-            {isSideBarOpen&&(
-                <div
-                className='fixed inset-0 h-screen bg-black/50 z-40 md:bg-transparent md:w-full md:items-stretch'
-                onClick={()=>setIsSideBarOpen(false)}
-                aria-hidden='true'
-                />
-            )}
-            {/* Mobile Sidebar (Drawer)*/}
-            {isSideBarOpen&&(
+            {/* Sidebar (Desktop Persistent & Mobile Drawer) */}
             <aside
-            className={`fixed flex flex-col inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-gray-200 
-                dark:border-gray-800 transform transition-transform duration-300 ease-in-out md:relative
-                md:translate-x-0 md:flex-shrink-0 ${isSideBarOpen?'translate-x-0 md:rounded':"translate-x-full"}`}
+                className={`fixed inset-y-0 left-0 z-50 flex flex-col w-[280px] bg-gray-50 dark:bg-[#121214] border-r border-gray-200 dark:border-white/5 transform transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] md:relative md:translate-x-0 shadow-2xl md:shadow-none ${
+                    isSideBarOpen ? 'translate-x-0' : '-translate-x-full'
+                }`}
             >
-                
-                <div className="relative flex items-center justify-start h-16 px-4 border-b border-gray-200 w-full
-                dark:border-gray-800 gap-2">
-                    <CircleDot size={30} strokeWidth={4} className='text-gray-500 dark:text-white'/>
-                    <span className='ml-4 font-sans font-semibold text-2xl text-gray-600 dark:text-white'> Singularity</span>
-                    {/*Avatar*/}
-                    <div className='hidden md:block flex-shrink-0 ms-auto mt-1'>
-                        <Profile/>
+                {/* Sidebar Header / Logo */}
+                <div className="flex items-center justify-between h-16 px-5 w-full">
+                    <div className="flex items-center gap-3">
+                        <div className="bg-gradient-to-tr from-violet-600 to-blue-500 rounded-lg p-1.5 shadow-sm">
+                            <CircleDot size={22} strokeWidth={3} className="text-white" />
+                        </div>
+                        <span className="font-bold text-xl tracking-tight text-gray-900 dark:text-white">Singularity</span>
                     </div>
                     
+                    {/* Close button for Mobile */}
+                    <button 
+                        className="md:hidden p-2 rounded-xl text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+                        onClick={() => setIsSideBarOpen(false)}
+                    >
+                        <X size={20} />
+                    </button>
                 </div>
-                <nav className="p-2 space-y-0.5">
-                    {/* Profile Link*/}
-                    {user&&(<div className='block md:hidden'>
+
+                {/* Navigation Links */}
+                <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5 custom-scrollbar">
                     <button
-                    onClick={()=>{navigate("/user")}}
-                    className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg transition-colors dark:bg-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600`}
+                        onClick={handleNewChat}
+                        className={`flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${
+                            location.pathname === '/' 
+                            ? 'bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 font-semibold' 
+                            : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5 font-medium hover:text-gray-900 dark:hover:text-white'
+                        }`}
                     >
-                        <UserCircle size={18} className='text-gray-600 dark:text-gray-200'/>
-                        <span className="font-sans font-semibold text-gray-600 dark:text-gray-200">{userInfo?.first_name} {userInfo?.last_name}</span>
+                        <PenSquare size={18} className={location.pathname === '/' ? 'text-violet-600 dark:text-violet-400' : 'text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'} />
+                        <span className="text-sm">New Chat</span>
                     </button>
-                    </div>)}
-                    {/*New Chat Link*/}
-                    <button
-                    onClick={()=>{handleNewChat(),setSubject('')}}
-                    className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg transition-colors ${location.pathname==='/'?'bg-gray-200 dark:bg-gray-600':'hover:bg-gray-100 dark:hover:dark:bg-gray-600'}`}
-                    >
-                        <PenSquare size={18} className='text-gray-600 dark:text-gray-200'/>
-                        <span className="font-sans text-sm font-medium text-gray-600 dark:text-gray-200">New Chat</span>
-                    </button>
-                    {/*Chats History link*/}
-                    {user&&(<button
-                    onClick={()=>navigate("/chats")}
-                    className={`flex items-center w-full gap-3 px-3 py-2 rounded-lg translation-colors ${location.pathname==='/chats'?'bg-gray-200 dark:bg-gray-600':'hover:bg-gray-100 dark:hover:dark:bg-gray-700'}`}
-                    >
-                        <MessageSquare size={18} className='text-gray-600 dark:text-gray-200'/>
-                        <span className='font-sans font-medium text-gray-600 text-sm dark:text-gray-200'>Chats</span>
-                    </button>)}
-                </nav>
-            </aside>
-            )}
-            {/*large screen sidebar*/}
-            
-            {/* Main Content Area */}
-            <main className='flex flex-1 min-w-0 w-full h-screen md:flex-row md:space-x-1 bg-transparent' >
-                {/*Header*/}
-                <header
-                className={`fixed top-0 left-0 right-0 w-full h-16 flex items-center justify-between px-4 md:bg-white md:dark:bg-black/5 z-50 bg-transparent
-                md:static md:flex-col md:items-start md:justify-start md:py-4 md:px-4 md:w-auto md:rounded${isSideBarOpen?'block md:hidden':''} md:h-full`}
-                >
-                    <div className='flex items-center gap-3'>
-                        {!isSideBarOpen&&(
+
+                    {user && (
                         <button
-                        className='text-gray-900 dark:text-gray-300'
-                        onClick={()=> setIsSideBarOpen(true)}
+                            onClick={() => navigate("/chats")}
+                            className={`flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${
+                                location.pathname === '/chats' 
+                                ? 'bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 font-semibold' 
+                                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5 font-medium hover:text-gray-900 dark:hover:text-white'
+                            }`}
                         >
-                            <Menu size={24} className='text-gray-700 dark:text-white'/>
+                            <MessageSquare size={18} className={location.pathname === '/chats' ? 'text-violet-600 dark:text-violet-400' : 'text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'} />
+                            <span className="text-sm">Chats History</span>
                         </button>
-                        )}
+                    )}
+
+                    {/* Mobile Only - User Profile Link */}
+                    {user && (
+                        <div className="block md:hidden pt-2 mt-2 border-t border-gray-200 dark:border-white/5">
+                            <button
+                                onClick={() => navigate("/user")}
+                                className={`flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${
+                                    location.pathname === '/user' 
+                                    ? 'bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 font-semibold' 
+                                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5 font-medium hover:text-gray-900 dark:hover:text-white'
+                                }`}
+                            >
+                                <UserCircle size={18} className={location.pathname === '/user' ? 'text-violet-600 dark:text-violet-400' : 'text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'} />
+                                <span className="text-sm">{userInfo?.first_name || 'User'} {userInfo?.last_name || 'Profile'}</span>
+                            </button>
+                        </div>
+                    )}
+                </nav>
+
+                {/* Desktop Profile Footer */}
+                {user && (
+                    <div className="hidden md:block p-4 border-t border-gray-200 dark:border-white/5">
+                        <Profile />
                     </div>
-                    {/*Header Right Icon*/}
+                )}
+            </aside>
+
+            {/* Main Content Area */}
+            <main className="flex-1 flex flex-col min-w-0 h-full relative bg-white dark:bg-[#09090b]">
+                
+                {/* Mobile Header (Hidden on Desktop) */}
+                <header className="md:hidden flex items-center justify-between h-14 px-4 sticky top-0 z-30 bg-white/80 dark:bg-[#09090b]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5">
                     <button
-                    onClick={handleNewChat}
-                    className='text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition md:mt-5 md:hidden'
+                        className="p-2 -ml-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl transition-colors focus:outline-none"
+                        onClick={() => setIsSideBarOpen(true)}
                     >
-                        <PenSquare size={20}  className='text-gray-700 dark:text-white'/>
+                        <Menu size={24} />
+                    </button>
+                    
+                    <span className="font-semibold text-gray-900 dark:text-white">Singularity</span>
+                    
+                    <button
+                        onClick={handleNewChat}
+                        className="p-2 -mr-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl transition-colors focus:outline-none"
+                    >
+                        <PenSquare size={22} />
                     </button>
                 </header>
-                
-                {/*Screen content (outlet equivalent)*/}
-                <div className={`flex flex-col flex-1 min-h-0 md:pt-0 w-full ${isSideBarOpen&&'md:ml-1'}`}>
-                    {children}
+
+                {/* Render Routes/Children */}
+                <div className="flex-1 flex flex-col min-h-0 w-full overflow-hidden">
+                    {/*children*/}
+                    <Outlet/>
                 </div>
             </main>
+            
         </div>
-    )
-    }
+    );
+};
 
-
-
-export default DrawerLayout
+export default DrawerLayout;

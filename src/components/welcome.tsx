@@ -1,23 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useChatStore } from './state';
-import { Square, FileQuestionMark, ArrowUp,Loader2 } from 'lucide-react';
+import { Square, FileText, ArrowUp, Loader2, X, Search, Sparkles, ChevronDown } from 'lucide-react';
 import AuthGate from "../components/authSheet";
-import { useAuthStore , useTopicStore} from './state';
+import { useAuthStore, useTopicStore } from './state';
 import FAQ from './faqs';
 
-
-type Props ={
-    input:string;
-    setInput:React.Dispatch<React.SetStateAction<string>>;
-    sendMessage:() => Promise<void>;
-    loading:boolean;
-    isEmpty:boolean;
+type Props = {
+    input: string;
+    setInput: React.Dispatch<React.SetStateAction<string>>;
+    sendMessage: () => Promise<void>;
+    loading: boolean;
+    isEmpty: boolean;
 }
 
 const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const { subject } = useChatStore();
-    const {userInfo,fetchUser} = useAuthStore();
-    const {topics, fetchTopics,loadingTopics} = useTopicStore();
+    const { userInfo, fetchUser, user } = useAuthStore();
+    const { topics, fetchTopics, loadingTopics } = useTopicStore();
 
     // UI State
     const [showQuizOptions, setShowQuizOptions] = useState(false);
@@ -25,311 +24,311 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const [extraInfo, setExtraInfo] = useState("");
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
-    const level = userInfo?.level_of_education || 'O level'
+    const [isAuthOpen, setIsAuthOpen] = useState(false);
     
-  // Ref to handle clicking outside the dropdown to close it
+    const level = userInfo?.level_of_education || 'O level';
+    
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+
     // fetch user information
     useEffect(() => {
         const unsubscribe = fetchUser();
-
         return () => unsubscribe();
-    }, []);
+    }, [fetchUser]);
 
-    // send quiz info
-    const handleQuizInfo = (e:React.KeyboardEvent<HTMLInputElement>)=>{
-        if (e.key==="Enter"){
-            e.preventDefault();
-            sendMessage();
-            setExtraInfo("");
-        }
-    }
-
-    
     // fetch topics
-    useEffect(()=>{
-        if (subject && level){
-        fetchTopics(subject.toLowerCase(),level);
-        };
-    },[subject,level,fetchTopics]);
+    useEffect(() => {
+        if (subject && level) {
+            fetchTopics(subject.toLowerCase(), level);
+        }
+    }, [subject, level, fetchTopics]);
 
+    // Click outside handler for dropdown
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-        if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-            setIsDropdownOpen(false);
-        }
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsDropdownOpen(false);
+            }
         };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    // Handlers
     const toggleSelection = (value: string) => {
-        // A-level single selection
-        if (level==="A level"){
+        if (level === "A level") {
             setSelectedValues([value]);
-            setIsDropdownOpen(false)
+            setIsDropdownOpen(false);
             return;
         }
-        // O level multiple selections
         setSelectedValues((prev) =>
-        prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
+            prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
         );
     };
 
     const unSelect = (value: string, e: React.MouseEvent) => {
-        e.stopPropagation(); // Prevent opening the dropdown when clicking the X
+        e.stopPropagation();
         setSelectedValues((prev) => prev.filter((item) => item !== value));
+    };
+
+    const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        setInput(e.target.value);
+        if (textareaRef.current) {
+            textareaRef.current.style.height = "auto";
+            textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+        }
+    };
+
+    const handleFocus = () => {
+        if (!user) {
+            setIsAuthOpen(true);
+            textareaRef.current?.blur();
+        }
+    };
+
+    const onSend = () => {
+        if (!input.trim()) return;
+        sendMessage();
+        if (textareaRef.current) textareaRef.current.style.height = "auto";
+    };
+
+    const handleQuizInfo = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            sendMessage();
+            setExtraInfo("");
+        }
+    };
+
+    const onSendQuiz = () => {
+        handleFocus();
+        if (selectedValues.length === 0) {
+            alert(`Please select ${level === "A level" ? "a construct" : "at least one topic"} for the quiz.`);
+            return;
+        }
+        const request = `Question in topic:${selectedValues.join(",")} in subject:${subject?.toLowerCase()}`;
+        setInput(request);
+        sendMessage();
     };
 
     const filteredData = topics.filter((item) =>
         item.label.toLowerCase().includes(searchTerm.toLowerCase())
     );
-    const { user } = useAuthStore();
-        const textareaRef = useRef<HTMLTextAreaElement>(null);
-        const [isAuthOpen, setIsAuthOpen] = useState(false);
-        
-        // Auto-resize textarea function
-        const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-            setInput(e.target.value);
-            if (textareaRef.current) {
-                textareaRef.current.style.height = "auto";
-                textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
-            }
-        };
-        
-        const handleFocus = () => {
-            if (!user) {
-                setIsAuthOpen(true);
-                textareaRef.current?.blur();
-            }
-        };
-        
-        const onSend = () => {
-            sendMessage();
-            if (textareaRef.current) textareaRef.current.style.height = "auto"; // Reset height
-        };
-        // send quiz
-        const onSendQuiz = ()=>{
-            handleFocus();
-            if (selectedValues.length === 0){
-                alert(`Please select ${level==="A level" ? "a construct" : "at least one topic"} for the quiz.`);
-                return;
-            };
-            const request = `Question in topic:${selectedValues.join(",")} in subject:${subject.toLowerCase()}`;
-            setInput(request)
-            sendMessage();
-        }
+
     return (
-        <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full pt-7
-        bg-transparent dark:bg-black/5 transition-colors duration-300 font-[sans-serif]">
-        
-        {/* Header Section */}
-        <div className="w-full px-4 max-w-2xl flex flex-col items-center justify-center mb-8">
-            <p className="text-2xl sm:text-xl font-semibold text-gray-600 dark:text-white mb-2 ">
-            Hello <span className='text-transparent bg-gradient-to-r from-blue-500 
-        via-violet-700 to-pink-500 bg-clip-text'>{userInfo?.last_name}</span>! 👊
-            </p>
+        <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full py-8 px-4 sm:px-6 bg-gray-50/50 dark:bg-black/5 transition-colors duration-300 font-sans">
             
-            <p className="text-sm sm:text-sm font-semibold text-gray-600 dark:text-gray-200">
-            I'm here to help you better understand any topic or question in <strong>{subject}</strong>
-            </p>
-        </div>
-
-        {/* Action Section */}
-        <div className="w-[90%] max-w-2xl flex flex-col items-center mb-6">
-            {!showQuizOptions ? (
-            <button
-                onClick={() => setShowQuizOptions(true)}
-                className="py-5 px-5 bg-gray-100 dark:bg-gray-600 rounded-xl justify-start items-start
-                hover:bg-gray-400 transition-all active:scale-95 shadow-md/20 gap-2"
-            >
-                <FileQuestionMark size={22} className='text-gray-600 dark:text-white' strokeWidth={2}/>
-                <p className=' font-[sans-serif] font-semibold text-xs
-                text-gray-600 dark:text-white'
-                >
-                    Quiz me
+            {/* --- Header Section --- */}
+            <div className="w-full max-w-3xl flex flex-col items-center justify-center mb-10 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-white mb-3 tracking-tight">
+                    Hello, <span className="text-transparent bg-gradient-to-r from-blue-600 via-violet-600 to-pink-500 bg-clip-text">
+                        {userInfo?.last_name || 'Student'}
+                    </span>! 👋
+                </h1>
+                <p className="text-base sm:text-lg text-gray-500 dark:text-gray-400 max-w-xl">
+                    I'm here to help you master any topic or answer questions in <strong className="text-gray-800 dark:text-gray-200">{subject}</strong>. Let's learn together.
                 </p>
-            </button>
-            ) : (
-            <div className="w-full max-w-md space-y-4">
-                
-                {/* Custom Multi-Select Dropdown Container */}
-                <div className="relative" ref={dropdownRef}>
-                
-                {/* Dropdown Trigger Box */}
-                <div
-                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="min-h-[3rem] w-[95%] bg-[#dfdfdf] dark:bg-[#141414] border 
-                    border-transparent dark:border-[#a5a4a4] rounded-md px-3 py-2 flex 
-                    flex-wrap gap-2 items-center cursor-pointer transition-colors"
-                >
-                    {selectedValues.length === 0 && (
-                    <span className="font-[sans-serif] text-[#686868] dark:text-gray-400 ml-1">Select topic</span>
-                    )}
-                    
-                    {/* Selected Item Pills */}
-                    {selectedValues.map((val) => {
-                    const item = topics.find((d) => d.value === val);
-                    return (
-                        <span
-                        key={val}
-                        className="font-[sans-serif] flex items-center gap-2 bg-gray-300 dark:bg-gray-500 text-gray-900 dark:text-white px-3 py-1 rounded-md text-sm shadow-sm"
-                        >
-                        {item?.label}
-                        <button
-                            onClick={(e) => unSelect(val, e)}
-                            className="hover:text-red-500 transition-colors focus:outline-none"
-                        >
-                            {/* X Icon */}
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
+            </div>
+
+            {/* --- Action Section (Quiz Me) --- */}
+            <div className="w-full max-w-3xl flex flex-col items-center mb-8">
+                {!showQuizOptions ? (
+                    <button
+                        onClick={() => setShowQuizOptions(true)}
+                        className="flex items-center gap-3 py-3.5 px-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all active:scale-95 group"
+                    >
+                        <div className="bg-blue-100 dark:bg-blue-500/20 p-2 rounded-lg group-hover:bg-blue-200 dark:group-hover:bg-blue-500/30 transition-colors">
+                            <FileText size={20} className="text-blue-600 dark:text-blue-400" strokeWidth={2.5} />
+                        </div>
+                        <span className="font-semibold text-gray-700 dark:text-gray-200">
+                            Start a Quick Quiz
                         </span>
-                    );
-                    })}
-                </div>
+                    </button>
+                ) : (
+                    <div className="w-full bg-white dark:bg-[#1a1a1a] p-5 sm:p-6 rounded-3xl border border-gray-200 dark:border-gray-800 shadow-lg shadow-black/5 animate-in zoom-in-95 duration-200 space-y-5">
+                        
+                        <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
+                            <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+                                <Sparkles size={18} className="text-violet-500" />
+                                Configure your quiz
+                            </h3>
+                            <button onClick={() => setShowQuizOptions(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                                <X size={20} />
+                            </button>
+                        </div>
 
-                {/* Dropdown List */}
-                {isDropdownOpen && (
-                    <div className="absolute z-10 w-[95%] mt-1 bg-white dark:bg-[#1f1f1f] 
-                    border border-gray-200 dark:border-gray-700 rounded-md shadow-lg overflow-hidden">
-                    
-                    {/* Search Input inside Dropdown */}
-                    <div className="p-2 border-b border-gray-200 dark:border-gray-700 
-                    bg-gray-50 dark:bg-[#141414]">
-                        <input
-                        type="text"
-                        placeholder="Search..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="font-[sans-serif] w-full bg-gray-200 dark:bg-[#2a2a2a] text-gray-900 dark:text-white 
-                        px-3 py-2 rounded-md outline-none border border-transparent focus:border-gray-300 transition-colors placeholder-[#686868]"
-                        />
-                    </div>
+                        <div className="space-y-4">
+                            {/* Custom Multi-Select Dropdown Container */}
+                            <div className="relative" ref={dropdownRef}>
+                                <div
+                                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                    className="min-h-[3rem] w-full bg-gray-50 dark:bg-[#111] border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-colors"
+                                >
+                                    <div className="flex flex-wrap gap-2 flex-1">
+                                        {selectedValues.length === 0 && (
+                                            <span className="text-gray-400 dark:text-gray-500">Select topics to cover...</span>
+                                        )}
+                                        {selectedValues.map((val) => {
+                                            const item = topics.find((d) => d.value === val);
+                                            return (
+                                                <span
+                                                    key={val}
+                                                    className="flex items-center gap-1.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 px-3 py-1 rounded-lg text-sm font-medium shadow-sm"
+                                                >
+                                                    {item?.label}
+                                                    <button
+                                                        onClick={(e) => unSelect(val, e)}
+                                                        className="text-gray-400 hover:text-red-500 transition-colors focus:outline-none"
+                                                    >
+                                                        <X size={14} strokeWidth={3} />
+                                                    </button>
+                                                </span>
+                                            );
+                                        })}
+                                    </div>
+                                    <ChevronDown size={18} className={`text-gray-400 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                                </div>
 
-                    {/* Options */}
-                    {loadingTopics ? (
-                            (<Loader2 size={32} className="animate-spin text-[#5b03f3] dark:text-gray-300"/>)
-                        ) : (
-                    <ul className="max-h-60 overflow-y-auto">
-                        {filteredData.length > 0 ? (
-                        filteredData.map((item) => (
-                            <li
-                            key={item.value}
-                            onClick={() => toggleSelection(item.value)}
-                            className={`font-[sans-serif] px-4 py-3 cursor-pointer truncate whitespace-nowrap hover:bg-gray-100 
-                                dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between 
-                                text-[#686868] dark:text-gray-300 ${
-                                selectedValues.includes(item.value) ? 'bg-gray-50 dark:bg-[#2a2a2a] font-medium' : ''
-                            }`}
-                            >
-                            {item.label}
-                            {selectedValues.includes(item.value) && (
-                                <svg xmlns="http://www.w3.org/2000/svg" className=" h-5 w-5 text-green-500" viewBox="0 0 20 20" fill="currentColor">
-                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                </svg>
-                            )}
-                            </li>
-                        ))
-                        ) : (
-                        <li className="px-4 py-3 text-[#686868] text-center">No topics found</li>
-                        )}
-                    </ul>
-                        )}
+                                {/* Dropdown List */}
+                                {isDropdownOpen && (
+                                    <div className="absolute z-20 w-full mt-2 bg-white dark:bg-[#1f1f1f] border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden">
+                                        <div className="p-3 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-[#141414] relative">
+                                            <Search size={16} className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400" />
+                                            <input
+                                                type="text"
+                                                placeholder="Search topics..."
+                                                value={searchTerm}
+                                                onChange={(e) => setSearchTerm(e.target.value)}
+                                                className="w-full bg-white dark:bg-[#2a2a2a] text-gray-900 dark:text-white pl-9 pr-4 py-2 rounded-lg outline-none border border-gray-200 dark:border-transparent focus:border-violet-400 dark:focus:border-violet-500 transition-colors placeholder-gray-400 text-sm"
+                                            />
+                                        </div>
+
+                                        {loadingTopics ? (
+                                            <div className="flex justify-center p-8">
+                                                <Loader2 size={24} className="animate-spin text-violet-600" />
+                                            </div>
+                                        ) : (
+                                            <ul className="max-h-64 overflow-y-auto py-1">
+                                                {filteredData.length > 0 ? (
+                                                    filteredData.map((item) => {
+                                                        const isSelected = selectedValues.includes(item.value);
+                                                        return (
+                                                            <li
+                                                                key={item.value}
+                                                                onClick={() => toggleSelection(item.value)}
+                                                                className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-sm transition-colors ${
+                                                                    isSelected 
+                                                                    ? 'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 font-medium' 
+                                                                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2a]'
+                                                                }`}
+                                                            >
+                                                                <span className="truncate pr-4">{item.label}</span>
+                                                                {isSelected && (
+                                                                    <div className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-white" viewBox="0 0 20 20" fill="currentColor">
+                                                                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                                                        </svg>
+                                                                    </div>
+                                                                )}
+                                                            </li>
+                                                        );
+                                                    })
+                                                ) : (
+                                                    <li className="px-4 py-6 text-gray-500 text-center text-sm">No topics found</li>
+                                                )}
+                                            </ul>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row gap-3">
+                                <input
+                                    type="text"
+                                    placeholder="Any specific focus? (Optional)"
+                                    value={extraInfo}
+                                    onChange={(e) => setExtraInfo(e.target.value)}
+                                    onKeyDown={handleQuizInfo}
+                                    className="flex-1 h-12 bg-gray-50 dark:bg-[#111] text-gray-900 dark:text-white placeholder-gray-400 px-4 rounded-xl border border-gray-200 dark:border-gray-700 outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all text-sm"
+                                />
+                                <button
+                                    onClick={onSendQuiz}
+                                    className="h-12 px-6 bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 dark:text-gray-900 text-white rounded-xl font-semibold text-sm transition-colors shadow-sm whitespace-nowrap"
+                                >
+                                    Start Quiz
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 )}
-                </div>
+            </div>
 
-                {/* Extra Info Input */}
-                <input
-                type="text"
-                placeholder="Extra info..."
-                value={extraInfo}
-                onChange={(e)=>setExtraInfo(e.target.value)}
-                onKeyDown={handleQuizInfo}
-                className=" font-[sans-serif] w-[95%] mr-5 h-12 bg-[#dfdfdf] dark:bg-[#141414] 
-                text-gray-800 dark:text-white placeholder-gray-500 dark:placeholder-gray-400  
-                px-4 rounded-md border border-transparent dark:border-[#a5a4a4] outline-none focus:ring 
-                focus:ring-gray-300 transition-all text-base"
-                />
-                {/* Send quiz button */}
-                <button
-                onClick={onSendQuiz}
-                className='rounded-xl border-2 p-2 border-gray-300 dark:hover:bg-gray-700 
-                hover:bg-gray-300 hover:border-gray-400'
-                >
-                    <span 
-                    className='font-[sans-serif] text-sm font-semibold text-gray-600
-                    dark:text-gray-300'
-                    >
-                        Start Quiz
-                    </span>
-                </button>
+            {/* --- Chat Input Area --- */}
+            <div className="w-full max-w-3xl relative group">
+                {/* Gradient Border Wrapper */}
+                <div className="w-full p-[2px] rounded-3xl bg-gradient-to-r from-blue-500 via-violet-600 to-pink-500 shadow-lg shadow-blue-500/10">
+                    <div className="bg-white dark:bg-gray-900 rounded-[calc(1.5rem-2px)] relative flex flex-col">
+                        <textarea
+                            ref={textareaRef}
+                            value={input}
+                            onChange={handleInput}
+                            onFocus={handleFocus}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' && !e.shiftKey) {
+                                    e.preventDefault();
+                                    onSend();
+                                }
+                            }}
+                            placeholder={`Ask Singularity about ${subject}...`}
+                            className="w-full bg-transparent min-h-[60px] max-h-[200px] py-4 pl-5 pr-16 outline-none text-gray-900 dark:text-gray-100 placeholder-gray-400 resize-none rounded-[calc(1.5rem-2px)] overflow-y-auto no-scrollbar"
+                            rows={1}
+                        />
+
+                        {/* Send Button Absolute positioned */}
+                        <button
+                            disabled={!input.trim() || loading}
+                            onClick={onSend}
+                            className={`absolute right-3 bottom-3 h-10 w-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm ${
+                                input.trim() && !loading
+                                    ? "bg-black text-white dark:bg-white dark:text-black hover:scale-105 active:scale-95"
+                                    : "bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500 cursor-not-allowed"
+                            }`}
+                        >
+                            {loading ? (
+                                <Square size={16} fill="currentColor" strokeWidth={3} className="animate-pulse" />
+                            ) : (
+                                <ArrowUp size={20} strokeWidth={2.5} />
+                            )}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+
+            {/* --- Extra Information & FAQs --- */}
+            <div className="w-full max-w-3xl mt-12 mb-8 bg-white dark:bg-[#1a1a1a] rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 sm:p-8 flex flex-col items-center">
+                <div className="max-w-2xl text-center space-y-4">
+                    <h2 className="font-bold text-xl sm:text-2xl text-gray-800 dark:text-white">
+                        Here's why you should give it a try
+                    </h2>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base leading-relaxed">
+                        Are you struggling with homework, preparing for exams, or just curious about certain concepts? Singularity AI provides interactive tutoring that adapts to your unique learning style. Dive deep into concepts with instant access to expert knowledge, detailed explanations, and step-by-step guidance.
+                    </p>
+                </div>
                 
-            </div>
-            )}
-        </div>
-        {/*chat Area text input */}
-        <div className='min-h-41 bg-black w-[96%] md:w-[95%] p-0.5 rounded-2xl bg-gradient-to-r from-blue-500
-        via-violet-700 to-pink-500 items-center justify-center flex'>
-            <div className="bg-white dark:bg-gray-800
-            rounded-[calc(1rem-2px)] w-full md:w-full min-h-40 relative "
-            >
-                <div className=" flex flex-col p-2 items gap-2">
-                    {/* Input Container */}
-                    <div className="flex-1 bg-gradient rounded 
-                    overflow-y-auto no-scrollbar ">
-                    <textarea
-                        ref={textareaRef}
-                        value={input}
-                        onChange={handleInput}
-                        onFocus={handleFocus}
-                        onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                            e.preventDefault();
-                            onSend();
-                        }
-                        }}
-                        placeholder={`Ask singularity about ${subject}`}
-                        className=" font-[sans-serif] w-full bg-transparent max-h-[80px] min-h-[90px] py-3 pl-4 pr-14 outline-none 
-                        text-gray-900 dark:text-gray-100 resize-none"
-                        rows={1}
-                    />
+                <div className="w-full mt-10">
+                    <h3 className="text-xs sm:text-sm font-bold text-gray-400 dark:text-gray-500 tracking-wider uppercase mb-6 text-center">
+                        Singularity FAQs - How it works & what you can do
+                    </h3>
+                    <div className="w-full max-w-2xl mx-auto">
+                        <FAQ />
+                    </div>
                 </div>
-
-                    {/* Send Button */}
-                <button
-                    disabled={!input.trim()}
-                    onClick={onSend}
-                    className={`h-[40px] w-[40px] rounded-full flex items-center mr-1 absolute bottom-2 right-2 shrink-0 justify-center items-center transition-colors ${
-                        input.trim()
-                        ? "bg-gray-900 text-white dark:bg-white dark:text-black hover:opacity-80" 
-                        : "bg-gray-400 text-white dark:text-gray-400 dark:bg-transparent border-2 border-gray-400 dark:text-white cursor-not-allowed"
-                    }`}
-                    >
-                    {loading ? <Square size={18} fill="currentColor" strokeWidth={3}/> : <ArrowUp size={20} strokeWidth={3} />}
-                </button>
             </div>
-        </div>        
-        <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
-    </div>
-    {/*Extra information*/}
-    <div 
-    className='bg-white shadow-md/30 dark:bg-gray-800 w-[98%] mt-13 rounded-2xl mr-3 gap-3 flex flex-col items-center
-    justify-center'
-    >
-        <span className='font-[sans-serif] font-bold mt-3 text-xl text-gray-600 w-[90%] dark:text-white'>Here's why you should give it a try:</span>
-        <p className='font-[sans-serif] font-regular text-center w-[90%] text-gray-600 dark:text-white text-sm'>
-            Are you struggling with homework, preparing for exams, or just curious about certain concepts? Singularity AI 
-            provides interactive tutoring that adapts to your unique learning style. Dive deep into your particular concepts with instant
-            access to expert knowledge, detailed explanations, and step-by-step guidance on complex concepts.
-        </p>
-        <span className='font-[sans-serif] w-[90%] text-gray-600 dark:text-white font-semibold text-sm mt-3'>SINGULARITY FAQs - HOW IT WORKS & WHAT YOU CAN DO</span>
-        <FAQ/>
-    </div>
-    </div>
+        </div>
     );
-    };
+};
 
-    export default Welcome;
+export default Welcome;

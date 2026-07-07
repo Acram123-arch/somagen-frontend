@@ -1,4 +1,4 @@
-import { GraduationCap, LogOut, Phone, Rocket } from 'lucide-react';
+import { GraduationCap, LogOut, Phone, Rocket, MoreHorizontal } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useAuthStore, useChatStore } from './state';
 import { useNavigate } from 'react-router-dom';
@@ -6,15 +6,17 @@ import { useNavigate } from 'react-router-dom';
 const Profile = () => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const {signOut,user,fetchUser,userInfo} = useAuthStore();
-    const reset = useChatStore((state)=>state.reset);
+    
+    const { signOut, user, fetchUser, userInfo } = useAuthStore();
+    const reset = useChatStore((state) => state.reset);
     const navigate = useNavigate();
+
     // Close dropdown when clicking outside
     useEffect(() => {
-        const handleClickOutside = (event:any) => {
-        if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-            setIsOpen(false);
-        }
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsOpen(false);
+            }
         };
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -22,104 +24,120 @@ const Profile = () => {
 
     useEffect(() => {
         const unsubscribe = fetchUser();
-
         return () => unsubscribe();
-    }, []);
+    }, [fetchUser]);
 
-    const handleLogOut = async ()=>{
-        try{
+    const handleLogOut = async () => {
+        try {
             await signOut();
             setIsOpen(false);
             reset();
-            navigate("/")
-            alert("Logged out successfully");
-        }catch(error){
+            navigate("/");
+            // Slight delay before alert for a smoother UI experience
+            setTimeout(() => alert("Logged out successfully"), 100);
+        } catch (error) {
             console.error("Error logging out:", error);
             alert("Error logging out. Please try again.");
         }
-    }
+    };
+
+    if (!user) return null;
+
+    // Safely extract initials
+    const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
 
     return (
-        user&&(
-        <div className="relative inline-block" ref={dropdownRef}>
-        {/* Avatar Button */}
-        <button
-            onClick={() => {setIsOpen(!isOpen);console.log("button clicked")}}
-            id="dropdownUserAvatarButton"
-            className="font-[sans-serif] flex text-sm bg-blue-900 w-[35px] h-[35px] justify-center items-center
-            rounded-full md:me-0 hover:bg-blue-800 transition-all"
-            type="button"
-            aria-expanded={isOpen}
-        >
-            <span className="sr-only">Open user menu</span>
-            <span className='font-medium text-white leading-none'>{userInfo?.first_name[0]}{userInfo?.last_name[0]}</span>
-        </button>
+        <div className="relative w-full font-sans" ref={dropdownRef}>
+            
+            {/* Dropdown Menu (Pops UP) */}
+            {isOpen && (
+                <div
+                    className="absolute bottom-full left-0 mb-3 w-full min-w-[260px] bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl shadow-black/10 z-[100] p-2 animate-in fade-in slide-in-from-bottom-2 duration-200"
+                >
+                    {/* Header Section */}
+                    <div className="flex items-center gap-3 p-3 mb-2 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shrink-0 shadow-sm">
+                            <span className="font-semibold text-white text-sm">{initials}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <div className="font-semibold text-gray-900 dark:text-white text-sm truncate">
+                                {userInfo?.first_name} {userInfo?.last_name}
+                            </div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                Free Plan
+                            </div>
+                        </div>
+                    </div>
 
-        {/* Dropdown menu */}
-        {isOpen && (
-            <div
-            id="dropdownAvatar"
-            className="z-[100] absolute left-0 mt-2 bg-white
-            dark:bg-slate-700 border dark:border-default-medium border-gray-300 rounded-xl shadow-lg
-            max-w-[18rem] w-[calc(100vw-2rem)]"
+                    {/* Info Section */}
+                    <div className="px-1 pb-2 space-y-1">
+                        <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 dark:text-gray-300">
+                            <Phone size={18} className="text-gray-400" />
+                            <div className="flex-1 min-w-0">
+                                <div className="text-xs text-gray-500 dark:text-gray-400">Phone number</div>
+                                <div className="text-sm font-medium truncate">{userInfo?.phone_number || 'N/A'}</div>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 dark:text-gray-300">
+                            <GraduationCap size={18} className="text-gray-400" />
+                            <div className="flex-1 min-w-0">
+                                <div className="text-xs text-gray-500 dark:text-gray-400">Education</div>
+                                <div className="text-sm font-medium truncate">{userInfo?.level_of_education || 'N/A'}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="h-px w-full bg-gray-100 dark:bg-gray-800 my-1"></div>
+
+                    {/* Action Section */}
+                    <div className="px-1 pt-2 space-y-1">
+                        <button 
+                            onClick={() => {setIsOpen(false);navigate('/subscription')}}
+                            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-colors group"
+                        >
+                            <Rocket size={18} className="text-violet-500 group-hover:animate-pulse" strokeWidth={2} />
+                            Upgrade to Pro
+                        </button>
+
+                        <button 
+                            onClick={handleLogOut}
+                            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                        >
+                            <LogOut size={18} strokeWidth={2} />
+                            Log out
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* Trigger Button (Sidebar User Card) */}
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                className={`w-full flex items-center gap-3 p-2 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500/40 ${
+                    isOpen 
+                    ? 'bg-gray-100 dark:bg-white/10' 
+                    : 'hover:bg-gray-100 dark:hover:bg-white/5'
+                }`}
+                aria-expanded={isOpen}
             >
-            <div className="p-2">
-                <div className="flex items-center px-2.5 p-2 space-x-1.5 text-sm bg-neutral-secondary-strong rounded">
-                <button className='font-[sans-serif] w-[35px] h-[35px] rounded-full bg-blue-900 justify-center items-center'>
-                    <span className='font-medium text-white leading-none'>{userInfo?.first_name[0]}{userInfo?.last_name[0]}</span>
-                </button>
-                <div className="text-sm">
-                    <div className="font-semibold text-heading font-[sans-serif]">{userInfo?.first_name} {userInfo?.last_name}</div>
-                    {/*<div className="truncate text-body">name@flowbite.com</div>*/}
+                <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shrink-0 shadow-sm">
+                    <span className="font-medium text-white text-sm">{initials}</span>
                 </div>
-                <span 
-                className="bg-blue-700 dark:border text-fg-brand-strong 
-                text-xs font-medium px-1.5 py-0.5 rounded ms-auto justify-center text-white">
-                    FREE
-                </span>
-                </div>
-            </div>
-            <div className='px-2 pb-2 text-sm text-body font-medium'>
-
-                <span className='font-[sans-serif] text-sm'>Action</span>
-                <div className=" flex items-center space-x-5 w-full rounded-t-lg bg-gray-300  dark:bg-slate-500 px-2 py-3">
-                    <Phone size={20}/>
-                    <div className=''>
-                        <div className='text-heading text-left font-[sans-serif]'>Phone number</div>
-                        <div className="truncate font-[sans-serif] text-xs text-left">{userInfo?.phone_number}</div>
-                    </div>
-                </div>
-                <div className=" flex items-center space-x-5 w-full my-0.5 bg-gray-300  dark:bg-slate-500 px-2 py-3">
-                    <GraduationCap size={20}/>
-                    <div className=''>
-                        <div className='text-heading text-left font-[sans-serif]'>Level of education</div>
-                        <div className="truncate font-[sans-serif] text-xs text-left">{userInfo?.level_of_education}</div>
-                    </div>
-                </div>
-                <button 
-                onClick={()=>{setIsOpen(false)}}
-                className='inline-flex space-x-5 w-full justify-start px-2 py-3 rounded-b-lg 
-                dark:bg-slate-500 bg-gray-300  hover:bg-gray-400'
-                >
-                    <Rocket size={20} strokeWidth={2} />
-                    <span className='font-[sans-serif] text-md'>Upgrade to Pro</span>
-                </button>
                 
-                {(<button 
-                onClick={handleLogOut}
-                className='inline-flex space-x-5 w-full justify-start px-2 py-2 rounded mt-3
-                dark:hover:bg-slate-500 hover:bg-gray-300'
-                >
-                    <LogOut size={20} strokeWidth={2} className='text-red-500'/>
-                    <span className='text-red-500'>Log out</span>
-                </button>)}
-            </div>
+                <div className="flex-1 min-w-0 text-left">
+                    <div className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                        {userInfo?.first_name} {userInfo?.last_name}
+                    </div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                        Free Account
+                    </div>
+                </div>
+
+                <MoreHorizontal size={18} className="text-gray-400 shrink-0 mr-1" />
+            </button>
         </div>
-        )}
-        </div>
-    )
-);
+    );
 };
 
 export default Profile;
-
