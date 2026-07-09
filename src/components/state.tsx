@@ -72,101 +72,97 @@ interface ChatState {
     setActiveSessionId:(id:string)=>void;
 }
 
-export const useChatStore = create<ChatState>((set) => ({
-    subject: '',
-    messages: [],
-    sessions: [],
-    sessionId: '',
-    chatError: false,
-    isInitialLoading: false,
-    setChatError: (error: boolean) => set({ chatError: error }),
-    reset: () => set({ messages: [] }),
-    setSubject: (name: string) => set({ subject: name }),
-    setSessionId: (id: string) => set({ sessionId: id }),
-    setMessages: (lis: EventMessage[]) => set({ messages: lis }),
-    addMessage:(newMessage:EventMessage)=>set((state)=>({messages:[...state.messages,newMessage]})),
-    setActiveSessionId:(id:string)=>set(
-        {
-            sessionId:id,
-            messages:[],
-        }
-    ),
+export const useChatStore = create<ChatState>()(
+    persist(
+        (set) => ({
+            subject: '',
+            messages: [],
+            sessions: [],
+            sessionId: '',
+            chatError: false,
+            isInitialLoading: false,
+            
+            setChatError: (error: boolean) => set({ chatError: error }),
+            reset: () => set({ messages: [] }),
+            setSubject: (name: string) => set({ subject: name }),
+            setSessionId: (id: string) => set({ sessionId: id }),
+            setMessages: (lis: EventMessage[]) => set({ messages: lis }),
+            addMessage:(newMessage:EventMessage)=>set((state)=>({messages:[...state.messages,newMessage]})),
+            setActiveSessionId:(id:string)=>set({
+                sessionId:id,
+                messages:[],
+            }),
 
-    /*fetchAllSessions: () => {
-        return onSnapshot(collection(db, 'cbc_tutor_sessions'), 
-            (snapshot) => {
-                const sessionsData: Session[] = snapshot.docs.map(doc => ({
-                    id: doc.id,
-                }));
-                set({ sessions: sessionsData });
-            }, 
-            (error) => {
-                console.error('Error fetching sessions', error);
-                set({ chatError: true });
-            }
-        );
-    },*/
-    fetchAllSessions: () => {
-        set({ isInitialLoading: true });
-        try{
-            const user = auth.currentUser;
-            if (!user) {
-                set({isInitialLoading:false});
-                return () => {}; // No user, return empty unsubscribe function
-            }
-            const q = query(
-                collection(db, 'cbc_tutor_sessions'),
-                where("user_id","==",user.uid)
-            );
-            const unsubscribe = onSnapshot(q,
-            (snapshot) => {
-                const sessionsData: Session[] = snapshot.docs.map(doc => (
-                    console.log(doc.id),
-                    {
-                    id: doc.id,
-                }));
-                set({ sessions: sessionsData, isInitialLoading:false });
+            fetchAllSessions: () => {
+                set({ isInitialLoading: true });
+                try{
+                    const user = auth.currentUser;
+                    if (!user) {
+                        set({isInitialLoading:false});
+                        return () => {}; // No user, return empty unsubscribe function
+                    }
+                    const q = query(
+                        collection(db, 'cbc_tutor_sessions'),
+                        where("user_id","==",user.uid)
+                    );
+                    const unsubscribe = onSnapshot(q,
+                    (snapshot) => {
+                        const sessionsData: Session[] = snapshot.docs.map(doc => (
+                            console.log(doc.id),
+                            {
+                            id: doc.id,
+                        }));
+                        set({ sessions: sessionsData, isInitialLoading:false });
+                    },
+                    (error) => {
+                        console.error('Error fetching sessions', error);
+                        set({ chatError: true,isInitialLoading:false });
+                    }
+                );
+        
+                return unsubscribe; 
+                }catch(error){
+                    console.error(error)
+                    set({chatError:true, isInitialLoading: false });
+                    return () => {};
+                }
             },
-            (error) => {
-                console.error('Error fetching sessions', error);
-                set({ chatError: true,isInitialLoading:false });
+
+            fetchSessionById: async (sessionId:string) => {
+                try {
+                    set({ isInitialLoading: true });
+                    const docSnap = await getDoc(doc(db, "cbc_tutor_sessions", sessionId));
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        const eventsData: FirestoreEvent[] = data?.events || [];
+
+                        // transform events 
+                        const loadMessages: EventMessage[] = eventsData.map(ev => ({
+                            role: ev?.author ?? "agent",
+                            text: ev?.content?.parts?.[0]?.text ?? "",
+                        })).filter(m => m.text.length > 0);
+
+                        set({ messages:loadMessages,chatError:false });
+                    }
+                } catch (error) {
+                    console.error("Error fetching session", error);
+                    set({ messages: [], chatError: true });
+                }
+                finally{
+                    set({ isInitialLoading: false });
+                }
             }
-        );
-
-        return unsubscribe; 
-        }catch(error){
-            console.error(error)
-            set({chatError:true, isInitialLoading: false });
-            return () => {};
+        }),
+        {
+            name: 'chat-storage', // The key in localStorage
+            // CRITICAL: Only save these specific fields to prevent locking the app in a loading/error state
+            partialize: (state) => ({ 
+                subject: state.subject, 
+                sessionId: state.sessionId 
+            }),
         }
-
-    },
-
-    fetchSessionById: async (sessionId:string) => {
-        try {
-            set({ isInitialLoading: true });
-            const docSnap = await getDoc(doc(db, "cbc_tutor_sessions", sessionId));
-            if (docSnap.exists()) {
-                const data = docSnap.data();
-                const eventsData: FirestoreEvent[] = data?.events || [];
-                
-                // transform events 
-                const loadMessages: EventMessage[] = eventsData.map(ev => ({
-                    role: ev?.author ?? "agent",
-                    text: ev?.content?.parts?.[0]?.text ?? "",
-                })).filter(m => m.text.length > 0);
-
-                set({ messages:loadMessages,chatError:false });
-            }
-        } catch (error) {
-            console.error("Error fetching session", error);
-            set({ messages: [], chatError: true });
-        }
-        finally{
-            set({ isInitialLoading: false });
-        }
-    }
-}));
+    )
+);
 
 // ........................................................
 // AUTH STORE
