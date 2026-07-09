@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { ArrowDown, ArrowUp, Square } from "lucide-react";
+import { ArrowDown, ArrowUp, Square, Loader2 } from "lucide-react";
 import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
@@ -14,7 +14,7 @@ interface Message {
 }
 
 // --- SEARCH TAB COMPONENT ---
-const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty }: any) => {
+const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingSession }: any) => {
   const { user } = useAuthStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -41,9 +41,9 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty }: any) => {
   };
 
   return (
-    <div className={!isEmpty ? `bg-gradient-to-t from-white via-white dark:from-[#09090b] dark:via-[#09090b] to-transparent pt-8 pb-4 md:pb-6 px-4 md:px-8 w-full shrink-0 z-10` : `hidden`}>
+    <div className={(!isEmpty && !isFetchingSession) ? `bg-gradient-to-t from-white via-white dark:from-[#09090b] dark:via-[#09090b] to-transparent pt-8 pb-4 md:pb-6 px-4 md:px-8 w-full shrink-0 z-10` : `hidden`}>
       <div className="max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#121214] rounded-[24px] border border-gray-200 dark:border-white/10 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:shadow-none focus-within:ring-4 focus-within:ring-violet-500/10 focus-within:border-violet-500/50 transition-all duration-300 pr-2 pl-4 py-2">
-        
+
         {/* Input Container */}
         <textarea
           ref={textareaRef}
@@ -89,12 +89,12 @@ export default function ChatScreen() {
   const setSessionId = useChatStore((state) => state.setSessionId);
   const isInitialLoading = useChatStore((state) => state.isInitialLoading);
   const { userInfo, fetchUser } = useAuthStore();
-  
+
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
-  
+
   const { user } = useAuthStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -185,7 +185,7 @@ export default function ChatScreen() {
       const response = await api.post(`/query/`, data, {
         headers: { "Content-Type": "application/json" }
       });
-      
+
       const aiMessage: Message = { role: "agent", text: response.data.answer };
 
       if (response.data.session_id !== sessionId) {
@@ -204,16 +204,25 @@ export default function ChatScreen() {
   const isEmpty = !isFetchingSession && messages.length === 0;
 
   return (
-    <div className={`flex flex-col ${isEmpty ? 'min-h-full' : 'h-full'} w-full bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans relative overflow-hidden rounded-lg`}>
+    <div className={`flex flex-col ${(isEmpty || isFetchingSession) ? 'min-h-full' : 'h-full'} w-full bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans relative overflow-hidden rounded-lg`}>
 
       {/* Chat Area Container */}
       <div 
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-4 custom-scrollbar ${isEmpty ? 'flex items-center justify-center' : ''}`}
+        className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-4 custom-scrollbar ${(isEmpty || isFetchingSession) ? 'flex items-center justify-center' : ''}`}
       >
         <div className="w-full max-w-3xl mx-auto flex pt-6 md:pt-10 h-full">
-          {isEmpty ? (
+          {isFetchingSession ? (
+            /* --- SESSION LOADING STATE --- */
+            <div className="w-full flex flex-col items-center justify-center h-full animate-in fade-in duration-500">
+              <Loader2 className="w-10 h-10 animate-spin text-violet-600 dark:text-violet-500 mb-4" />
+              <p className="text-sm text-gray-500 dark:text-gray-400 font-medium tracking-wide">
+                Loading conversation...
+              </p>
+            </div>
+          ) : isEmpty ? (
+            /* --- WELCOME SCREEN --- */
             <Welcome 
               input={input} 
               setInput={setInput} 
@@ -222,6 +231,7 @@ export default function ChatScreen() {
               isEmpty={isEmpty}
             />
           ) : (
+            /* --- MESSAGES LIST --- */
             <div className="w-full flex flex-col gap-8 pb-10">
               {messages.map((item, index) => {
                 const isUser = item.role === "user";
@@ -231,21 +241,21 @@ export default function ChatScreen() {
                       <div 
                         className={`px-5 py-3.5 text-[15px] leading-relaxed shadow-sm ${
                           isUser 
-                            ? "bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white rounded-3xl rounded-br-sm max-w-[85%] md:max-w-[70%]" 
+                            ? "bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white rounded-3xl rounded-br-sm max-w-[85%] md:max-w-[70%] text-left" 
                             : "bg-transparent text-gray-800 dark:text-gray-200 w-full shadow-none text-left"
                         }`}
                       >
                         <LLMResponseRenderer content={item.text} />
                       </div>
                     </div>
-                    
-                    {/* Loading State */}
+
+                    {/* Loading State for AI reply */}
                     {loading && index === messages.length - 1 && (
                       <div className="w-full text-left mt-[-10px] pl-5 animate-in fade-in duration-300">
                         <Loading />
                       </div>
                     )}
-                    
+
                     {/* Error State */}
                     {isError && !loading && index === messages.length - 1 && (
                       <div className="w-full text-left mt-[-10px] pl-5 animate-in fade-in duration-300">
@@ -264,7 +274,7 @@ export default function ChatScreen() {
       </div>
 
       {/* Scroll to Bottom Button */}
-      {showScrollBottom && !isEmpty && (
+      {showScrollBottom && !isEmpty && !isFetchingSession && (
         <button 
           onClick={scrollToBottom}
           className="absolute bottom-[90px] md:bottom-[100px] left-1/2 -translate-x-1/2 bg-white/80 dark:bg-[#1a1a1a]/80 backdrop-blur-md text-gray-700 dark:text-gray-300 p-2.5 rounded-full shadow-lg border border-gray-200/50 dark:border-gray-800/50 z-40 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all animate-in fade-in zoom-in-95 duration-200"
@@ -280,6 +290,7 @@ export default function ChatScreen() {
         sendMessage={sendMessage} 
         loading={loading} 
         isEmpty={isEmpty}
+        isFetchingSession={isFetchingSession}
       />
     </div>
   );
