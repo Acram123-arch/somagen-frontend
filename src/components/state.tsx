@@ -296,6 +296,9 @@ export const useAuthStore = create<AuthState>()(
             } else if (error.message){
                 humanMessage = error.message;
                 set({error:humanMessage});
+            } else if (error.code === 'auth/network-request-failed'){
+                humanMessage = "Check your internet connection and try again.";
+                set({error:humanMessage});
             }
             set({ error: humanMessage, loading: false, modal: true });
             return false;
