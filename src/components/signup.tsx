@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Check, Circle, Eye, EyeOff, X, Loader2, Sparkles } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Check, Circle, Eye, EyeOff, X, Loader2, Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react';
 import EducationLevelDropdown from './educLevel';
 import api from '../services/api';
 
@@ -23,12 +23,36 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
     const [phone, setPhone] = useState("");
     const [password, setPassword] = useState("");
     const [EducLevel, setEducLevel] = useState("");
+    
+    // UX States
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showValidationErrors, setShowValidationErrors] = useState(false);
     const [apiError, setApiError] = useState<string | null>(null);
-    
+    const [isSuccess, setIsSuccess] = useState(false);
+
     const prefix = "+256";
+
+    // Clear API error as soon as user types to correct it
+    useEffect(() => {
+        if (apiError) setApiError(null);
+    }, [firstName, lastName, phone, password, EducLevel]);
+
+    // Clean up state when modal closes
+    useEffect(() => {
+        if (!isOpen) {
+            setTimeout(() => {
+                setFirstName("");
+                setLastName("");
+                setPhone("");
+                setPassword("");
+                setEducLevel("");
+                setShowValidationErrors(false);
+                setApiError(null);
+                setIsSuccess(false);
+            }, 300);
+        }
+    }, [isOpen]);
 
     // Helper evaluation states for real-time validation checks
     const isFirstNameInvalid = !firstName.trim();
@@ -37,8 +61,11 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
     const isPasswordEmpty = !password;
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const text = e.target.value;
-        if (text.length < prefix.length && text !== "") return;
+        let text = e.target.value;
+        // Ensure prefix stays intact internally
+        if (!text.startsWith(prefix)) {
+            text = prefix + text.replace(prefix, "");
+        }
         setPhone(text);
     };
 
@@ -59,7 +86,6 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
     const isPasswordStrong = validatedChecks.every(check => check.isPassed);
 
     const signupUser = async () => {
-        setApiError(null);
         setShowValidationErrors(true);
 
         if (isFirstNameInvalid || isLastNameInvalid || isPhoneInvalid || !EducLevel || isPasswordEmpty) {
@@ -86,11 +112,19 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                 password: password,
                 level_of_education: EducLevel,
             };
-            const response = await api.post<UserInfo>(`/signup/`, userData, {
+            
+            await api.post<UserInfo>(`/signup/`, userData, {
                 headers: { "Content-Type": "application/json" }
             });
-            alert(`${response.data.last_name} created successfully!`);
-            onSignupSuccess(phone);
+            
+            // Trigger inline success UI
+            setIsSuccess(true);
+            
+            // Smoothly auto-advance after showing success message
+            setTimeout(() => {
+                onSignupSuccess(phone);
+            }, 1500);
+
         } catch (err: any) {
             if (err.response) {
                 if (err.response.status === 409) {
@@ -114,7 +148,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
 
     return (
         <div 
-            className={`fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm transition-all duration-300 font-sans ${
+            className={`fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 bg-gray-900/40 dark:bg-black/60 backdrop-blur-sm transition-all duration-300 font-sans ${
                 isOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
             }`}
         >
@@ -135,13 +169,13 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                             <Sparkles size={14} className="text-blue-300" />
                             Premium Learning
                         </div>
-                        <h2 className="text-2xl font-bold text-white mb-4 leading-tight">
+                        <h2 className="text-3xl font-bold text-white mb-4 leading-tight">
                             Join Singularity for free
                         </h2>
                         <p className="text-indigo-100 text-sm mb-10 leading-relaxed">
                             Discover how we help thousands of students achieve better grades and master complex topics effortlessly.
                         </p>
-                        
+
                         <ul className="space-y-6">
                             {points.map((point, index) => (
                                 <li key={index} className="flex flex-row justify-start items-start gap-4">
@@ -160,152 +194,178 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                 {/* Right Side: Sign Up Form */}
                 <div className="w-full md:w-7/12 flex flex-col relative max-h-full overflow-y-auto custom-scrollbar">
                     {/* Close Button */}
-                    <button 
-                        onClick={onClose}
-                        className="absolute top-4 right-4 p-2.5 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors z-10"
-                    >
-                        <X size={20} className="text-gray-600 dark:text-gray-300" />
-                    </button>
+                    {!isSuccess && (
+                        <button 
+                            onClick={onClose}
+                            className="absolute top-4 right-4 p-2.5 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors z-10 focus:outline-none"
+                        >
+                            <X size={20} className="text-gray-600 dark:text-gray-300" />
+                        </button>
+                    )}
 
                     <div className="p-6 sm:p-10 flex-1 flex flex-col justify-center">
-                        <div className="mb-8">
-                            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
-                                Create your account
-                            </h2>
-                            <p className="text-gray-500 dark:text-gray-400 text-sm mt-2">
-                                Enter your details below to get started.
-                            </p>
-                        </div>
-
-                        <div className="space-y-5">
-                            {/* Name Grid */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                <div className="space-y-1.5">
-                                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">First name</label>
-                                    <input
-                                        type="text"
-                                        placeholder="John"
-                                        value={firstName}
-                                        onChange={(e) => setFirstName(e.target.value)}
-                                        className={`w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl px-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 dark:placeholder-gray-500 ${
-                                            showValidationErrors && isFirstNameInvalid ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
-                                        }`}
-                                    />
+                        {isSuccess ? (
+                            /* --- SUCCESS STATE --- */
+                            <div className="flex flex-col items-center justify-center py-10 animate-in fade-in zoom-in duration-300">
+                                <div className="w-20 h-20 bg-green-100 dark:bg-green-500/10 rounded-full flex items-center justify-center mb-6">
+                                    <CheckCircle2 size={40} className="text-green-600 dark:text-green-400" />
                                 </div>
-                                <div className="space-y-1.5">
-                                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Last name</label>
-                                    <input
-                                        type="text"
-                                        placeholder="Doe"
-                                        value={lastName}
-                                        onChange={(e) => setLastName(e.target.value)}
-                                        className={`w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl px-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 dark:placeholder-gray-500 ${
-                                            showValidationErrors && isLastNameInvalid ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
-                                        }`}
-                                    />
+                                <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight mb-2">
+                                    Account Created!
+                                </h2>
+                                <p className="text-gray-500 dark:text-gray-400 text-center">
+                                    Welcome, {firstName}! Redirecting you to sign in...
+                                </p>
+                            </div>
+                        ) : (
+                            /* --- FORM STATE --- */
+                            <>
+                                <div className="mb-8">
+                                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
+                                        Create your account
+                                    </h2>
+                                    <p className="text-gray-500 dark:text-gray-400 text-sm mt-2">
+                                        Enter your details below to get started.
+                                    </p>
                                 </div>
-                            </div>
 
-                            {/* Phone Number */}
-                            <div className="space-y-1.5">
-                                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Phone number</label>
-                                <input
-                                    type="tel"
-                                    placeholder="+256 7XX XXX XXX"
-                                    value={phone}
-                                    onFocus={() => { if (phone === "") setPhone(prefix); }}
-                                    onChange={handlePhoneChange}
-                                    className={`w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl px-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 dark:placeholder-gray-500 ${
-                                        showValidationErrors && isPhoneInvalid ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
-                                    }`}
-                                />
-                            </div>
+                                <div className="space-y-5">
+                                    {/* Name Grid */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                        <div className="space-y-1.5">
+                                            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">First name</label>
+                                            <input
+                                                type="text"
+                                                placeholder="John"
+                                                value={firstName}
+                                                onChange={(e) => setFirstName(e.target.value)}
+                                                className={`w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl px-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 dark:placeholder-gray-500 ${
+                                                    showValidationErrors && isFirstNameInvalid ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
+                                                }`}
+                                            />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Last name</label>
+                                            <input
+                                                type="text"
+                                                placeholder="Doe"
+                                                value={lastName}
+                                                onChange={(e) => setLastName(e.target.value)}
+                                                className={`w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl px-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 dark:placeholder-gray-500 ${
+                                                    showValidationErrors && isLastNameInvalid ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
+                                                }`}
+                                            />
+                                        </div>
+                                    </div>
 
-                            {/* Education Level (Custom Component) */}
-                            <div className="space-y-1.5">
-                                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Education level</label>
-                                <EducationLevelDropdown 
-                                    value={EducLevel} 
-                                    onChange={setEducLevel} 
-                                    hasError={showValidationErrors && !EducLevel}
-                                />
-                            </div>
+                                    {/* Phone Number with Visual Lock */}
+                                    <div className="space-y-1.5">
+                                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Phone number</label>
+                                        <div className="relative flex items-center">
+                                            <span className="absolute left-4 text-gray-500 dark:text-gray-400 font-medium pointer-events-none">
+                                                {prefix}
+                                            </span>
+                                            <input
+                                                type="tel"
+                                                placeholder="7XX XXX XXX"
+                                                value={phone.replace(prefix, "")}
+                                                onFocus={() => { if (phone === "") setPhone(prefix); }}
+                                                onChange={handlePhoneChange}
+                                                className={`w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl pl-16 pr-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 dark:placeholder-gray-500 tracking-wide font-medium ${
+                                                    showValidationErrors && isPhoneInvalid ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
+                                                }`}
+                                            />
+                                        </div>
+                                    </div>
 
-                            {/* Password */}
-                            <div className="space-y-1.5">
-                                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Password</label>
-                                <div className={`relative flex items-center w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl overflow-hidden transition-all focus-within:ring-2 focus-within:ring-violet-500/30 focus-within:border-violet-500 ${
-                                    showValidationErrors && isPasswordEmpty ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
-                                }`}>
-                                    <input
-                                        type={showPassword ? "text" : "password"}
-                                        placeholder="Create a strong password"
-                                        value={password}
-                                        onChange={(e) => setPassword(e.target.value)}
-                                        className="w-full h-full bg-transparent outline-none px-4 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
-                                    />
+                                    {/* Education Level (Custom Component) */}
+                                    <div className="space-y-1.5">
+                                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Education level</label>
+                                        <EducationLevelDropdown 
+                                            value={EducLevel} 
+                                            onChange={setEducLevel} 
+                                            hasError={showValidationErrors && !EducLevel}
+                                        />
+                                    </div>
+
+                                    {/* Password */}
+                                    <div className="space-y-1.5">
+                                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Password</label>
+                                        <div className={`relative flex items-center w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl overflow-hidden transition-all focus-within:ring-2 focus-within:ring-violet-500/30 focus-within:border-violet-500 ${
+                                            showValidationErrors && isPasswordEmpty ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
+                                        }`}>
+                                            <input
+                                                type={showPassword ? "text" : "password"}
+                                                placeholder="Create a strong password"
+                                                value={password}
+                                                onChange={(e) => setPassword(e.target.value)}
+                                                className="w-full h-full bg-transparent outline-none px-4 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
+                                            />
+                                            <button
+                                                type="button"
+                                                className="absolute right-2 p-2 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors focus:outline-none"
+                                                onClick={() => setShowPassword(!showPassword)}
+                                            >
+                                                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                            </button>
+                                        </div>
+
+                                        {/* Real-time Checklist */}
+                                        {password.length > 0 && (
+                                            <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 mt-2 border border-gray-100 dark:border-gray-800 animate-in fade-in duration-200">
+                                                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-[11px] sm:text-xs">
+                                                    {validatedChecks.map((check, index) => (
+                                                        <li key={index} className={`flex items-center gap-1.5 transition-colors ${
+                                                            check.isPassed ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-gray-500'
+                                                        }`}>
+                                                            <div className={`shrink-0 p-0.5 rounded-full ${
+                                                                check.isPassed ? 'bg-emerald-100 dark:bg-emerald-500/20' : 'bg-gray-200 dark:bg-gray-700'
+                                                            }`}>
+                                                                {check.isPassed ? <Check size={10} strokeWidth={4} /> : <Circle size={10} strokeWidth={3} className="opacity-0" />}
+                                                            </div>
+                                                            {check.text}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Error Message */}
+                                {apiError && (
+                                    <div className="mt-6 p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl flex items-center justify-center gap-2 animate-in fade-in duration-200">
+                                        <AlertCircle size={18} className="text-red-600 dark:text-red-400 shrink-0" />
+                                        <p className="text-red-600 dark:text-red-400 text-sm font-medium">{apiError}</p>
+                                    </div>
+                                )}
+
+                                {/* Submit Button */}
+                                <div className="mt-8">
                                     <button
-                                        type="button"
-                                        className="absolute right-2 p-2 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors focus:outline-none"
-                                        onClick={() => setShowPassword(!showPassword)}
+                                        onClick={signupUser}
+                                        disabled={loading}
+                                        className="w-full h-12 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white rounded-xl font-semibold text-base transition-all duration-200 flex items-center justify-center shadow-lg shadow-violet-500/25 disabled:opacity-70 disabled:cursor-not-allowed hover:-translate-y-0.5 active:translate-y-0"
                                     >
-                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                        {loading ? (
+                                            <div className="flex items-center gap-2">
+                                                <Loader2 size={20} className="animate-spin text-white/80" />
+                                                <span>Creating account...</span>
+                                            </div>
+                                        ) : (
+                                            "Create Account"
+                                        )}
                                     </button>
                                 </div>
-                                
-                                {/* Real-time Checklist */}
-                                {password.length > 0 && (
-                                    <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 mt-2 border border-gray-100 dark:border-gray-800">
-                                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-[11px] sm:text-xs">
-                                            {validatedChecks.map((check, index) => (
-                                                <li key={index} className={`flex items-center gap-1.5 transition-colors ${
-                                                    check.isPassed ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-gray-500'
-                                                }`}>
-                                                    <div className={`shrink-0 p-0.5 rounded-full ${
-                                                        check.isPassed ? 'bg-emerald-100 dark:bg-emerald-500/20' : 'bg-gray-200 dark:bg-gray-700'
-                                                    }`}>
-                                                        {check.isPassed ? <Check size={10} strokeWidth={4} /> : <Circle size={10} strokeWidth={3} className="opacity-0" />}
-                                                    </div>
-                                                    {check.text}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
 
-                        {/* Error Message */}
-                        {apiError && (
-                            <div className="mt-6 p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl flex items-center justify-center">
-                                <p className="text-red-600 dark:text-red-400 text-sm font-medium text-center">{apiError}</p>
-                            </div>
+                                {/* Footer Text */}
+                                <div className="mt-6 text-center">
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+                                        By signing up, you agree to our <a href="#" className="text-violet-600 dark:text-violet-400 hover:underline">Terms of use</a> and acknowledge our <a href="#" className="text-violet-600 dark:text-violet-400 hover:underline">Privacy notice</a>.
+                                    </p>
+                                </div>
+                            </>
                         )}
-
-                        {/* Submit Button */}
-                        <div className="mt-8">
-                            <button
-                                onClick={signupUser}
-                                disabled={loading}
-                                className="w-full h-12 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white rounded-xl font-semibold text-base transition-all duration-200 flex items-center justify-center shadow-lg shadow-violet-500/25 disabled:opacity-70 disabled:cursor-not-allowed hover:-translate-y-0.5 active:translate-y-0"
-                            >
-                                {loading ? (
-                                    <div className="flex items-center gap-2">
-                                        <Loader2 size={20} className="animate-spin text-white/80" />
-                                        <span>Creating account...</span>
-                                    </div>
-                                ) : (
-                                    "Create Account"
-                                )}
-                            </button>
-                        </div>
-
-                        {/* Footer Text */}
-                        <div className="mt-6 text-center">
-                            <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                                By signing up, you agree to our <a href="#" className="text-violet-600 dark:text-violet-400 hover:underline">Terms of use</a> and acknowledge our <a href="#" className="text-violet-600 dark:text-violet-400 hover:underline">Privacy notice</a>.
-                            </p>
-                        </div>
                     </div>
                 </div>
             </div>
