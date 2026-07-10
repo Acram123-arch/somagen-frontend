@@ -403,3 +403,39 @@ export const useTopicStore = create<TopicStore>((set)=>(
         }
     }
 ));
+
+
+
+//PAYMENT STORE
+interface Payment{
+    amount:number;
+    frequency:string;
+    frequencyDetail:string;
+    duration:number;
+    paymentMethod:string;
+    phoneNumber:string;
+
+
+    setPaymentMethod:(method:string)=>void;
+    setAmount:(amount:number)=>void;
+    setFrequency:(frequency:string)=>void;
+    setFrequencyDetail:(frequencyDetail:string)=>void;
+    setDuration:(duration:number)=>void;
+    setPhoneNumber:(phoneNumber:string)=>void;
+}
+export const paymentStore = create<Payment>((set)=>({
+    amount:0,
+    frequency:'WEEKLY',
+    frequencyDetail:'7 Days',
+    duration:7,
+    paymentMethod:'MTN Mobile Money',
+    phoneNumber:'',
+
+
+    setAmount:(amount)=>set({amount}),
+    setFrequency:(frequency)=>set({frequency}),
+    setFrequencyDetail:(frequencyDetail)=>set({frequencyDetail}),
+    setDuration:(duration)=>set({duration}),
+    setPaymentMethod:(paymentMethod)=>set({paymentMethod}),
+    setPhoneNumber:(phoneNumber)=>set({phoneNumber}),
+}));

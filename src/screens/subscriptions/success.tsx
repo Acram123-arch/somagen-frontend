@@ -82,7 +82,7 @@ const PaymentSuccessful = () => {
                         <div className='flex flex-col items-start'>
                             <p className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">Subscription Tier</p>
                             <p className="font-bold text-gray-900 dark:text-white text-xl mb-0.5">1 Month Premium</p>
-                            <p className="text-sm font-medium text-violet-600 dark:text-violet-400">AI Tutor Access</p>
+                            <p className="text-sm font-medium text-violet-600 dark:text-violet-400">Singularity Access</p>
                         </div>
                     </div>
                     <div className="sm:text-right pt-4 sm:pt-0 border-t border-gray-100 dark:border-white/5 sm:border-0">

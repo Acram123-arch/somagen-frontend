@@ -1,6 +1,6 @@
 import { CircleDot, ArrowLeft, HelpCircle, Check, Sparkles } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
-
+import { paymentStore } from "../../components/state";
 import { GraduationCap, LogOut, Phone, Rocket, ChevronDown } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useAuthStore, useChatStore } from '../../components/state';
@@ -144,17 +144,20 @@ const data = [
     {
         id: 0,
         frequency: '7 days',
-        amount: 'UGX 3000'
+        amount: 'UGX 3000',
+        duration:'7 days'
     },
     {
         id: 1,
         frequency: '1 month',
-        amount: 'UGX 10000'
+        amount: 'UGX 10000',
+        duration:'30 days'
     },
     {
         id: 2,
         frequency: '3 months',
-        amount: 'UGX 25000'
+        amount: 'UGX 25000',
+        duration:'90 days'
     }
 ];
 
@@ -168,7 +171,9 @@ const includedFeatures = [
 
 const PaymentScreen = () => {
     const navigate = useNavigate();
-    
+    const setAmount = paymentStore((state) => state.setAmount);
+    const setFrequencyDetail = paymentStore((state)=>state.setFrequencyDetail)
+    const setDuration = paymentStore((state)=>state.setDuration)
     return ( 
         <div className="overflow-x-hidden min-h-screen bg-gray-50 dark:bg-[#09090b] font-sans relative pb-20">
             
@@ -277,7 +282,13 @@ const PaymentScreen = () => {
 
                                         {/* Subscribe Button */}
                                         <button
-                                            onClick={() => navigate("/subscription/payment")}
+                                            onClick={
+                                                () => {
+                                                    navigate("/subscription/payment");
+                                                    setDuration(Number(item.duration.replace(' days', ''))); // Store the duration without the 'days' suffix
+                                                    setFrequencyDetail(item.frequency);
+                                                    setAmount(Number(item.amount.replace('UGX ', ''))); // Store the amount without the currency prefix
+                                                }}
                                             className={`w-full py-3.5 rounded-2xl flex items-center justify-center text-sm font-bold transition-all duration-200 active:scale-[0.98]
                                                 ${isPopular 
                                                     ? 'bg-violet-600 hover:bg-violet-700 text-white shadow-md shadow-violet-600/25' 
