@@ -13,7 +13,11 @@ import {
     Headphones 
     } from 'lucide-react';
 
-    const PaymentFailed = () => {
+interface PaymentSuccessfulProps {
+    transactionId?: string | null;
+    status?: string | null;
+}
+const PaymentFailed = ({ transactionId, status }: PaymentSuccessfulProps) => {
     return (
         <div className="overflow-auto h-screen bg-[#fafafa] font-sans text-gray-800 flex flex-col">
         {/* Header */}
@@ -109,7 +113,7 @@ import {
                 <div className="flex justify-between items-center text-sm py-1">
                 <div className="flex items-center gap-3 text-gray-500">
                     <Hash className="w-4 h-4" />
-                    <span>Transaction ID</span>
+                    <span>{transactionId || 'TXN-PENDING'}</span>
                 </div>
                 <div className="text-gray-800 font-medium text-right uppercase">TXN-20250531-104512-8F92K</div>
                 </div>
@@ -120,7 +124,7 @@ import {
                     <span>Status</span>
                 </div>
                 <div className="bg-[#fee2e2] text-[#b91c1c] px-3 py-1 rounded-full font-medium text-xs">
-                    Failed
+                    {status || 'pending'}
                 </div>
                 </div>
             </div>

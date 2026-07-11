@@ -143,19 +143,22 @@ const StudentProfile = () => {
 const data = [
     {
         id: 0,
-        frequency: '7 days',
+        frequency: 'WEEKLY',
+        frequencyDetail: '7 days',
         amount: 'UGX 3000',
         duration:'7 days'
     },
     {
         id: 1,
-        frequency: '1 month',
+        frequency: 'MONTHLY',
+        frequencyDetail: '1 month',
         amount: 'UGX 10000',
         duration:'30 days'
     },
     {
         id: 2,
-        frequency: '3 months',
+        frequency:'TERMLY',
+        frequencyDetail: '3 months',
         amount: 'UGX 25000',
         duration:'90 days'
     }
@@ -174,6 +177,9 @@ const PaymentScreen = () => {
     const setAmount = paymentStore((state) => state.setAmount);
     const setFrequencyDetail = paymentStore((state)=>state.setFrequencyDetail)
     const setDuration = paymentStore((state)=>state.setDuration)
+    const setFrequency = paymentStore((state)=>state.setFrequency)
+
+    
     return ( 
         <div className="overflow-x-hidden min-h-screen bg-gray-50 dark:bg-[#09090b] font-sans relative pb-20">
             
@@ -266,7 +272,7 @@ const PaymentScreen = () => {
                                         {/* Frequency */}
                                         <div className="text-left mb-6">
                                             <h2 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
-                                                {item.frequency}
+                                                {item.frequencyDetail}
                                             </h2>
                                             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 font-medium">One-time payment</p>
                                         </div>
@@ -286,7 +292,8 @@ const PaymentScreen = () => {
                                                 () => {
                                                     navigate("/subscription/payment");
                                                     setDuration(Number(item.duration.replace(' days', ''))); // Store the duration without the 'days' suffix
-                                                    setFrequencyDetail(item.frequency);
+                                                    setFrequencyDetail(item.frequencyDetail);
+                                                    setFrequency(item.frequency); // Store the frequency (e.g., WEEKLY, MONTHLY, TERMLY)
                                                     setAmount(Number(item.amount.replace('UGX ', ''))); // Store the amount without the currency prefix
                                                 }}
                                             className={`w-full py-3.5 rounded-2xl flex items-center justify-center text-sm font-bold transition-all duration-200 active:scale-[0.98]

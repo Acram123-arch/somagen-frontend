@@ -10,8 +10,7 @@ import Subjects from './components/default';
 import UserProfile from './screens/UserProfile';
 import PaymentScreen from './screens/subscriptions/SubscriptionPlan';
 import PaymentPage from './screens/subscriptions/PaymentScreen';
-import PaymentSuccessful from './screens/subscriptions/success';
-
+import PaymentCallback from './components/PaymentCallback';
 export default function AppNavigator() {
     const { subject } = useChatStore();
     const [bootDone, setBootDone] = useState(false);
@@ -28,7 +27,7 @@ export default function AppNavigator() {
                     <Routes>
                         <Route path="/subscription" element={<PaymentScreen />} />
                         <Route path="/subscription/payment" element={<PaymentPage />} />
-                        <Route path='/subscription/payment/confirmation' element={<PaymentSuccessful />} />
+                        <Route path='/subscription/payment/result' element={<PaymentCallback />} />
                         <Route element={<DrawerLayout />}>
                             <Route path="/" element={<ChatScreen />} />
                             <Route path="/chats" element={<Chats />} />

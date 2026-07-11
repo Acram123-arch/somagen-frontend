@@ -16,7 +16,13 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-const PaymentSuccessful = () => {
+
+interface PaymentSuccessfulProps {
+    transactionId?: string | null;
+    status?: string | null;
+}
+
+const PaymentSuccessful = ({ transactionId,status }: PaymentSuccessfulProps) => {
     const navigate = useNavigate();
 
     return (
@@ -137,7 +143,7 @@ const PaymentSuccessful = () => {
                                 <span className="text-sm font-medium">Reference ID</span>
                             </div>
                             <div className="text-gray-900 dark:text-white font-mono font-semibold text-sm sm:text-right ml-7 sm:ml-0 uppercase bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded-md">
-                                TXN-260707-1245-8F92K
+                                {transactionId || 'TXN-PENDING'}
                             </div>
                         </div>
                         {/* Row 5 */}
@@ -149,7 +155,7 @@ const PaymentSuccessful = () => {
                             <div className="ml-7 sm:ml-0">
                                 <span className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 w-max">
                                     <Check className="w-3 h-3" strokeWidth={3} />
-                                    Completed
+                                    {status || 'pending'}
                                 </span>
                             </div>
                         </div>
