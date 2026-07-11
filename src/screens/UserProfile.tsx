@@ -47,7 +47,8 @@ const UserProfile = () => {
 
     // Safely extract initials to prevent crashes on load
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
-
+    // payment plan
+    const plan = userInfo?.subscription_status === "ACTIVE" ? "Pro Plan" : "Free Plan";
     return (
         <div className="flex flex-col h-full w-full bg-gray-50 dark:bg-[#09090b] font-sans md:hidden overflow-y-auto relative">
 
@@ -76,7 +77,7 @@ const UserProfile = () => {
                     </h2>
 
                     <div className="mt-3 inline-flex items-center justify-center bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-bold px-3 py-1.5 rounded-full tracking-wider">
-                        FREE PLAN
+                        {plan.toUpperCase()}
                     </div>
                 </div>
 

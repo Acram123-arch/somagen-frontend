@@ -47,7 +47,8 @@ const StudentProfile = () => {
 
     // Safely extract initials
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
-
+    // payment plan
+    const plan = userInfo?.subscription_status === "ACTIVE" ? "Pro Plan" : "Free Plan";
     return (
         <div className="relative font-sans" ref={dropdownRef}>
 
@@ -89,7 +90,7 @@ const StudentProfile = () => {
                                 {userInfo?.first_name} {userInfo?.last_name}
                             </div>
                             <div className="text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mt-0.5">
-                                Free Tier
+                                {plan}
                             </div>
                         </div>
                     </div>

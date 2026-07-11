@@ -7,7 +7,7 @@ import Error from "../components/error";
 import { useChatStore, useAuthStore } from "../components/state";
 import Loading from "../components/loading";
 import api from "../services/api";
-
+import {useNavigate} from "react-router-dom";
 interface Message {
   role: string;
   text: string;
@@ -99,6 +99,8 @@ export default function ChatScreen() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  const navigate = useNavigate()
+
   useEffect(() => {
     const unsubscribe = fetchUser();
     return () => unsubscribe();
@@ -157,7 +159,12 @@ export default function ChatScreen() {
       }
       addMessage(aiMessage);
     } catch (err: any) {
-      setIsError(true);
+      // CATCH THE 402 PAYWALL ERROR AND REDIRECT
+      if(err.response && err.response.status === 402) {
+        navigate("/subscription");
+      }else{
+        setIsError(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -194,7 +201,12 @@ export default function ChatScreen() {
       addMessage(aiMessage);
     } catch (err: any) {
       console.error("Retry failed:", err);
-      setIsError(true);
+      // CATCH THE 402 PAYWALL ERROR AND REDIRECT
+      if(err.response && err.response.status === 402) {
+        navigate("/subscription");
+      }else{
+        setIsError(true);
+      }
     } finally {
       setLoading(false);
     }

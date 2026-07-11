@@ -26,6 +26,7 @@ export type UserData = {
     level_of_education:string;
     phone_number:string;
     uid:string;
+    subscription_status:string;
 }
 // .......................................
 // INTERFACES
