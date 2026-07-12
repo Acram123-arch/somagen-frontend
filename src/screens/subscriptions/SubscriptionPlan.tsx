@@ -1,4 +1,4 @@
-import { CircleDot, ArrowLeft, HelpCircle, Check, Sparkles } from "lucide-react";
+import { CircleDot, ChevronLeft, HelpCircle, Check, Sparkles } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
 import { paymentStore } from "../../components/state";
 import { GraduationCap, LogOut, Phone, Rocket, ChevronDown } from 'lucide-react';
@@ -193,11 +193,13 @@ const PaymentScreen = () => {
                 {/* Left Section: Back Button & Brand */}
                 <div className="flex items-center gap-3 md:gap-6 h-full">
                     <button 
-                        onClick={() => navigate('/')} 
-                        className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors p-2 -ml-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+                    onClick={() => { navigate('/') }}
+                    className={`flex items-center gap-2 px-3 py-2 border border-gray-200 dark:border-white/10 rounded-xl 
+                        transition-colors text-sm font-semibold focus:outline-none hover:bg-gray-50 dark:hover:bg-white/5 text-gray-700 dark:text-gray-300
+                    }`}
                     >
-                        <ArrowLeft size={20} />
-                        <span className="hidden sm:inline font-semibold text-sm">Back</span>
+                        <ChevronLeft className="w-4 h-4" />
+                        <span className="hidden sm:inline">Back</span>
                     </button>
                     
                     <div className="h-5 w-px bg-gray-300 dark:bg-gray-800 hidden sm:block"></div>

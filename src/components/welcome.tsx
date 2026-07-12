@@ -25,9 +25,9 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [isAuthOpen, setIsAuthOpen] = useState(false);
-    
+
     const level = userInfo?.level_of_education || 'O level';
-    
+
     const dropdownRef = useRef<HTMLDivElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -57,11 +57,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
 
     // Handlers
     const toggleSelection = (value: string) => {
-        if (level === "A level") {
-            setSelectedValues([value]);
-            setIsDropdownOpen(false);
-            return;
-        }
+        // Dynamically handles 1 to many topics as a list
         setSelectedValues((prev) =>
             prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
         );
@@ -104,10 +100,18 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const onSendQuiz = () => {
         handleFocus();
         if (selectedValues.length === 0) {
-            alert(`Please select ${level === "A level" ? "a construct" : "at least one topic"} for the quiz.`);
+            alert("Please select at least one topic for the quiz.");
             return;
         }
-        const request = `Question in topic:${selectedValues.join(",")} in subject:${subject?.toLowerCase()}`;
+        
+        // Format the request cleanly, passing the list of topics
+        let request = `Question in topics: [${selectedValues.join(", ")}] in subject: ${subject?.toLowerCase()}`;
+        
+        // Append extra info if the user typed any specific focus
+        if (extraInfo.trim()) {
+            request += `. Focus on: ${extraInfo.trim()}`;
+        }
+
         setInput(request);
         sendMessage();
     };
@@ -118,7 +122,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
 
     return (
         <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full py-8 px-4 sm:px-6 bg-gray-50/50 dark:bg-black/5 transition-colors duration-300 font-sans">
-            
+
             {/* --- Header Section --- */}
             <div className="w-full max-w-3xl flex flex-col items-center justify-center mb-10 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
                 <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-white mb-3 tracking-tight">
@@ -147,7 +151,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                     </button>
                 ) : (
                     <div className="w-full bg-white dark:bg-[#1a1a1a] p-5 sm:p-6 rounded-3xl border border-gray-200 dark:border-gray-800 shadow-lg shadow-black/5 animate-in zoom-in-95 duration-200 space-y-5">
-                        
+
                         <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
                             <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2">
                                 <Sparkles size={18} className="text-violet-500" />
@@ -317,7 +321,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                         Are you struggling with homework, preparing for exams, or just curious about certain concepts? Singularity AI provides interactive tutoring that adapts to your unique learning style. Dive deep into concepts with instant access to expert knowledge, detailed explanations, and step-by-step guidance.
                     </p>
                 </div>
-                
+
                 <div className="w-full mt-10">
                     <h3 className="text-xs sm:text-sm font-bold text-gray-400 dark:text-gray-500 tracking-wider uppercase mb-6 text-center">
                         Singularity FAQs - How it works & what you can do

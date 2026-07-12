@@ -1,4 +1,4 @@
-import { GraduationCap, LogOut, Phone, Rocket, ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
+import { GraduationCap, LogOut, Phone, Rocket, ChevronLeft, Loader2, AlertCircle } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
@@ -55,10 +55,12 @@ const UserProfile = () => {
             {/* Sticky Header */}
             <div className="sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-gray-50/80 dark:bg-[#09090b]/80 backdrop-blur-md border-b border-gray-200/50 dark:border-white/5">
                 <button 
-                    onClick={() => navigate(-1)}
-                    className="p-2 -ml-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 transition-colors focus:outline-none"
+                    onClick={() => { navigate(-1) }}
+                    className={`flex items-center gap-2 px-3 py-2 border border-gray-200 dark:border-white/10 rounded-xl transition-colors text-sm font-semibold focus:outline-none
+                        hover:bg-gray-50 dark:hover:bg-white/5 text-gray-700 dark:text-gray-300
+                    }`}
                 >
-                    <ArrowLeft size={24} className="text-gray-700 dark:text-gray-300" />
+                    <ChevronLeft className="w-4 h-4" />
                 </button>
                 <span className="font-semibold text-gray-900 dark:text-white text-lg">Profile</span>
                 <div className="w-10"></div> {/* Spacer for centering */}

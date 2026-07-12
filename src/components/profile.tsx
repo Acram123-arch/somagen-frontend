@@ -46,7 +46,7 @@ const Profile = () => {
     // Safely extract initials
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
     // payment plan
-    const plan = userInfo?.subscription_status === "ACTIVE" ? "Pro Plan" : "Free Plan";
+    const plan = userInfo?.subscription_status === "ACTIVE" ? "Pro" : "Free";
     return (
         <div className="relative w-full font-sans" ref={dropdownRef}>
             
@@ -65,7 +65,7 @@ const Profile = () => {
                                 {userInfo?.first_name} {userInfo?.last_name}
                             </div>
                             <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                                {plan}
+                                {plan} plan
                             </div>
                         </div>
                     </div>
@@ -131,7 +131,7 @@ const Profile = () => {
                         {userInfo?.first_name} {userInfo?.last_name}
                     </div>
                     <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                        Free Account
+                        {plan} Account
                     </div>
                 </div>
 

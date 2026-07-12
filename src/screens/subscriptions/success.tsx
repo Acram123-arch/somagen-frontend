@@ -15,7 +15,7 @@ import {
     CircleDot
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-
+import { paymentStore } from '../../components/state';
 
 interface PaymentSuccessfulProps {
     transactionId?: string | null;
@@ -24,7 +24,7 @@ interface PaymentSuccessfulProps {
 
 const PaymentSuccessful = ({ transactionId,status }: PaymentSuccessfulProps) => {
     const navigate = useNavigate();
-
+    const {amount, frequencyDetail} = paymentStore();
     return (
         <div className="overflow-x-hidden min-h-screen bg-gray-50 dark:bg-[#09090b] text-gray-800 dark:text-gray-200 font-sans flex flex-col relative">
             
@@ -87,13 +87,13 @@ const PaymentSuccessful = ({ transactionId,status }: PaymentSuccessfulProps) => 
                         </div>
                         <div className='flex flex-col items-start'>
                             <p className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">Subscription Tier</p>
-                            <p className="font-bold text-gray-900 dark:text-white text-xl mb-0.5">1 Month Premium</p>
+                            <p className="font-bold text-gray-900 dark:text-white text-xl mb-0.5">{frequencyDetail} Premium</p>
                             <p className="text-sm font-medium text-violet-600 dark:text-violet-400">Singularity Access</p>
                         </div>
                     </div>
                     <div className="sm:text-right pt-4 sm:pt-0 border-t border-gray-100 dark:border-white/5 sm:border-0">
                         <p className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">Total Paid</p>
-                        <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">UGX 10,000</p>
+                        <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">UGX {amount.toLocaleString()}</p>
                     </div>
                 </div>
 

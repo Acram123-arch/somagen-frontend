@@ -12,12 +12,15 @@ import {
     ArrowRight,
     Headphones 
     } from 'lucide-react';
-
+import { paymentStore } from '../../components/state';
 interface PaymentSuccessfulProps {
     transactionId?: string | null;
     status?: string | null;
 }
 const PaymentFailed = ({ transactionId, status }: PaymentSuccessfulProps) => {
+
+    const {amount, frequencyDetail} = paymentStore();
+
     return (
         <div className="overflow-auto h-screen bg-[#fafafa] font-sans text-gray-800 flex flex-col">
         {/* Header */}
@@ -68,13 +71,13 @@ const PaymentFailed = ({ transactionId, status }: PaymentSuccessfulProps) => {
                 </div>
                 <div>
                 <p className="text-sm text-gray-500 mb-0.5">Subscription</p>
-                <p className="font-bold text-gray-900 text-lg">1 Month Subscription</p>
+                <p className="font-bold text-gray-900 text-lg">{frequencyDetail} Subscription</p>
                 <p className="text-sm text-gray-500">AI Tutor Premium</p>
                 </div>
             </div>
             <div className="sm:text-right">
                 <p className="text-sm text-gray-500 mb-0.5">Amount</p>
-                <p className="text-xl font-bold text-[#ef4444]">UGX 10,000</p>
+                <p className="text-xl font-bold text-[#ef4444]">UGX {amount.toLocaleString()}</p>
             </div>
             </div>
 
