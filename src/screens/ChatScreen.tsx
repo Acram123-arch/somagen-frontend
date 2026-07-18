@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { ArrowDown, ArrowUp, Square, Loader2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy, } from "lucide-react";
 import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
@@ -8,6 +8,10 @@ import { useChatStore, useAuthStore } from "../components/state";
 import Loading from "../components/loading";
 import api from "../services/api";
 import {useNavigate} from "react-router-dom";
+import { saveAs } from "file-saver";
+import { generateDocxBlob } from "../utils/docParser";
+
+
 interface Message {
   role: string;
   text: string;
@@ -99,6 +103,9 @@ export default function ChatScreen() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  const [copiedIndex,setCopiedIndex]=useState<number |null>(null);
+  const [downloadingIndex,setDownloadingIndex]=useState<number |null>(null);
+  const [downloadedIndex,setDownloadedIndex]=useState<number |null>(null);
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -115,6 +122,35 @@ export default function ChatScreen() {
     if (messages.length > 0) scrollToBottom();
   }, [messages]);
 
+  // HANDLE COPY
+  const handleCopy = async(text:string,index:number)=>{
+    try{
+      await navigator.clipboard.writeText(text);
+      setCopiedIndex(index);
+      setTimeout(()=>setCopiedIndex(null),2000);
+    } catch(err){
+      console.error('Failed to copy text:',err);
+    }
+  }
+// --- 2. DOWNLOAD AS DOCX FUNCTION ---
+  const handleDownloadDocx = async (text: string, index: number) => {
+    setDownloadingIndex(index);
+    try {
+      // 1. Generate the Word file Blob using our custom parser
+      const blob = await generateDocxBlob(text);
+      
+      // 2. Trigger the download using file-saver
+      saveAs(blob, "Singularity_Response.docx");
+
+      // 3. Update UX state to show success
+      setDownloadedIndex(index);
+      setTimeout(() => setDownloadedIndex(null), 2000);
+    } catch (err) {
+      console.error("Failed to generate DOCX: ", err);
+    } finally {
+      setDownloadingIndex(null);
+    }
+  };
   // Handle manual scroll to toggle "Scroll to Bottom" button
   const handleScroll = () => {
     if (!scrollContainerRef.current) return;
@@ -258,6 +294,58 @@ export default function ChatScreen() {
                         }`}
                       >
                         <LLMResponseRenderer content={item.text} />
+                        {/* --- AI MESSAGE ACTIONS BAR --- */}
+                        {!isUser && (
+                          <div className="mt-3 flex items-center justify-start gap-1.5
+                          transition-opacity duration-200">
+                            
+                            {/* Copy Button */}
+                            <button
+                              onClick={() => handleCopy(item.text, index)}
+                              aria-label="Copy to clipboard"
+                              className="flex items-center gap-1.5 p-1.5 -ml-1.5 text-xs font-medium text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-white/10 transition-colors duration-200"
+                            >
+                              {copiedIndex === index ? (
+                                <>
+                                  <Check size={16} strokeWidth={2.5} className="text-emerald-500 dark:text-emerald-400" />
+                                  <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
+                                </>
+                              ) : (
+                                <Copy size={20} className='text-gray-500'/>
+                              )}
+                            </button>
+
+                            {/* Divider */}
+                            <div className="w-px h-3.5 bg-gray-300 dark:bg-gray-700 mx-1"></div>
+
+                            {/* Download Button */}
+                            <button
+                              onClick={() => handleDownloadDocx(item.text, index)}
+                              disabled={downloadingIndex === index}
+                              aria-label="Download as DOCX"
+                              className="flex items-center gap-1.5 p-1.5 text-xs font-medium text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-white/10 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {downloadingIndex === index ? (
+                                <>
+                                  <Loader2 size={16} className="animate-spin text-violet-500" />
+                                  <span className="text-violet-500">Exporting...</span>
+                                </>
+                              ) : downloadedIndex === index ? (
+                                <>
+                                  <Check size={16} strokeWidth={2.5} className="text-emerald-500 dark:text-emerald-400" />
+                                  <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Download size={20} className='text-gray-500'/>
+                                  <span className="hidden sm:inline text-gray-500">Export Word</span>
+                                </>
+                              )}
+                            </button>
+
+                          </div>
+                        )}
+                      
                       </div>
                     </div>
 
