@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy, } from "lucide-react";
+import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy } from "lucide-react";
 import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
@@ -7,10 +7,8 @@ import Error from "../components/error";
 import { useChatStore, useAuthStore } from "../components/state";
 import Loading from "../components/loading";
 import api from "../services/api";
-import {useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { saveAs } from "file-saver";
-import { generateDocxBlob } from "../utils/docParser";
-
 
 interface Message {
   role: string;
@@ -103,10 +101,10 @@ export default function ChatScreen() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const [copiedIndex,setCopiedIndex]=useState<number |null>(null);
-  const [downloadingIndex,setDownloadingIndex]=useState<number |null>(null);
-  const [downloadedIndex,setDownloadedIndex]=useState<number |null>(null);
-  const navigate = useNavigate()
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [downloadingIndex, setDownloadingIndex] = useState<number | null>(null);
+  const [downloadedIndex, setDownloadedIndex] = useState<number | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const unsubscribe = fetchUser();
@@ -123,34 +121,41 @@ export default function ChatScreen() {
   }, [messages]);
 
   // HANDLE COPY
-  const handleCopy = async(text:string,index:number)=>{
-    try{
+  const handleCopy = async (text: string, index: number) => {
+    try {
       await navigator.clipboard.writeText(text);
       setCopiedIndex(index);
-      setTimeout(()=>setCopiedIndex(null),2000);
-    } catch(err){
-      console.error('Failed to copy text:',err);
+      setTimeout(() => setCopiedIndex(null), 2000);
+    } catch (err) {
+      console.error('Failed to copy text:', err);
     }
-  }
-// --- 2. DOWNLOAD AS DOCX FUNCTION ---
+  };
+
+  // --- 2. DOWNLOAD AS DOCX FUNCTION (FASTAPI BACKEND) ---
   const handleDownloadDocx = async (text: string, index: number) => {
     setDownloadingIndex(index);
     try {
-      // 1. Generate the Word file Blob using our custom parser
-      const blob = await generateDocxBlob(text);
-      
-      // 2. Trigger the download using file-saver
-      saveAs(blob, "Singularity_Response.docx");
+      // Send raw text to the FastAPI endpoint
+      const response = await api.post(`/generate-docx`, text, {
+        headers: { 
+          "Content-Type": "text/plain" 
+        },
+        responseType: "blob", // CRITICAL: Tells Axios to expect a binary file, not JSON
+      });
 
-      // 3. Update UX state to show success
+      // Trigger the download using file-saver
+      saveAs(response.data, "Singularity_Response.docx");
+
+      // Update UX state to show success
       setDownloadedIndex(index);
       setTimeout(() => setDownloadedIndex(null), 2000);
     } catch (err) {
-      console.error("Failed to generate DOCX: ", err);
+      console.error("Failed to generate DOCX from backend: ", err);
     } finally {
       setDownloadingIndex(null);
     }
   };
+
   // Handle manual scroll to toggle "Scroll to Bottom" button
   const handleScroll = () => {
     if (!scrollContainerRef.current) return;
@@ -196,9 +201,9 @@ export default function ChatScreen() {
       addMessage(aiMessage);
     } catch (err: any) {
       // CATCH THE 402 PAYWALL ERROR AND REDIRECT
-      if(err.response && err.response.status === 402) {
+      if (err.response && err.response.status === 402) {
         navigate("/subscription");
-      }else{
+      } else {
         setIsError(true);
       }
     } finally {
@@ -238,9 +243,9 @@ export default function ChatScreen() {
     } catch (err: any) {
       console.error("Retry failed:", err);
       // CATCH THE 402 PAYWALL ERROR AND REDIRECT
-      if(err.response && err.response.status === 402) {
+      if (err.response && err.response.status === 402) {
         navigate("/subscription");
-      }else{
+      } else {
         setIsError(true);
       }
     } finally {
@@ -298,7 +303,7 @@ export default function ChatScreen() {
                         {!isUser && (
                           <div className="mt-3 flex items-center justify-start gap-1.5
                           transition-opacity duration-200">
-                            
+
                             {/* Copy Button */}
                             <button
                               onClick={() => handleCopy(item.text, index)}
@@ -345,7 +350,7 @@ export default function ChatScreen() {
 
                           </div>
                         )}
-                      
+
                       </div>
                     </div>
 
