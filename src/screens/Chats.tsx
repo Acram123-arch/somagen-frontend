@@ -43,15 +43,14 @@ const Chats = () => {
     const confirmDelete = async () => {
         if (!sessionToDelete) return;
         setIsDeleting(true);
-        
+
         try {
             await api.delete(`/delete_session/${sessionToDelete}`);
             setSessionToDelete(null);
-            // Optional: trigger a refetch here if your store doesn't automatically sync
-            // fetchAllSessions(); 
+            // The Firebase onSnapshot listener in Zustand will automatically 
+            // remove this chat from the list without needing a manual refetch!
         } catch (error) {
             console.error("Failed to delete chat", error);
-            // You might want to show a toast notification here in case of error
         } finally {
             setIsDeleting(false);
         }
@@ -82,14 +81,21 @@ const Chats = () => {
                             key={item.id}
                             className="group flex flex-row justify-between items-center px-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 hover:shadow-md dark:hover:bg-white/10 transition-all duration-200"
                         >
-                            {/* Chat ID / Title */}
+                            {/* Chat Title & ID Details */}
                             <div className="flex items-center gap-3 flex-1 min-w-0 pr-4">
                                 <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center shrink-0">
                                     <MessageSquare size={16} className="text-gray-500 dark:text-gray-400" />
                                 </div>
-                                <span className="text-gray-900 dark:text-gray-100 font-medium text-sm md:text-base truncate block">
-                                    {item.id}
-                                </span>
+                                <div className="flex flex-col truncate">
+                                    {/* UPDATED: Now renders the generated title with a fallback */}
+                                    <span className="text-gray-900 dark:text-gray-100 font-medium text-sm md:text-base truncate block">
+                                        {item.title || "New Conversation"}
+                                    </span>
+                                    {/* UPDATED: Keeps the ID as a subtle reference underneath */}
+                                    <span className="text-xs text-gray-400 dark:text-gray-500 truncate block mt-0.5">
+                                        ID: {item.id}
+                                    </span>
+                                </div>
                             </div>
 
                             {/* Action Button Area */}
@@ -169,7 +175,7 @@ const Chats = () => {
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/40 dark:bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
                     <div 
                         className="bg-white dark:bg-[#121214] border border-gray-200 dark:border-white/10 rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200"
-                        onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside modal
+                        onClick={(e) => e.stopPropagation()}
                     >
                         <div className="p-6">
                             <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-500/10 flex items-center justify-center mb-4">

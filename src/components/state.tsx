@@ -9,6 +9,7 @@ import {
     getDoc, 
     query,
     where,
+    orderBy,
     getDocs
 } from "firebase/firestore";
 import { 
@@ -48,6 +49,8 @@ interface FirestoreEvent {
 
 interface Session {
     id: string;
+    title?: string;
+    created_at?: any; // Use appropriate type for timestamp
 }
 
 // .......................................
@@ -69,8 +72,8 @@ interface ChatState {
     setSessionId: (id: string) => void;
     setSubject: (sub: string) => void;
     setChatError: (err: boolean) => void;
-    addMessage:(newMessage:EventMessage)=>void;
-    setActiveSessionId:(id:string)=>void;
+    addMessage: (newMessage: EventMessage) => void;
+    setActiveSessionId: (id: string) => void;
 }
 
 export const useChatStore = create<ChatState>()(
@@ -82,57 +85,66 @@ export const useChatStore = create<ChatState>()(
             sessionId: '',
             chatError: false,
             isInitialLoading: false,
-            
+
             setChatError: (error: boolean) => set({ chatError: error }),
             reset: () => set({ messages: [] }),
             setSubject: (name: string) => set({ subject: name }),
             setSessionId: (id: string) => set({ sessionId: id }),
             setMessages: (lis: EventMessage[]) => set({ messages: lis }),
-            addMessage:(newMessage:EventMessage)=>set((state)=>({messages:[...state.messages,newMessage]})),
-            setActiveSessionId:(id:string)=>set({
-                sessionId:id,
-                messages:[],
+            addMessage: (newMessage: EventMessage) => set((state) => ({ messages: [...state.messages, newMessage] })),
+            
+            setActiveSessionId: (id: string) => set({
+                sessionId: id,
+                messages: [],
             }),
 
             fetchAllSessions: () => {
                 set({ isInitialLoading: true });
-                try{
+                try {
                     const user = auth.currentUser;
                     if (!user) {
-                        set({isInitialLoading:false});
+                        set({ isInitialLoading: false });
                         return () => {}; // No user, return empty unsubscribe function
                     }
+                    
+                    // UPDATED: Query the new chat_sessions collection
                     const q = query(
-                        collection(db, 'cbc_tutor_sessions'),
-                        where("user_id","==",user.uid)
+                        collection(db, 'chat_sessions'),
+                        where("uid", "==", user.uid),
+                        orderBy("created_at", "desc") // Sort newest chats first
                     );
+                    
                     const unsubscribe = onSnapshot(q,
-                    (snapshot) => {
-                        const sessionsData: Session[] = snapshot.docs.map(doc => (
-                            console.log(doc.id),
-                            {
-                            id: doc.id,
-                        }));
-                        set({ sessions: sessionsData, isInitialLoading:false });
-                    },
-                    (error) => {
-                        console.error('Error fetching sessions', error);
-                        set({ chatError: true,isInitialLoading:false });
-                    }
-                );
-        
-                return unsubscribe; 
-                }catch(error){
-                    console.error(error)
-                    set({chatError:true, isInitialLoading: false });
+                        (snapshot) => {
+                            // Extract id, title, and timestamp
+                            const sessionsData: Session[] = snapshot.docs.map(doc => ({
+                                id: doc.id,
+                                title: doc.data().title || "New Conversation",
+                                created_at: doc.data().created_at
+                            }));
+                            
+                            set({ sessions: sessionsData, isInitialLoading: false, chatError: false });
+                        },
+                        (error) => {
+                            console.error('Error fetching sessions', error);
+                            set({ chatError: true, isInitialLoading: false });
+                        }
+                    );
+
+                    return unsubscribe; 
+                } catch (error) {
+                    console.error(error);
+                    set({ chatError: true, isInitialLoading: false });
                     return () => {};
                 }
             },
 
-            fetchSessionById: async (sessionId:string) => {
+            fetchSessionById: async (sessionId: string) => {
                 try {
                     set({ isInitialLoading: true });
+                    // Keep this pointing to your ADK's actual session collection to fetch the raw messages
                     const docSnap = await getDoc(doc(db, "cbc_tutor_sessions", sessionId));
+                    
                     if (docSnap.exists()) {
                         const data = docSnap.data();
                         const eventsData: FirestoreEvent[] = data?.events || [];
@@ -143,20 +155,21 @@ export const useChatStore = create<ChatState>()(
                             text: ev?.content?.parts?.[0]?.text ?? "",
                         })).filter(m => m.text.length > 0);
 
-                        set({ messages:loadMessages,chatError:false });
+                        set({ messages: loadMessages, chatError: false });
+                    } else {
+                        // Handle case where document doesn't exist
+                        set({ messages: [], chatError: false });
                     }
                 } catch (error) {
                     console.error("Error fetching session", error);
                     set({ messages: [], chatError: true });
-                }
-                finally{
+                } finally {
                     set({ isInitialLoading: false });
                 }
             }
         }),
         {
-            name: 'chat-storage', // The key in localStorage
-            // CRITICAL: Only save these specific fields to prevent locking the app in a loading/error state
+            name: 'chat-storage', 
             partialize: (state) => ({ 
                 subject: state.subject, 
                 sessionId: state.sessionId 
@@ -164,7 +177,6 @@ export const useChatStore = create<ChatState>()(
         }
     )
 );
-
 // ........................................................
 // AUTH STORE
 // ........................................................
