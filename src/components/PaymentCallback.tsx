@@ -28,7 +28,7 @@ const PaymentCallback = () => {
         return <PaymentSuccessful transactionId={reference} status={status} date={created_date} account={payment_account} method={paymentMethod}/>;
     } else {
         // Handles 'FAILED', 'INVALID', 'CANCELLED', or anything else
-        return <PaymentFailed transactionId={reference} status={status} />;
+        return <PaymentFailed transactionId={reference} status={status} date={created_date} account={payment_account} method={paymentMethod}/>;
     }
 };
 
