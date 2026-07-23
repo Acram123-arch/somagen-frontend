@@ -16,8 +16,11 @@ import { paymentStore } from '../../components/state';
 interface PaymentSuccessfulProps {
     transactionId?: string | null;
     status?: string | null;
+    date?:string | null;
+    method?:string | null;
+    account?:string | null;
 }
-const PaymentFailed = ({ transactionId, status }: PaymentSuccessfulProps) => {
+const PaymentFailed = ({ transactionId, status,date, method,account }: PaymentSuccessfulProps) => {
 
     const {amount, frequencyDetail} = paymentStore();
 
@@ -91,7 +94,7 @@ const PaymentFailed = ({ transactionId, status }: PaymentSuccessfulProps) => {
                     <Calendar className="w-4 h-4" />
                     <span>Date & Time</span>
                 </div>
-                <div className="text-gray-800 font-medium text-right">May 31, 2025 • 10:45 AM</div>
+                <div className="text-gray-800 font-medium text-right">{date}</div>
                 </div>
                 {/* Row 2 */}
                 <div className="flex justify-between items-center text-sm py-1">
@@ -100,17 +103,17 @@ const PaymentFailed = ({ transactionId, status }: PaymentSuccessfulProps) => {
                     <span>Payment Method</span>
                 </div>
                 <div className="text-gray-800 font-medium text-right flex items-center gap-1.5">
-                    <span className="text-[#16a34a] font-bold tracking-tight">M<span className="text-red-500">-</span>PESA</span>
-                    M-Pesa
+                    {/*<span className="text-[#16a34a] font-bold tracking-tight">M<span className="text-red-500">-</span>PESA</span>*/}
+                    {method}
                 </div>
                 </div>
                 {/* Row 3 */}
                 <div className="flex justify-between items-center text-sm py-1">
                 <div className="flex items-center gap-3 text-gray-500">
                     <Smartphone className="w-4 h-4" />
-                    <span>Mobile Number</span>
+                    <span>Payment account</span>
                 </div>
-                <div className="text-gray-800 font-medium text-right">+256 7XX XXX XXX</div>
+                <div className="text-gray-800 font-medium text-right">{account}</div>
                 </div>
                 {/* Row 4 */}
                 <div className="flex justify-between items-center text-sm py-1">

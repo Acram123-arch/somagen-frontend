@@ -20,9 +20,13 @@ import { paymentStore } from '../../components/state';
 interface PaymentSuccessfulProps {
     transactionId?: string | null;
     status?: string | null;
+    date?:string | null;
+    method?:string | null;
+    account?:string | null;
 }
 
-const PaymentSuccessful = ({ transactionId,status }: PaymentSuccessfulProps) => {
+
+const PaymentSuccessful = ({ transactionId,status,date,method,account }: PaymentSuccessfulProps) => {
     const navigate = useNavigate();
     const {amount, frequencyDetail} = paymentStore();
     return (
@@ -112,7 +116,7 @@ const PaymentSuccessful = ({ transactionId,status }: PaymentSuccessfulProps) => 
                                 <span className="text-sm font-medium">Date & Time</span>
                             </div>
                             <div className="text-gray-900 dark:text-white font-semibold text-sm sm:text-right ml-7 sm:ml-0">
-                                July 7, 2026 • 12:45 PM
+                                {date}
                             </div>
                         </div>
                         {/* Row 2 */}
@@ -123,17 +127,17 @@ const PaymentSuccessful = ({ transactionId,status }: PaymentSuccessfulProps) => 
                             </div>
                             <div className="text-gray-900 dark:text-white font-semibold text-sm sm:text-right ml-7 sm:ml-0 flex items-center gap-2">
                                 <div className="w-2 h-2 rounded-full bg-[#ffcc00]"></div>
-                                MTN Mobile Money
+                                {method}
                             </div>
                         </div>
                         {/* Row 3 */}
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2 border-b border-gray-100 dark:border-white/5 gap-1">
                             <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
                                 <Smartphone className="w-4 h-4" />
-                                <span className="text-sm font-medium">Mobile Number</span>
+                                <span className="text-sm font-medium">Payment account</span>
                             </div>
                             <div className="text-gray-900 dark:text-white font-semibold text-sm sm:text-right ml-7 sm:ml-0">
-                                +256 7XX XXX XXX
+                                {account}
                             </div>
                         </div>
                         {/* Row 4 */}
