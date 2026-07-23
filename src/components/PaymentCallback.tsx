@@ -12,6 +12,7 @@ const PaymentCallback = () => {
     const paymentMethod = searchParams.get('method')
     const payment_account = searchParams.get('acc')
     const created_date = searchParams.get('date')
+    const amount = searchParams.get('amount')
 
     // If you want to show a generic loading state while reading params
     if (!status) {
@@ -25,10 +26,10 @@ const PaymentCallback = () => {
     // Route to the correct UI based on the Pesapal status
     if (status === 'COMPLETED') {
         // Pass the reference down so you can display it on the receipt
-        return <PaymentSuccessful transactionId={reference} status={status} date={created_date} account={payment_account} method={paymentMethod}/>;
+        return <PaymentSuccessful amount={amount} transactionId={reference} status={status} date={created_date} account={payment_account} method={paymentMethod}/>;
     } else {
         // Handles 'FAILED', 'INVALID', 'CANCELLED', or anything else
-        return <PaymentFailed transactionId={reference} status={status} date={created_date} account={payment_account} method={paymentMethod}/>;
+        return <PaymentFailed amount={amount} transactionId={reference} status={status} date={created_date} account={payment_account} method={paymentMethod}/>;
     }
 };
 

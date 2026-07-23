@@ -23,12 +23,13 @@ interface PaymentSuccessfulProps {
     date?:string | null;
     method?:string | null;
     account?:string | null;
+    amount?:string | null;
 }
 
 
-const PaymentSuccessful = ({ transactionId,status,date,method,account }: PaymentSuccessfulProps) => {
+const PaymentSuccessful = ({ transactionId,status,date,method,account,amount }: PaymentSuccessfulProps) => {
     const navigate = useNavigate();
-    const {amount, frequencyDetail} = paymentStore();
+    const {frequencyDetail} = paymentStore();
     return (
         <div className="overflow-x-hidden min-h-screen bg-gray-50 dark:bg-[#09090b] text-gray-800 dark:text-gray-200 font-sans flex flex-col relative">
             

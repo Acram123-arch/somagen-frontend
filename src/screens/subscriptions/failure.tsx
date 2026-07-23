@@ -19,10 +19,11 @@ interface PaymentSuccessfulProps {
     date?:string | null;
     method?:string | null;
     account?:string | null;
+    amount?:string | null;
 }
-const PaymentFailed = ({ transactionId, status,date, method,account }: PaymentSuccessfulProps) => {
+const PaymentFailed = ({ transactionId, status,date, method,account,amount }: PaymentSuccessfulProps) => {
 
-    const {amount, frequencyDetail} = paymentStore();
+    const {frequencyDetail} = paymentStore();
 
     return (
         <div className="overflow-auto h-screen bg-[#fafafa] font-sans text-gray-800 flex flex-col">
