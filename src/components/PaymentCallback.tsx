@@ -14,6 +14,20 @@ const PaymentCallback = () => {
     const created_date = searchParams.get('date')
     const amount = searchParams.get('amount')
 
+    let displayDate = created_date;
+    if (created_date) {
+        const dateObj = new Date(created_date);
+        // Ensure it's a valid date before formatting
+        if (!isNaN(dateObj.getTime())) {
+            displayDate = dateObj.toLocaleString('en-US',{
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+            });
+        }
+    }
     // If you want to show a generic loading state while reading params
     if (!status) {
         return (
@@ -26,10 +40,10 @@ const PaymentCallback = () => {
     // Route to the correct UI based on the Pesapal status
     if (status === 'COMPLETED') {
         // Pass the reference down so you can display it on the receipt
-        return <PaymentSuccessful amount={amount} transactionId={reference} status={status} date={created_date} account={payment_account} method={paymentMethod}/>;
+        return <PaymentSuccessful amount={amount} transactionId={reference} status={status} date={displayDate} account={payment_account} method={paymentMethod}/>;
     } else {
         // Handles 'FAILED', 'INVALID', 'CANCELLED', or anything else
-        return <PaymentFailed amount={amount} transactionId={reference} status={status} date={created_date} account={payment_account} method={paymentMethod}/>;
+        return <PaymentFailed amount={amount} transactionId={reference} status={status} date={displayDate} account={payment_account} method={paymentMethod}/>;
     }
 };
 

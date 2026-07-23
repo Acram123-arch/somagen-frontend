@@ -23,7 +23,7 @@ interface PaymentSuccessfulProps {
     date?:string | null;
     method?:string | null;
     account?:string | null;
-    amount?:string | null;
+    amount?:string | null ;
 }
 
 
@@ -98,7 +98,7 @@ const PaymentSuccessful = ({ transactionId,status,date,method,account,amount }: 
                     </div>
                     <div className="sm:text-right pt-4 sm:pt-0 border-t border-gray-100 dark:border-white/5 sm:border-0">
                         <p className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">Total Paid</p>
-                        <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">UGX {amount.toLocaleString()}</p>
+                        <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">UGX {amount?.toLocaleString()}</p>
                     </div>
                 </div>
 

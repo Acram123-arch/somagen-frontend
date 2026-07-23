@@ -81,7 +81,7 @@ const PaymentFailed = ({ transactionId, status,date, method,account,amount }: Pa
             </div>
             <div className="sm:text-right">
                 <p className="text-sm text-gray-500 mb-0.5">Amount</p>
-                <p className="text-xl font-bold text-[#ef4444]">UGX {amount.toLocaleString()}</p>
+                <p className="text-xl font-bold text-[#ef4444]">UGX {amount?.toLocaleString()}</p>
             </div>
             </div>
 
