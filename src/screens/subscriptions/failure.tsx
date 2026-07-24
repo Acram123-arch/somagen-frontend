@@ -13,6 +13,7 @@ import {
     Headphones 
     } from 'lucide-react';
 import { paymentStore } from '../../components/state';
+import { useNavigate } from 'react-router-dom';
 interface PaymentSuccessfulProps {
     transactionId?: string | null;
     status?: string | null;
@@ -24,7 +25,7 @@ interface PaymentSuccessfulProps {
 const PaymentFailed = ({ transactionId, status,date, method,account,amount }: PaymentSuccessfulProps) => {
 
     const {frequencyDetail} = paymentStore();
-
+    const navigate = useNavigate();
     return (
         <div className="overflow-auto h-screen bg-[#fafafa] font-sans text-gray-800 flex flex-col">
         {/* Header */}
@@ -112,7 +113,7 @@ const PaymentFailed = ({ transactionId, status,date, method,account,amount }: Pa
                 <div className="flex justify-between items-center text-sm py-1">
                 <div className="flex items-center gap-3 text-gray-500">
                     <Smartphone className="w-4 h-4" />
-                    <span>Payment account</span>
+                    <span>Payment Account</span>
                 </div>
                 <div className="text-gray-800 font-medium text-right">{account}</div>
                 </div>
@@ -172,13 +173,17 @@ const PaymentFailed = ({ transactionId, status,date, method,account,amount }: Pa
             </div>
 
             {/* Action Buttons */}
-            <button className="relative w-full bg-[#3b12a8] hover:bg-[#2c0d80] text-white font-medium rounded-xl py-4 mb-4 flex justify-center items-center gap-2 transition-colors">
+            <button 
+            onClick={()=>{navigate('/subscription')}}
+            className="relative w-full bg-[#3b12a8] hover:bg-[#2c0d80] text-white font-medium rounded-xl py-4 mb-4 flex justify-center items-center gap-2 transition-colors">
             <RefreshCw className="w-5 h-5" />
             <span>Try Again</span>
             <ArrowRight className="w-5 h-5 absolute right-5" />
             </button>
             
-            <button className="w-full bg-white text-[#3b12a8] font-medium rounded-xl py-4 border border-[#cfbffe] flex justify-center items-center gap-2 hover:bg-[#f5f3ff] transition-colors shadow-sm">
+            <button 
+            onClick={()=>{navigate('/subscription')}}
+            className="w-full bg-white text-[#3b12a8] font-medium rounded-xl py-4 border border-[#cfbffe] flex justify-center items-center gap-2 hover:bg-[#f5f3ff] transition-colors shadow-sm">
             <CreditCard className="w-5 h-5" />
             Choose Another Payment Method
             </button>

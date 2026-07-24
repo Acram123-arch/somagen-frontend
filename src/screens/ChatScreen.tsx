@@ -136,7 +136,7 @@ export default function ChatScreen() {
     setDownloadingIndex(index);
     try {
       // Send raw text to the FastAPI endpoint
-      const response = await api.post(`/generate-docx`, text, {
+      const response = await api.post(`/generate-docx?doc_type=default`, text, {
         headers: { 
           "Content-Type": "text/plain" 
         },
