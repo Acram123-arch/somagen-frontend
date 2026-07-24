@@ -28,6 +28,7 @@ export type UserData = {
     phone_number:string;
     uid:string;
     subscription_status:string;
+    paid_until:string;
 }
 // .......................................
 // INTERFACES
@@ -419,36 +420,48 @@ export const useTopicStore = create<TopicStore>((set)=>(
 
 
 
-//PAYMENT STORE
-interface Payment{
-    amount:number;
-    frequency:string;
-    frequencyDetail:string;
-    duration:number;
-    paymentMethod:string;
-    phoneNumber:string;
 
+// PAYMENT STORE
+interface Payment {
+    amount: number;
+    frequency: string;
+    frequencyDetail: string;
+    duration: number;
+    paymentMethod: string;
+    phoneNumber: string;
 
-    setPaymentMethod:(method:string)=>void;
-    setAmount:(amount:number)=>void;
-    setFrequency:(frequency:string)=>void;
-    setFrequencyDetail:(frequencyDetail:string)=>void;
-    setDuration:(duration:number)=>void;
-    setPhoneNumber:(phoneNumber:string)=>void;
+    setPaymentMethod: (method: string) => void;
+    setAmount: (amount: number) => void;
+    setFrequency: (frequency: string) => void;
+    setFrequencyDetail: (frequencyDetail: string) => void;
+    setDuration: (duration: number) => void;
+    setPhoneNumber: (phoneNumber: string) => void;
 }
-export const paymentStore = create<Payment>((set)=>({
-    amount:0,
-    frequency:'WEEKLY',
-    frequencyDetail:'7 Days',
-    duration:7,
-    paymentMethod:'MTN Mobile Money',
-    phoneNumber:'',
 
+export const paymentStore = create<Payment>()(
+    persist(
+        (set) => ({
+            amount: 0,
+            frequency: 'WEEKLY',
+            frequencyDetail: '7 Days',
+            duration: 7,
+            paymentMethod: 'MTN Mobile Money',
+            phoneNumber: '',
 
-    setAmount:(amount)=>set({amount}),
-    setFrequency:(frequency)=>set({frequency}),
-    setFrequencyDetail:(frequencyDetail)=>set({frequencyDetail}),
-    setDuration:(duration)=>set({duration}),
-    setPaymentMethod:(paymentMethod)=>set({paymentMethod}),
-    setPhoneNumber:(phoneNumber)=>set({phoneNumber}),
-}));
+            setAmount: (amount) => set({ amount }),
+            setFrequency: (frequency) => set({ frequency }),
+            setFrequencyDetail: (frequencyDetail) => set({ frequencyDetail }),
+            setDuration: (duration) => set({ duration }),
+            setPaymentMethod: (paymentMethod) => set({ paymentMethod }),
+            setPhoneNumber: (phoneNumber) => set({ phoneNumber }),
+        }),
+        {
+            name: 'payment-storage', // The key used in localStorage
+            partialize: (state) => {
+                // Destructure the state to exclude the fields you don't want to persist
+                const { phoneNumber, paymentMethod, ...rest } = state;
+                return rest;
+            },
+        }
+    )
+);

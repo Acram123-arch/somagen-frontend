@@ -1,10 +1,21 @@
-import { CircleDot, ChevronLeft, HelpCircle, Check, Sparkles } from "lucide-react";
+import { 
+    CircleDot, 
+    ChevronLeft, 
+    HelpCircle, 
+    Check, 
+    Sparkles, 
+    GraduationCap, 
+    LogOut, 
+    Phone, 
+    Rocket, 
+    ChevronDown,
+    Calendar,
+    Clock,
+    ShieldCheck
+} from "lucide-react";
 import { useNavigate } from 'react-router-dom';
-import { paymentStore } from "../../components/state";
-import { GraduationCap, LogOut, Phone, Rocket, ChevronDown } from 'lucide-react';
+import { paymentStore, useAuthStore, useChatStore } from "../../components/state";
 import { useState, useRef, useEffect } from 'react';
-import { useAuthStore, useChatStore } from '../../components/state';
-
 
 const StudentProfile = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -47,8 +58,44 @@ const StudentProfile = () => {
 
     // Safely extract initials
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
-    // payment plan
-    const plan = userInfo?.subscription_status === "ACTIVE" ? "Pro Plan" : "Free Plan";
+    
+    // Subscription Logic
+    const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
+    const plan = isPro ? "Pro Plan" : "Free Plan";
+
+    // Safely parse Firestore Date (handles live Timestamp, ISO string, & Zustand serialized JSON)
+    const parseExpiryDate = (paidUntil: any): Date | null => {
+        if (!paidUntil) return null;
+        if (typeof paidUntil.toDate === 'function') return paidUntil.toDate();
+        if (paidUntil.seconds) return new Date(paidUntil.seconds * 1000);
+        
+        const parsedDate = new Date(paidUntil);
+        if (!isNaN(parsedDate.getTime())) return parsedDate;
+        
+        return null;
+    };
+
+    const parsedDate = parseExpiryDate(userInfo?.paid_until);
+
+    const getRemainingDays = (expiryDate: Date | null) => {
+        if (!expiryDate) return 0;
+        const now = new Date();
+        const diffTime = expiryDate.getTime() - now.getTime();
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        return diffDays > 0 ? diffDays : 0;
+    };
+
+    const daysLeft = getRemainingDays(parsedDate);
+
+    // Format expiry date for display
+    const formattedExpiryDate = parsedDate 
+        ? parsedDate.toLocaleDateString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        })
+        : 'N/A';
+
     return (
         <div className="relative font-sans" ref={dropdownRef}>
 
@@ -63,11 +110,18 @@ const StudentProfile = () => {
                 aria-expanded={isOpen}
             >
                 {/* User Avatar Circle */}
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shrink-0 shadow-inner">
-                    <span className="font-semibold text-white text-xs tracking-wider">{initials || '??'}</span>
+                <div className="relative">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shrink-0 shadow-inner font-semibold text-white text-xs tracking-wider">
+                        {initials || '??'}
+                    </div>
+                    {isPro && (
+                        <div className="absolute -top-0.5 -right-0.5 bg-emerald-500 text-white rounded-full p-0.5 border border-white dark:border-[#09090b]">
+                            <ShieldCheck size={10} strokeWidth={3} />
+                        </div>
+                    )}
                 </div>
 
-                {/* Name - Hidden on compact viewports to maintain header space */}
+                {/* Name - Hidden on compact viewports */}
                 <span className="hidden sm:inline text-sm font-bold text-gray-700 dark:text-gray-200 tracking-tight max-w-[120px] truncate">
                     {userInfo?.first_name || 'Account'}
                 </span>
@@ -78,19 +132,35 @@ const StudentProfile = () => {
             {/* Dropdown Menu (Pops DOWN & Aligns Right) */}
             {isOpen && (
                 <div
-                    className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-[#121214] border border-gray-200 dark:border-white/5 rounded-2xl shadow-xl shadow-black/10 z-[100] p-1.5 animate-in fade-in slide-in-from-top-2 duration-200"
+                    className="absolute top-full right-0 mt-2 w-72 bg-white dark:bg-[#121214] border border-gray-200 dark:border-white/10 rounded-2xl shadow-xl shadow-black/10 z-[100] p-2 animate-in fade-in slide-in-from-top-2 duration-200"
                 >
                     {/* Identification Header Row */}
-                    <div className="flex items-center gap-3 p-2.5 mb-1.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-transparent rounded-xl">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shrink-0">
-                            <span className="font-bold text-white text-xs tracking-wide">{initials}</span>
+                    <div className="flex items-center gap-3 p-2.5 mb-1 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl">
+                        <div className="relative">
+                            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shrink-0 font-bold text-white text-xs tracking-wide">
+                                {initials}
+                            </div>
+                            <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#121214] ${isPro ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
                         </div>
+
                         <div className="flex-1 min-w-0">
                             <div className="font-bold text-gray-900 dark:text-white text-sm truncate leading-tight">
                                 {userInfo?.first_name} {userInfo?.last_name}
                             </div>
-                            <div className="text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mt-0.5">
-                                {plan}
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                                <span className="text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                                    {plan}
+                                </span>
+                                {isPro && (
+                                    <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold border ${
+                                        daysLeft <= 7 
+                                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
+                                        : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20'
+                                    }`}>
+                                        <Clock size={9} />
+                                        {daysLeft}d left
+                                    </span>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -112,23 +182,42 @@ const StudentProfile = () => {
                                 <div className="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate">{userInfo?.level_of_education || 'N/A'}</div>
                             </div>
                         </div>
+
+                        {/* Active Expiry Date */}
+                        {isPro && (
+                            <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
+                                <div className="flex items-center gap-3 flex-1 min-w-0">
+                                    <Calendar size={16} className="text-gray-400 dark:text-gray-500 shrink-0" />
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase">Active Until</div>
+                                        <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 truncate">{formattedExpiryDate}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
-                    <div className="h-px w-full bg-gray-100 dark:bg-white/5 my-1.5"></div>
+                    <div className="h-px w-full bg-gray-100 dark:bg-white/10 my-1.5"></div>
 
                     {/* System Operations Actions */}
                     <div className="px-1 pb-1 space-y-0.5">
                         <button 
                             onClick={() => { setIsOpen(false); navigate('/subscription'); }}
-                            className="flex items-center gap-3 w-full px-2.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-colors group"
+                            className={`flex items-center justify-between w-full px-2.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                                isPro 
+                                ? 'bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-500/20' 
+                                : 'bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-md shadow-violet-600/20 hover:opacity-95'
+                            }`}
                         >
-                            <Rocket size={16} className="text-violet-500 group-hover:scale-110 transition-transform" strokeWidth={2.5} />
-                            Upgrade to Pro
+                            <div className="flex items-center gap-2.5">
+                                {isPro ? <Sparkles size={16} className="text-violet-500" /> : <Rocket size={16} />}
+                                <span>{isPro ? 'Extend Subscription' : 'Upgrade to Pro'}</span>
+                            </div>
                         </button>
 
                         <button 
                             onClick={handleLogOut}
-                            className="flex items-center gap-3 w-full px-2.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                            className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
                         >
                             <LogOut size={16} strokeWidth={2.5} />
                             Log out
@@ -139,7 +228,6 @@ const StudentProfile = () => {
         </div>
     );
 };
-
 
 const data = [
     {
@@ -176,32 +264,29 @@ const includedFeatures = [
 const PaymentScreen = () => {
     const navigate = useNavigate();
     const setAmount = paymentStore((state) => state.setAmount);
-    const setFrequencyDetail = paymentStore((state)=>state.setFrequencyDetail)
-    const setDuration = paymentStore((state)=>state.setDuration)
-    const setFrequency = paymentStore((state)=>state.setFrequency)
+    const setFrequencyDetail = paymentStore((state)=>state.setFrequencyDetail);
+    const setDuration = paymentStore((state)=>state.setDuration);
+    const setFrequency = paymentStore((state)=>state.setFrequency);
 
-    
     return ( 
         <div className="overflow-x-hidden min-h-screen bg-gray-50 dark:bg-[#09090b] font-sans relative pb-20">
-            
+
             {/* Background Ambient Glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[400px] bg-violet-600/20 dark:bg-violet-500/10 blur-[100px] rounded-full pointer-events-none"></div>
 
             {/* Glassmorphic Header */}
             <header className="sticky top-0 bg-white/70 dark:bg-[#09090b]/70 backdrop-blur-xl px-4 md:px-8 z-50 h-16 border-b border-gray-200/50 dark:border-white/5 flex items-center justify-between">
-                
+
                 {/* Left Section: Back Button & Brand */}
                 <div className="flex items-center gap-3 md:gap-6 h-full">
                     <button 
-                    onClick={() => { navigate('/') }}
-                    className={`flex items-center gap-2 px-3 py-2 border border-gray-200 dark:border-white/10 rounded-xl 
-                        transition-colors text-sm font-semibold focus:outline-none hover:bg-gray-50 dark:hover:bg-white/5 text-gray-700 dark:text-gray-300
-                    }`}
+                        onClick={() => { navigate('/') }}
+                        className="flex items-center gap-2 px-3 py-2 border border-gray-200 dark:border-white/10 rounded-xl transition-colors text-sm font-semibold focus:outline-none hover:bg-gray-50 dark:hover:bg-white/5 text-gray-700 dark:text-gray-300"
                     >
                         <ChevronLeft className="w-4 h-4" />
                         <span className="hidden sm:inline">Back</span>
                     </button>
-                    
+
                     <div className="h-5 w-px bg-gray-300 dark:bg-gray-800 hidden sm:block"></div>
 
                     <div 
@@ -214,7 +299,7 @@ const PaymentScreen = () => {
                         <span className="font-bold text-lg text-gray-900 dark:text-white hidden md:block tracking-tight">Singularity</span>
                     </div>
                 </div>
-                
+
                 {/* Right Section: Help & User Profile */}
                 <div className="flex items-center gap-4 md:gap-6">
                     <button 
@@ -229,7 +314,7 @@ const PaymentScreen = () => {
                         <div className="flex-col items-end hidden md:flex">
                             <span className="text-sm font-bold text-gray-900 dark:text-gray-100">Student Account</span>
                         </div>
-                        
+
                         <StudentProfile/>
                     </div>
                 </div>
@@ -279,11 +364,10 @@ const PaymentScreen = () => {
                                             </h2>
                                             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 font-medium">One-time payment</p>
                                         </div>
-                                        
+
                                         {/* Amount */}
                                         <div className="mb-6">
                                             <span className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                                                {/* Formatting the UGX amount slightly to look cleaner */}
                                                 {item.amount.replace('UGX ', '')}
                                             </span>
                                             <span className="text-gray-500 dark:text-gray-400 font-semibold ml-1">UGX</span>
@@ -294,10 +378,10 @@ const PaymentScreen = () => {
                                             onClick={
                                                 () => {
                                                     navigate("/subscription/payment");
-                                                    setDuration(Number(item.duration.replace(' days', ''))); // Store the duration without the 'days' suffix
+                                                    setDuration(Number(item.duration.replace(' days', ''))); 
                                                     setFrequencyDetail(item.frequencyDetail);
-                                                    setFrequency(item.frequency); // Store the frequency (e.g., WEEKLY, MONTHLY, TERMLY)
-                                                    setAmount(Number(item.amount.replace('UGX ', ''))); // Store the amount without the currency prefix
+                                                    setFrequency(item.frequency); 
+                                                    setAmount(Number(item.amount.replace('UGX ', ''))); 
                                                 }}
                                             className={`w-full py-3.5 rounded-2xl flex items-center justify-center text-sm font-bold transition-all duration-200 active:scale-[0.98]
                                                 ${isPopular 
