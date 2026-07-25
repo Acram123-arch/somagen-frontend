@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy, CircleDot,Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy, CircleDot} from "lucide-react";
 import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
@@ -301,9 +301,6 @@ export default function ChatScreen() {
                         <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center border border-violet-200 dark:border-violet-800">
                           <CircleDot size={20} className="text-violet-600 dark:text-violet-400" />
                         </div>
-                        <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-tight">
-                          Singularity
-                        </span>
                       </div>
 
                       {/* AI Content */}

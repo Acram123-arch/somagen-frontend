@@ -9,7 +9,7 @@ const Chats = () => {
     const isInitialLoading = useChatStore((state) => state.isInitialLoading);
     const sessions = useChatStore((state) => state.sessions);
     const setActiveSessionId = useChatStore((state) => state.setActiveSessionId);
-
+    const reset = useChatStore((state) => state.reset);
     const navigate = useNavigate();
     const [activeChatId, setActiveChatId] = useState<string | null>(null);
     const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -46,6 +46,7 @@ const Chats = () => {
 
         try {
             await api.delete(`/delete_session/${sessionToDelete}`);
+            reset();
             setSessionToDelete(null);
             // The Firebase onSnapshot listener in Zustand will automatically 
             // remove this chat from the list without needing a manual refetch!
