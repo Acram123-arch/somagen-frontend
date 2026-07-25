@@ -274,10 +274,10 @@ export default function ChatScreen() {
             />
           ) : (
             /* --- MESSAGES LIST --- */
-            <div className="w-full flex flex-col gap-6 pb-10">
+            <div className="w-full flex flex-col gap-6 pb-10 min-w-0">
               {messages.map((item, index) => {
                 const isUser = item.role === "user";
-                
+
                 return isUser ? (
                   /* =========================================
                     USER MESSAGE CARD
@@ -293,28 +293,28 @@ export default function ChatScreen() {
                   /* =========================================
                     AI MESSAGE CARD
                      ========================================= */
-                  <div key={index} className="w-full flex justify-start animate-in fade-in slide-in-from-bottom-2 duration-300">
-                    <div className="bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/10 rounded-[24px] rounded-bl-[6px] px-5 sm:px-7 py-5 w-full shadow-sm dark:shadow-none text-left flex flex-col gap-3 transition-all">
-                      
+                  <div key={index} className="w-full flex justify-start animate-in fade-in slide-in-from-bottom-2 duration-300 min-w-0">
+                    <div className="bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/10 rounded-[24px] rounded-bl-[6px] px-4 sm:px-7 py-5 w-full min-w-0 shadow-sm dark:shadow-none text-left flex flex-col gap-3 transition-all">
+
                       {/* AI Header Info */}
                       <div className="flex items-center gap-2 mb-1">
-                        <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center border border-violet-200 dark:border-violet-800">
+                        <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center border border-violet-200 dark:border-violet-800 shrink-0">
                           <CircleDot size={20} className="text-violet-600 dark:text-violet-400" />
                         </div>
                       </div>
 
                       {/* AI Content */}
-                      <div className="text-gray-800 dark:text-gray-200 leading-relaxed text-[15px]">
+                      <div className="text-gray-800 dark:text-gray-200 leading-relaxed text-[15px] min-w-0 max-w-full overflow-x-auto custom-scrollbar">
                         <LLMResponseRenderer content={item.text} />
                       </div>
 
                       {/* Actions Bar (Footer) */}
-                      <div className="mt-2 pt-3 flex items-center justify-start gap-2 border-t border-gray-100 dark:border-white/5">
+                      <div className="mt-2 pt-3 flex items-center justify-start gap-2 border-t border-gray-100 dark:border-white/5 flex-wrap">
                         {/* Copy Button */}
                         <button
                           onClick={() => handleCopy(item.text, index)}
                           aria-label="Copy to clipboard"
-                          className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-all duration-200"
+                          className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-all duration-200 shrink-0"
                         >
                           {copiedIndex === index ? (
                             <>
@@ -329,14 +329,14 @@ export default function ChatScreen() {
                           )}
                         </button>
 
-                        <div className="w-px h-3.5 bg-gray-300 dark:bg-gray-700 mx-1"></div>
+                        <div className="w-px h-3.5 bg-gray-300 dark:bg-gray-700 mx-1 shrink-0"></div>
 
                         {/* Download Button */}
                         <button
                           onClick={() => handleDownloadDocx(item.text, index)}
                           disabled={downloadingIndex === index}
                           aria-label="Download as DOCX"
-                          className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                         >
                           {downloadingIndex === index ? (
                             <>
@@ -364,10 +364,10 @@ export default function ChatScreen() {
 
               {/* Loading State Skeleton */}
               {loading && (
-                <div className="w-full flex justify-start animate-in fade-in duration-300">
-                  <div className="bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/10 rounded-[24px] rounded-bl-[6px] px-5 sm:px-7 py-5 w-full shadow-sm dark:shadow-none text-left flex flex-col gap-3">
+                <div className="w-full flex justify-start animate-in fade-in duration-300 min-w-0">
+                  <div className="bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/10 rounded-[24px] rounded-bl-[6px] px-4 sm:px-7 py-5 w-full min-w-0 shadow-sm dark:shadow-none text-left flex flex-col gap-3">
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center border border-violet-200 dark:border-violet-800">
+                      <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center border border-violet-200 dark:border-violet-800 shrink-0">
                         <CircleDot size={20} className="text-violet-600 dark:text-violet-400" />
                       </div>
                       <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-tight">
@@ -382,7 +382,6 @@ export default function ChatScreen() {
               {/* Error State */}
               {isError && !loading && (
                 <div className="w-full flex justify-start animate-in fade-in duration-300">
-                  
                     <Error sendMessage={retry} />
                 </div>
               )}
