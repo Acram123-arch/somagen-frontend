@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy } from "lucide-react";
+import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy, CircleDot,Sparkles } from "lucide-react";
 import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
@@ -131,22 +131,17 @@ export default function ChatScreen() {
     }
   };
 
-  // --- 2. DOWNLOAD AS DOCX FUNCTION (FASTAPI BACKEND) ---
+  // --- DOWNLOAD AS DOCX FUNCTION ---
   const handleDownloadDocx = async (text: string, index: number) => {
     setDownloadingIndex(index);
     try {
-      // Send raw text to the FastAPI endpoint
       const response = await api.post(`/generate-docx?doc_type=default`, text, {
-        headers: { 
-          "Content-Type": "text/plain" 
-        },
-        responseType: "blob", // CRITICAL: Tells Axios to expect a binary file, not JSON
+        headers: { "Content-Type": "text/plain" },
+        responseType: "blob", 
       });
 
-      // Trigger the download using file-saver
       saveAs(response.data, "Singularity_Response.docx");
 
-      // Update UX state to show success
       setDownloadedIndex(index);
       setTimeout(() => setDownloadedIndex(null), 2000);
     } catch (err) {
@@ -200,7 +195,6 @@ export default function ChatScreen() {
       }
       addMessage(aiMessage);
     } catch (err: any) {
-      // CATCH THE 402 PAYWALL ERROR AND REDIRECT
       if (err.response && err.response.status === 402) {
         navigate("/subscription");
       } else {
@@ -223,10 +217,7 @@ export default function ChatScreen() {
 
     try {
       const data = {
-        chat: { 
-          message: lastUserMessage.text, 
-          session_id: sessionId || null 
-        },
+        chat: { message: lastUserMessage.text, session_id: sessionId || null },
         user_id: { uid: user?.uid }
       };
 
@@ -241,8 +232,6 @@ export default function ChatScreen() {
       }
       addMessage(aiMessage);
     } catch (err: any) {
-      console.error("Retry failed:", err);
-      // CATCH THE 402 PAYWALL ERROR AND REDIRECT
       if (err.response && err.response.status === 402) {
         navigate("/subscription");
       } else {
@@ -285,91 +274,121 @@ export default function ChatScreen() {
             />
           ) : (
             /* --- MESSAGES LIST --- */
-            <div className="w-full flex flex-col gap-8 pb-10">
+            <div className="w-full flex flex-col gap-6 pb-10">
               {messages.map((item, index) => {
                 const isUser = item.role === "user";
-                return (
-                  <React.Fragment key={index + item.text}>
-                    <div className={`w-full flex ${isUser ? "justify-end" : "justify-start"} animate-in fade-in slide-in-from-bottom-2 duration-300`}>
-                      <div 
-                        className={`px-5 py-3.5 text-[15px] leading-relaxed shadow-sm ${
-                          isUser 
-                            ? "bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white rounded-3xl rounded-br-sm max-w-[85%] md:max-w-[70%] text-left" 
-                            : "bg-transparent text-gray-800 dark:text-gray-200 w-full shadow-none text-left"
-                        }`}
-                      >
-                        <LLMResponseRenderer content={item.text} />
-                        {/* --- AI MESSAGE ACTIONS BAR --- */}
-                        {!isUser && (
-                          <div className="mt-3 flex items-center justify-start gap-1.5
-                          transition-opacity duration-200">
-
-                            {/* Copy Button */}
-                            <button
-                              onClick={() => handleCopy(item.text, index)}
-                              aria-label="Copy to clipboard"
-                              className="flex items-center gap-1.5 p-1.5 -ml-1.5 text-xs font-medium text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-white/10 transition-colors duration-200"
-                            >
-                              {copiedIndex === index ? (
-                                <>
-                                  <Check size={16} strokeWidth={2.5} className="text-emerald-500 dark:text-emerald-400" />
-                                  <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
-                                </>
-                              ) : (
-                                <Copy size={20} className='text-gray-500'/>
-                              )}
-                            </button>
-
-                            {/* Divider */}
-                            <div className="w-px h-3.5 bg-gray-300 dark:bg-gray-700 mx-1"></div>
-
-                            {/* Download Button */}
-                            <button
-                              onClick={() => handleDownloadDocx(item.text, index)}
-                              disabled={downloadingIndex === index}
-                              aria-label="Download as DOCX"
-                              className="flex items-center gap-1.5 p-1.5 text-xs font-medium text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-white/10 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                              {downloadingIndex === index ? (
-                                <>
-                                  <Loader2 size={16} className="animate-spin text-violet-500" />
-                                  <span className="text-violet-500">Exporting...</span>
-                                </>
-                              ) : downloadedIndex === index ? (
-                                <>
-                                  <Check size={16} strokeWidth={2.5} className="text-emerald-500 dark:text-emerald-400" />
-                                  <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Download size={20} className='text-gray-500'/>
-                                  <span className="hidden sm:inline text-gray-500">Export Word</span>
-                                </>
-                              )}
-                            </button>
-
-                          </div>
-                        )}
-
+                
+                return isUser ? (
+                  /* =========================================
+                    USER MESSAGE CARD
+                     ========================================= */
+                  <div key={index} className="w-full flex justify-end animate-in fade-in slide-in-from-bottom-2 duration-300">
+                    <div className="bg-gradient-to-br from-violet-600 to-indigo-600 text-white px-6 py-4 rounded-[24px] rounded-br-[6px] max-w-[85%] md:max-w-[75%] shadow-[0_4px_14px_0_rgba(124,58,237,0.15)] text-left flex flex-col gap-1">
+                      <div className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">
+                        {item.text}
                       </div>
                     </div>
-
-                    {/* Loading State for AI reply */}
-                    {loading && index === messages.length - 1 && (
-                      <div className="w-full text-left mt-[-10px] pl-5 animate-in fade-in duration-300">
-                        <Loading />
+                  </div>
+                ) : (
+                  /* =========================================
+                    AI MESSAGE CARD
+                     ========================================= */
+                  <div key={index} className="w-full flex justify-start animate-in fade-in slide-in-from-bottom-2 duration-300">
+                    <div className="bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/10 rounded-[24px] rounded-bl-[6px] px-5 sm:px-7 py-5 w-full shadow-sm dark:shadow-none text-left flex flex-col gap-3 transition-all">
+                      
+                      {/* AI Header Info */}
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center border border-violet-200 dark:border-violet-800">
+                          <CircleDot size={20} className="text-violet-600 dark:text-violet-400" />
+                        </div>
+                        <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-tight">
+                          Singularity
+                        </span>
                       </div>
-                    )}
 
-                    {/* Error State */}
-                    {isError && !loading && index === messages.length - 1 && (
-                      <div className="w-full text-left mt-[-10px] pl-5 animate-in fade-in duration-300">
-                        <Error sendMessage={retry} />
+                      {/* AI Content */}
+                      <div className="text-gray-800 dark:text-gray-200 leading-relaxed text-[15px]">
+                        <LLMResponseRenderer content={item.text} />
                       </div>
-                    )}
-                  </React.Fragment>
+
+                      {/* Actions Bar (Footer) */}
+                      <div className="mt-2 pt-3 flex items-center justify-start gap-2 border-t border-gray-100 dark:border-white/5">
+                        {/* Copy Button */}
+                        <button
+                          onClick={() => handleCopy(item.text, index)}
+                          aria-label="Copy to clipboard"
+                          className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-all duration-200"
+                        >
+                          {copiedIndex === index ? (
+                            <>
+                              <Check size={15} strokeWidth={2.5} className="text-emerald-500 dark:text-emerald-400" />
+                              <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={15} />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </button>
+
+                        <div className="w-px h-3.5 bg-gray-300 dark:bg-gray-700 mx-1"></div>
+
+                        {/* Download Button */}
+                        <button
+                          onClick={() => handleDownloadDocx(item.text, index)}
+                          disabled={downloadingIndex === index}
+                          aria-label="Download as DOCX"
+                          className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {downloadingIndex === index ? (
+                            <>
+                              <Loader2 size={15} className="animate-spin text-violet-500" />
+                              <span className="text-violet-500">Exporting...</span>
+                            </>
+                          ) : downloadedIndex === index ? (
+                            <>
+                              <Check size={15} strokeWidth={2.5} className="text-emerald-500 dark:text-emerald-400" />
+                              <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
+                            </>
+                          ) : (
+                            <>
+                              <Download size={15} />
+                              <span>Word</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                    </div>
+                  </div>
                 );
               })}
+
+              {/* Loading State Skeleton */}
+              {loading && (
+                <div className="w-full flex justify-start animate-in fade-in duration-300">
+                  <div className="bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/10 rounded-[24px] rounded-bl-[6px] px-5 sm:px-7 py-5 w-full shadow-sm dark:shadow-none text-left flex flex-col gap-3">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center border border-violet-200 dark:border-violet-800">
+                        <CircleDot size={20} className="text-violet-600 dark:text-violet-400" />
+                      </div>
+                      <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-tight">
+                        Singularity
+                      </span>
+                    </div>
+                    <Loading />
+                  </div>
+                </div>
+              )}
+
+              {/* Error State */}
+              {isError && !loading && (
+                <div className="w-full flex justify-start animate-in fade-in duration-300">
+                  
+                    <Error sendMessage={retry} />
+                </div>
+              )}
 
               {/* Dummy div to scroll to */}
               <div ref={messagesEndRef} className="h-6 shrink-0" /> 

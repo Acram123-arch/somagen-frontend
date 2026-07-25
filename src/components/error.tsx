@@ -1,56 +1,56 @@
+import React, { useState } from 'react';
+import { WifiOff, RefreshCw } from 'lucide-react';
+
 type Prop = {
     sendMessage: () => Promise<void>;
 };
 
 const Error = ({ sendMessage }: Prop) => {
+    const [isRetrying, setIsRetrying] = useState(false);
+
+    const handleRetry = async () => {
+        setIsRetrying(true);
+        try {
+            await sendMessage();
+        } finally {
+            setIsRetrying(false);
+        }
+    };
+
     return (
-        <div className="flex flex-row items-center min-h-[4rem] w-[90%] max-w-lg border border-[#ede9e9] 
-        dark:border-[#414141] rounded-xl px-4 py-3 bg-transparent mr-3">
-        
-        {/* Globe Icon */}
-        <svg 
-            xmlns="http://www.w3.org/2000/svg" 
-            className="w-5 h-5 mr-3 text-gray-900 dark:text-gray-100 flex-shrink-0" 
-            fill="none" 
-            viewBox="0 0 24 24" 
-            stroke="currentColor"
-            strokeWidth={2}
-        >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 
-            012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 
-            0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 rounded-[20px] px-5 py-4 shadow-sm transition-all">
+            
+            {/* Icon Container */}
+            <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-500/20 flex items-center justify-center shrink-0">
+                <WifiOff className="w-5 h-5 text-red-600 dark:text-red-400" strokeWidth={2.5} />
+            </div>
 
-        {/* Error Text */}
-        {/* Note: Using standard font-mono. You can add font-['SpaceMono-Regular'] if configured in tailwind.config.js */}
-        <p className="text-sm text-left flex-1 font-mono text-gray-900 dark:text-gray-100">
-            Something went wrong. Check your internet connection and try again
-        </p>
+            {/* Error Text */}
+            <div className="flex-1">
+                <h3 className="text-sm font-semibold text-red-800 dark:text-red-200 tracking-tight">
+                    Connection Error
+                </h3>
+                <p className="text-[13.5px] text-red-600/80 dark:text-red-300/80 mt-0.5 leading-relaxed">
+                    Something went wrong. Please check your internet connection and try again.
+                </p>
+            </div>
 
-        {/* Retry Button */}
-        <button 
-            onClick={sendMessage}
-            className="ml-2 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors flex-shrink-0 
-            focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 cursor-pointer"
-            aria-label="Retry connection"
-        >
-            {/* Arrows Rotate / Refresh Icon */}
-            <svg 
-            xmlns="http://www.w3.org/2000/svg" 
-            className="w-5 h-5 text-gray-900 dark:text-gray-100" 
-            fill="none" 
-            viewBox="0 0 24 24" 
-            stroke="currentColor"
-            strokeWidth={2}
+            {/* Retry Button */}
+            <button 
+                onClick={handleRetry}
+                disabled={isRetrying}
+                className="flex items-center gap-2 px-4 py-2.5 sm:py-2 bg-white dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 hover:bg-red-100 dark:hover:bg-red-500/20 text-red-700 dark:text-red-300 rounded-xl text-sm font-medium transition-all active:scale-[0.97] disabled:opacity-70 disabled:cursor-not-allowed shrink-0 w-full sm:w-auto justify-center shadow-sm"
+                aria-label="Retry connection"
             >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 
-            0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-        </button>
+                <RefreshCw 
+                    className={`w-4 h-4 ${isRetrying ? 'animate-spin' : ''}`} 
+                    strokeWidth={2.5} 
+                />
+                {isRetrying ? 'Retrying...' : 'Retry'}
+            </button>
 
         </div>
     );
 };
 
 export default Error;
-

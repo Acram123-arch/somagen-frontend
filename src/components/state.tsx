@@ -10,7 +10,8 @@ import {
     query,
     where,
     orderBy,
-    getDocs
+    getDocs,
+    Timestamp
 } from "firebase/firestore";
 import { 
     signOut as firebaseSignOut, 
@@ -28,7 +29,7 @@ export type UserData = {
     phone_number:string;
     uid:string;
     subscription_status:string;
-    paid_until:string;
+    paid_until:any;
 }
 // .......................................
 // INTERFACES
