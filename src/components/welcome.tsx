@@ -13,6 +13,12 @@ type Props = {
     isEmpty: boolean;
 }
 
+const complexityOptions = [
+    { label: 'Low Complexity', value: 'Low' },
+    { label: 'Medium Complexity', value: 'Medium' },
+    { label: 'High Complexity', value: 'High' }
+];
+
 const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const { subject } = useChatStore();
     const { userInfo, fetchUser, user } = useAuthStore();
@@ -22,7 +28,12 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const [showQuizOptions, setShowQuizOptions] = useState(false);
     const [selectedValues, setSelectedValues] = useState<string[]>([]);
     const [extraInfo, setExtraInfo] = useState("");
+    const [complexity, setComplexity] = useState("High"); 
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    
+    // New state for the custom complexity dropdown
+    const [isComplexityDropdownOpen, setIsComplexityDropdownOpen] = useState(false);
+    
     const [searchTerm, setSearchTerm] = useState('');
     const [isAuthOpen, setIsAuthOpen] = useState(false);
 
@@ -30,6 +41,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
 
     const dropdownRef = useRef<HTMLDivElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const complexityDropdownRef = useRef<HTMLDivElement>(null); // New ref for click-outside
 
     // fetch user information
     useEffect(() => {
@@ -44,11 +56,14 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         }
     }, [subject, level, fetchTopics]);
 
-    // Click outside handler for dropdown
+    // Click outside handler for both dropdowns
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
                 setIsDropdownOpen(false);
+            }
+            if (complexityDropdownRef.current && !complexityDropdownRef.current.contains(event.target as Node)) {
+                setIsComplexityDropdownOpen(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
@@ -57,7 +72,6 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
 
     // Handlers
     const toggleSelection = (value: string) => {
-        // Dynamically handles 1 to many topics as a list
         setSelectedValues((prev) =>
             prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
         );
@@ -103,11 +117,9 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
             alert("Please select at least one topic for the quiz.");
             return;
         }
-        
-        // Format the request cleanly, passing the list of topics
-        let request = `Question in topics: [${selectedValues.join(", ")}] in subject: ${subject?.toLowerCase()}`;
-        
-        // Append extra info if the user typed any specific focus
+
+        let request = `Question in topics: [${selectedValues.join(", ")}] in subject: ${subject?.toLowerCase()}. Complexity: ${complexity}`;
+
         if (extraInfo.trim()) {
             request += `. Focus on: ${extraInfo.trim()}`;
         }
@@ -247,18 +259,67 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                 )}
                             </div>
 
+                            {/* Options Row: Complexity + Extra Info + Submit Button */}
                             <div className="flex flex-col sm:flex-row gap-3">
+                                
+                                {/* Custom Complexity Dropdown */}
+                                <div className="relative w-full sm:w-44 shrink-0" ref={complexityDropdownRef}>
+                                    <div
+                                        onClick={() => setIsComplexityDropdownOpen(!isComplexityDropdownOpen)}
+                                        className="h-12 w-full bg-gray-50 dark:bg-[#111] border border-gray-200 dark:border-gray-700 rounded-xl px-4 flex items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-colors"
+                                    >
+                                        <span className="text-gray-900 dark:text-white text-sm whitespace-nowrap overflow-hidden text-ellipsis">
+                                            {complexityOptions.find(opt => opt.value === complexity)?.label || 'Select Complexity'}
+                                        </span>
+                                        <ChevronDown size={18} className={`text-gray-400 shrink-0 transition-transform ${isComplexityDropdownOpen ? 'rotate-180' : ''}`} />
+                                    </div>
+
+                                    {/* Dropdown List */}
+                                    {isComplexityDropdownOpen && (
+                                        <div className="absolute z-20 w-full mt-2 bg-white dark:bg-[#1f1f1f] border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden">
+                                            <ul className="py-1">
+                                                {complexityOptions.map((item) => {
+                                                    const isSelected = complexity === item.value;
+                                                    return (
+                                                        <li
+                                                            key={item.value}
+                                                            onClick={() => {
+                                                                setComplexity(item.value);
+                                                                setIsComplexityDropdownOpen(false);
+                                                            }}
+                                                            className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-sm transition-colors ${
+                                                                isSelected 
+                                                                ? 'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 font-medium' 
+                                                                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2a]'
+                                                            }`}
+                                                        >
+                                                            <span className="truncate pr-4">{item.label}</span>
+                                                            {isSelected && (
+                                                                <div className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-white" viewBox="0 0 20 20" fill="currentColor">
+                                                                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                                                    </svg>
+                                                                </div>
+                                                            )}
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ul>
+                                        </div>
+                                    )}
+                                </div>
+
                                 <input
                                     type="text"
                                     placeholder="Any specific focus? (Optional)"
                                     value={extraInfo}
                                     onChange={(e) => setExtraInfo(e.target.value)}
                                     onKeyDown={handleQuizInfo}
-                                    className="flex-1 h-12 bg-gray-50 dark:bg-[#111] text-gray-900 dark:text-white placeholder-gray-400 px-4 rounded-xl border border-gray-200 dark:border-gray-700 outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all text-sm"
+                                    className="w-full sm:flex-1 h-12 bg-gray-50 dark:bg-[#111] text-gray-900 dark:text-white placeholder-gray-400 px-4 rounded-xl border border-gray-200 dark:border-gray-700 outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all text-sm"
                                 />
                                 <button
                                     onClick={onSendQuiz}
-                                    className="h-12 px-6 bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 dark:text-gray-900 text-white rounded-xl font-semibold text-sm transition-colors shadow-sm whitespace-nowrap"
+                                    className="w-full sm:w-auto shrink-0 h-12 px-6 bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 dark:text-gray-900 text-white rounded-xl font-semibold text-sm transition-colors shadow-sm whitespace-nowrap"
                                 >
                                     Start Quiz
                                 </button>

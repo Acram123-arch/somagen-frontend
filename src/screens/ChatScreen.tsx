@@ -301,6 +301,9 @@ export default function ChatScreen() {
                         <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center border border-violet-200 dark:border-violet-800 shrink-0">
                           <CircleDot size={20} className="text-violet-600 dark:text-violet-400" />
                         </div>
+                        <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-tight">
+                          Singularity
+                        </span>
                       </div>
 
                       {/* AI Content */}

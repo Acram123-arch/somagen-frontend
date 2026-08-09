@@ -3,6 +3,7 @@ import Phy from '../assets/physics.png';
 import Chem from '../assets/chemistry.png';
 import Bio from '../assets/biology.png';
 import Math from '../assets/mathematics.png';
+import Stats from '../assets/statistics.png';
 import { ArrowRight, Sparkles, CircleDot } from 'lucide-react';
 
 const data = [
@@ -33,6 +34,13 @@ const data = [
         description: 'From algebra to calculus, get step-by-step guidance and solutions to conquer your math challenges.',
         color: 'from-violet-500/10 to-purple-500/10 dark:from-violet-500/20 dark:to-purple-500/20',
         id: 3
+    },
+    {
+        image: Stats,
+        subject:'Mathematics_2',
+        description: 'From probability to hypothesis testing, get clear explanations and practice problems to build your stats skills.',
+        color: 'from-cyan-500/10 to-blue-500/10 dark:from-cyan-500/20 dark:to-blue-500/20',
+        id: 4
     }
 ];
 
