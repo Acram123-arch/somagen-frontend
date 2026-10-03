@@ -69,7 +69,7 @@ const DrawerLayout = (
                         <div className="bg-gradient-to-tr from-violet-600 to-blue-500 rounded-lg p-1.5 shadow-sm">
                             <CircleDot size={22} strokeWidth={3} className="text-white" />
                         </div>
-                        <span className="font-bold text-xl tracking-tight text-gray-900 dark:text-white">Singularity</span>
+                        <span className="font-bold text-xl tracking-tight text-gray-900 dark:text-white">SomaGen</span>
                     </div>
                     
                     {/* Close button for Mobile */}

@@ -139,7 +139,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
             <div className="w-full max-w-3xl flex flex-col items-center justify-center mb-10 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
                 <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-white mb-3 tracking-tight">
                     Hello, <span className="text-transparent bg-gradient-to-r from-blue-600 via-violet-600 to-pink-500 bg-clip-text">
-                        {userInfo?.last_name || 'Student'}
+                        {userInfo?.last_name || 'Guest'}
                     </span>! 👋
                 </h1>
                 <p className="text-base sm:text-lg text-gray-500 dark:text-gray-400 max-w-xl">
@@ -158,7 +158,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                             <FileText size={20} className="text-blue-600 dark:text-blue-400" strokeWidth={2.5} />
                         </div>
                         <span className="font-semibold text-gray-700 dark:text-gray-200">
-                            Start a Quick Quiz
+                            Generate Item
                         </span>
                     </button>
                 ) : (
@@ -167,7 +167,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                         <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
                             <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2">
                                 <Sparkles size={18} className="text-violet-500" />
-                                Configure your quiz
+                                Configure your item
                             </h3>
                             <button onClick={() => setShowQuizOptions(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
                                 <X size={20} />
@@ -321,7 +321,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                     onClick={onSendQuiz}
                                     className="w-full sm:w-auto shrink-0 h-12 px-6 bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 dark:text-gray-900 text-white rounded-xl font-semibold text-sm transition-colors shadow-sm whitespace-nowrap"
                                 >
-                                    Start Quiz
+                                    Generate
                                 </button>
                             </div>
                         </div>
@@ -379,13 +379,13 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                         Here's why you should give it a try
                     </h2>
                     <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base leading-relaxed">
-                        Are you struggling with homework, preparing for exams, or just curious about certain concepts? Singularity AI provides interactive tutoring that adapts to your unique learning style. Dive deep into concepts with instant access to expert knowledge, detailed explanations, and step-by-step guidance.
+                        Are you struggling with homework, preparing for exams, or just curious about certain concepts? SomaGen provides interactive tutoring that adapts to your unique learning style. Dive deep into concepts with instant access to expert knowledge, detailed explanations, and step-by-step guidance.
                     </p>
                 </div>
 
                 <div className="w-full mt-10">
                     <h3 className="text-xs sm:text-sm font-bold text-gray-400 dark:text-gray-500 tracking-wider uppercase mb-6 text-center">
-                        Singularity FAQs - How it works & what you can do
+                        SomaGen FAQs - How it works & what you can do
                     </h3>
                     <div className="w-full max-w-2xl mx-auto">
                         <FAQ />

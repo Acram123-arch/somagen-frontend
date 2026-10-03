@@ -16,7 +16,8 @@ import {
     signOut as firebaseSignOut, 
     signInWithPhoneNumber,  
     RecaptchaVerifier, 
-    onAuthStateChanged
+    onAuthStateChanged,
+    signInWithEmailAndPassword
 } from "firebase/auth";
 
 import type {User, ConfirmationResult} from 'firebase/auth';
@@ -178,6 +179,25 @@ export const useChatStore = create<ChatState>()(
         }
     )
 );
+
+// ........................................................
+// PHONE -> EMAIL HELPERS
+// ........................................................
+// Firebase email/password login needs an email, so each phone number maps to a
+// synthetic one. This MUST match phone_to_email() on the backend signup:
+// digits only (no "+"), then "@" + your domain.
+const AUTH_EMAIL_DOMAIN = import.meta.env.VITE_AUTH_EMAIL_DOMAIN as string | undefined;
+
+/** "0787361011", "787361011", "+256787361011" -> "+256787361011". Null if too short. */
+export const toUgandaE164 = (input: string): string | null => {
+    const digits = input.replace(/\D/g, '');
+    if (digits.length < 9) return null;
+    return `+256${digits.slice(-9)}`;
+};
+
+const phoneToAuthEmail = (e164: string): string =>
+    `${e164.replace(/\D/g, '')}@${AUTH_EMAIL_DOMAIN}`;
+
 // ........................................................
 // AUTH STORE
 // ........................................................
@@ -189,21 +209,25 @@ interface AuthState {
     signOut: () => Promise<void>;
     sendCode: (phone: string, recaptchaContainerId?: string) => Promise<void>;
     confirm: ConfirmationResult | null;
+    clearConfirm: () => void;
     confirmCode: () => Promise<boolean>;
     code: string;
     loading: boolean;
     modal: boolean;
     error: string | null;
-    resendTimeout:number | null;
+    resendTimeout: number | null;
     setCode: (code: string) => void;
     setModal: (modal: boolean) => void;
     resetError: () => void;
+    // PRIMARY: phone number + password (phone is converted to an email)
+    signInWithPassword: (phoneE164: string, password: string) => Promise<boolean>;
+    // SECONDARY: SMS code
     SignInWithPhoneNumber: (phoneNumber: string, recaptchaContainerId?: string) => Promise<boolean>;
-    isSideBarOpen:boolean;
-    setIsSideBarOpen:(isOpen:boolean)=>void;
-    userInfo:UserData|null;
-    userError:boolean;
-    fetchUser:()=>(()=>void);
+    isSideBarOpen: boolean;
+    setIsSideBarOpen: (isOpen: boolean) => void;
+    userInfo: UserData | null;
+    userError: boolean;
+    fetchUser: () => (() => void);
 }
 
 
@@ -217,17 +241,18 @@ export const useAuthStore = create<AuthState>()(
     confirm: null,
     user: null,
     initialization: true,
-    isSideBarOpen:false,
-    userInfo:null,
-    userError:false,
-    resendTimeout:null as number | null,
-    
+    isSideBarOpen: false,
+    userInfo: null,
+    userError: false,
+    resendTimeout: null as number | null,
+
     setUser: (user) => set({ user }),
     setCode: (code) => set({ code }),
     resetError: () => set({ error: null }),
     setModal: (modal) => set({ modal }),
+    clearConfirm: () => set({ confirm: null, code: '', error: null }),
     // OpenSiderBar
-    setIsSideBarOpen:(isOpen:boolean)=>set({isSideBarOpen:isOpen}),
+    setIsSideBarOpen: (isOpen: boolean) => set({ isSideBarOpen: isOpen }),
 
     // confirm code
     confirmCode: async () => {
@@ -283,9 +308,9 @@ export const useAuthStore = create<AuthState>()(
                 } catch (_) {/* bypass if element doesn't exist anymore */}
             }
             // Initialize the verifier
-            const appVerifier = new RecaptchaVerifier(auth, recaptchaContainerId, {
+            const appVerifier = new RecaptchaVerifier(recaptchaContainerId, {
                 size: 'invisible'
-            });
+            },auth);
             // Cache it globally so it is safely on next invocation or execution cycle
             (window as any).recaptchaVerifier = appVerifier;
             const confirmation = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
@@ -354,6 +379,52 @@ export const useAuthStore = create<AuthState>()(
     sendCode: async (phone, recaptchaContainerId = 'recaptcha-container') => {
         get().SignInWithPhoneNumber(phone, recaptchaContainerId);
     },
+    // ---------------------------------------------------------------
+    // PRIMARY: sign in with phone number + password (handled fully on the frontend)
+    // ---------------------------------------------------------------
+    signInWithPassword: async (phoneE164, password) => {
+        if (!AUTH_EMAIL_DOMAIN) {
+            set({ error: "Login is not configured. Please contact support." });
+            console.error("VITE_AUTH_EMAIL_DOMAIN is not set");
+            return false;
+        }
+
+        set({ loading: true, error: null });
+        try {
+            const credential = await signInWithEmailAndPassword(
+                auth,
+                phoneToAuthEmail(phoneE164),
+                password
+            );
+            set({ user: credential.user, loading: false });
+            return true;
+        } catch (error: any) {
+            let humanMessage = "Could not sign in. Please try again.";
+
+            switch (error?.code) {
+                // Firebase returns invalid-credential for both "no such user" and
+                // "wrong password" when email enumeration protection is on.
+                case 'auth/invalid-credential':
+                case 'auth/wrong-password':
+                case 'auth/user-not-found':
+                case 'auth/invalid-email':
+                    humanMessage = "Incorrect phone number or password.";
+                    break;
+                case 'auth/too-many-requests':
+                    humanMessage = "Too many attempts. Please wait a few minutes or log in with an SMS code.";
+                    break;
+                case 'auth/user-disabled':
+                    humanMessage = "This account has been disabled. Please contact support.";
+                    break;
+                case 'auth/network-request-failed':
+                    humanMessage = "Check your internet connection and try again.";
+                    break;
+            }
+            set({ error: humanMessage, loading: false });
+            return false;
+        }
+    },
+
 }),{
     name:'auth-storage',
     partialize:(state)=>({userInfo:state.userInfo}),

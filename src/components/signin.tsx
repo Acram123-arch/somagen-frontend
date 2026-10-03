@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, X, Check, Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Loader2, X, Check, Sparkles, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from "./state";
-import { auth } from "../utils/firebase";
 
 interface Props {
     isOpen: boolean;
@@ -9,18 +8,24 @@ interface Props {
     initialPhone?: string; 
 }
 
+type AuthMode = "password" | "otp";
+
 export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
+    const [mode, setMode] = useState<AuthMode>("password");
     const [phone, setPhone] = useState("");
+    const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [timer, setTimer] = useState(0);
     const [localError, setLocalError] = useState("");
     const [isSuccess, setIsSuccess] = useState(false);
-    
+
     // OTP State
     const [otp, setOtp] = useState<string[]>(Array(6).fill(""));
     const otpRefs = useRef<(HTMLInputElement | null)[]>(Array(6).fill(null));
 
-    const { confirm, SignInWithPhoneNumber, confirmCode, error, loading, setCode, setUser } = useAuthStore();
+    const { confirm, SignInWithPhoneNumber, signInWithPassword, confirmCode, error, loading, setCode, resetError } = useAuthStore();
     const prefix = "+256";
+    const isPhoneValid = phone.length === prefix.length + 9;
 
     // Countdown Effect Logic (Unified)
     useEffect(() => {
@@ -49,20 +54,58 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                 setLocalError("");
                 setOtp(Array(6).fill(""));
                 setCode("");
+                setPassword("");
+                setShowPassword(false);
+                setMode("password");
+                resetError();
             }, 300);
         }
-    }, [isOpen, setCode]);
+    }, [isOpen, setCode, resetError]);
+
+    const switchMode = (next: AuthMode) => {
+        setMode(next);
+        setLocalError("");
+        resetError();
+        setPassword("");
+        setShowPassword(false);
+        setOtp(Array(6).fill(""));
+        setCode("");
+    };
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setLocalError(""); // Clear errors on typing
-        let text = e.target.value;
-        // Ensure prefix stays intact
-        if (!text.startsWith(prefix)) {
-            text = prefix + text.replace(prefix, "");
-        }
-        setPhone(text);
+
+        // Keep digits only, so the number always maps to the same account email
+        let digits = e.target.value.replace(/\D/g, "");
+        // Accept "0787..." or "256787..." and convert to the national 9 digits
+        if (digits.startsWith("256") && digits.length > 9) digits = digits.slice(3);
+        digits = digits.replace(/^0+/, "");
+
+        setPhone(prefix + digits.slice(0, 9));
     };
 
+    // --- PRIMARY: phone + password ---
+    const handlePasswordLogin = async (e?: React.FormEvent) => {
+        e?.preventDefault();
+        setLocalError("");
+
+        if (!navigator.onLine) {
+            setLocalError("You are offline. Please check your connection.");
+            return;
+        }
+
+        const ok = await signInWithPassword(phone, password);
+        if (!ok) return; // the store has set a readable error
+
+        setIsSuccess(true);
+
+        // Delay close for visual feedback
+        setTimeout(() => {
+            onClose();
+        }, 1500);
+    };
+
+    // --- SECONDARY: phone OTP ---
     const triggerSmsSend = async () => {
         setLocalError("");
         if (!navigator.onLine) {
@@ -87,7 +130,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
     // --- OTP Handling ---
     const handleOtpChange = (index: number, value: string) => {
         if (isNaN(Number(value))) return;
-        
+
         const newOtp = [...otp];
         newOtp[index] = value.substring(value.length - 1); // Take only the last typed character
         setOtp(newOtp);
@@ -125,24 +168,19 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
     const handleAuth = async () => {
         if (!confirm) return;
         setLocalError("");
-        try {
-            await confirmCode();
-            const currentCode = otp.join("");
-            await confirm.confirm(currentCode);
-            
-            // Trigger Success UI instead of native alert
-            setIsSuccess(true);
-            setUser(auth.currentUser);
-            
-            // Delay close for visual feedback
-            setTimeout(() => {
-                onClose();
-            }, 1500);
 
-        } catch (error: any) {
-            console.error("Authentication error:", error);
-            // Error is likely handled by the store, but we set a fallback just in case
-        }
+        // The store confirms the code once and sets the user. Confirming again here
+        // would fail, because a verification code can only be used once.
+        const ok = await confirmCode();
+        if (!ok) return; // the store has set a readable error
+
+        // Trigger Success UI instead of native alert
+        setIsSuccess(true);
+
+        // Delay close for visual feedback
+        setTimeout(() => {
+            onClose();
+        }, 1500);
     };
 
     const points = [
@@ -150,6 +188,35 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
         "Become exam ready with thousands of exam-like practice questions and solutions.",
         "Spend less time studying by focusing on our targeted content recommendations."
     ];
+
+    const phoneInput = (
+        <div className="space-y-1.5">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Phone number</label>
+            <div className="relative flex items-center">
+                {/* Visually fixed country code for better UX */}
+                <span className="absolute left-4 text-gray-500 dark:text-gray-400 font-medium pointer-events-none">
+                    {prefix}
+                </span>
+                <input
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="username"
+                    placeholder="7XX XXX XXX"
+                    value={phone.replace(prefix, "")}
+                    onFocus={() => { if (phone === "") setPhone(prefix); }}
+                    onChange={handlePhoneChange}
+                    className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl pl-16 pr-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 tracking-wide font-medium"
+                />
+            </div>
+        </div>
+    );
+
+    const errorBox = (message: string, extraClass = "") => (
+        <div className={`flex items-center gap-2 p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl animate-in fade-in ${extraClass}`}>
+            <AlertCircle size={18} className="text-red-600 dark:text-red-400 shrink-0" />
+            <p className="text-red-600 dark:text-red-400 text-sm font-medium">{message}</p>
+        </div>
+    );
 
     if (!isOpen) return null;
 
@@ -212,7 +279,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                     <CheckCircle2 size={40} className="text-green-600 dark:text-green-400" />
                                 </div>
                                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight mb-2">
-                                    Verified Successfully
+                                    Signed In Successfully
                                 </h2>
                                 <p className="text-gray-500 dark:text-gray-400 text-center">
                                     Signing you in...
@@ -223,40 +290,88 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                             <>
                                 <div className="text-center mb-8">
                                     <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
-                                        {confirm ? "Verify your number" : "Log in to Singularity"}
+                                        {mode === "password"
+                                            ? "Log in to SomaGen"
+                                            : confirm ? "Verify your number" : "Log in with a code"}
                                     </h2>
                                     <p className="text-gray-500 dark:text-gray-400 text-sm mt-2">
-                                        {confirm ? "Enter the 6-digit code sent to your phone." : "Enter your mobile phone number to continue."}
+                                        {mode === "password"
+                                            ? "Enter your phone number and password."
+                                            : confirm
+                                                ? "Enter the 6-digit code sent to your phone."
+                                                : "We'll text a verification code to your phone number."}
                                     </p>
                                 </div>
 
-                                {/* Firebase Recaptcha Container */}
+                                {/* Firebase Recaptcha Container (kept mounted for the OTP flow) */}
                                 <div id="recaptcha-container" className="flex justify-center mb-4 empty:hidden"></div>
 
-                                {!confirm ? (
-                                    /* --- STEP 1: PHONE INPUT --- */
-                                    <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                {mode === "password" ? (
+                                    /* --- PRIMARY: PHONE + PASSWORD --- */
+                                    <form
+                                        onSubmit={handlePasswordLogin}
+                                        className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500"
+                                    >
+                                        {phoneInput}
+
                                         <div className="space-y-1.5">
-                                            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Phone number</label>
+                                            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Password</label>
                                             <div className="relative flex items-center">
-                                                {/* Visually fixed country code for better UX */}
-                                                <span className="absolute left-4 text-gray-500 dark:text-gray-400 font-medium pointer-events-none">
-                                                    {prefix}
-                                                </span>
                                                 <input
-                                                    type="tel"
-                                                    placeholder="7XX XXX XXX"
-                                                    value={phone.replace(prefix, "")}
-                                                    onFocus={() => { if (phone === "") setPhone(prefix); }}
-                                                    onChange={handlePhoneChange}
-                                                    className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl pl-16 pr-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 tracking-wide font-medium"
+                                                    type={showPassword ? "text" : "password"}
+                                                    autoComplete="current-password"
+                                                    placeholder="Enter your password"
+                                                    value={password}
+                                                    onChange={(e) => { setLocalError(""); setPassword(e.target.value); }}
+                                                    className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl pl-4 pr-12 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 font-medium"
                                                 />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowPassword((s) => !s)}
+                                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                                    className="absolute right-3 p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors focus:outline-none"
+                                                >
+                                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                                </button>
                                             </div>
                                         </div>
 
                                         <button
+                                            type="submit"
+                                            disabled={loading || !isPhoneValid || password.length === 0}
+                                            className="w-full h-12 mt-2 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white rounded-xl font-semibold text-base transition-all duration-200 flex items-center justify-center shadow-lg shadow-violet-500/25 disabled:opacity-70 disabled:cursor-not-allowed hover:-translate-y-0.5 active:translate-y-0"
+                                        >
+                                            {loading ? (
+                                                <Loader2 size={22} className="animate-spin text-white/80" />
+                                            ) : (
+                                                "Log In"
+                                            )}
+                                        </button>
+
+                                        {(error || localError) && errorBox((error || localError) as string, "mt-1")}
+
+                                        <div className="flex items-center gap-3 my-1">
+                                            <div className="h-px flex-1 bg-gray-200 dark:bg-white/10" />
+                                            <span className="text-xs text-gray-400 uppercase tracking-wide">or</span>
+                                            <div className="h-px flex-1 bg-gray-200 dark:bg-white/10" />
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => switchMode("otp")}
+                                            className="w-full h-12 border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-200 rounded-xl font-semibold text-sm hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
+                                        >
+                                            Log in with a verification code
+                                        </button>
+                                    </form>
+                                ) : !confirm ? (
+                                    /* --- SECONDARY, STEP 1: PHONE INPUT --- */
+                                    <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                        {phoneInput}
+
+                                        <button
                                             onClick={triggerSmsSend}
-                                            disabled={loading || phone.length < prefix.length + 5}
+                                            disabled={loading || !isPhoneValid}
                                             className="w-full h-12 mt-2 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white rounded-xl font-semibold text-base transition-all duration-200 flex items-center justify-center shadow-lg shadow-violet-500/25 disabled:opacity-70 disabled:cursor-not-allowed hover:-translate-y-0.5 active:translate-y-0"
                                         >
                                             {loading ? (
@@ -266,19 +381,22 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                             )}
                                         </button>
 
-                                        {(error || localError) && (
-                                            <div className="flex items-center gap-2 p-3 mt-2 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl animate-in fade-in">
-                                                <AlertCircle size={18} className="text-red-600 dark:text-red-400 shrink-0" />
-                                                <p className="text-red-600 dark:text-red-400 text-sm font-medium">{error || localError}</p>
-                                            </div>
-                                        )}
+                                        {(error || localError) && errorBox((error || localError) as string, "mt-2")}
+
+                                        <button
+                                            type="button"
+                                            onClick={() => switchMode("password")}
+                                            className="text-violet-600 dark:text-violet-400 font-semibold text-sm hover:text-violet-700 dark:hover:text-violet-300 transition-colors hover:underline underline-offset-4"
+                                        >
+                                            Use password instead
+                                        </button>
                                     </div>
                                 ) : (
-                                    /* --- STEP 2: VERIFICATION CODE (OTP) --- */
+                                    /* --- SECONDARY, STEP 2: VERIFICATION CODE (OTP) --- */
                                     <div className="flex flex-col gap-5 animate-in fade-in slide-in-from-right-8 duration-500">
                                         <div className="space-y-2">
                                             <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Verification Code</label>
-                                            
+
                                             {/* 6-Digit OTP Boxes */}
                                             <div className="flex justify-between gap-2">
                                                 {otp.map((digit, index) => (
@@ -326,12 +444,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                             )}
                                         </div>
 
-                                        {(error || localError) && (
-                                            <div className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl animate-in fade-in">
-                                                <AlertCircle size={18} className="text-red-600 dark:text-red-400 shrink-0" />
-                                                <p className="text-red-600 dark:text-red-400 text-sm font-medium">{error || localError}</p>
-                                            </div>
-                                        )}
+                                        {(error || localError) && errorBox((error || localError) as string)}
                                     </div>
                                 )}
                             </>

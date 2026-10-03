@@ -58,7 +58,7 @@ const Subjects = () => {
                         <CircleDot className="w-5 h-5 text-white" strokeWidth={3}/>
                     </div>
                     <span className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
-                        Singularity
+                        SomaGen
                     </span>
                 </div>
             </header>
@@ -71,7 +71,7 @@ const Subjects = () => {
                     <div className="space-y-1.5 max-w-2xl">
                         <div className="inline-flex items-center gap-1.5 bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-semibold px-2.5 py-1 rounded-md mb-1">
                             <Sparkles className="w-3.5 h-3.5" />
-                            Singularity AI Available 24/7
+                            SomaGen Available 24/7
                         </div>
                         <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
                             Learning That Sticks

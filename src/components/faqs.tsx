@@ -9,8 +9,8 @@ export default function FAQ() {
     const faqs = [
         {
             id: 0,
-            question: "What can the Singularity AI help me with?",
-            answer: "It guides you step by step through problems, explains concepts in plain language, and gives practice questions so you learn the process—not just the final answer."
+            question: "What can the SomaGen help me with?",
+            answer: "It guides you step by step through problems, explains concepts in plain language, and gives practice items so you learn the process—not just the final answer."
         },
         {
             id: 1,
@@ -24,8 +24,8 @@ export default function FAQ() {
         },
         {
             id: 3,
-            question: "Can it provide standard scenario questions?",
-            answer: "Yes, it can provide scenario questions as required by UNEB and score guides."
+            question: "Can it provide standard scenario items?",
+            answer: "Yes, it can provide scenario items as required by UNEB and score guides."
         }
     ];
 

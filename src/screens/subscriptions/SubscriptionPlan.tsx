@@ -296,7 +296,7 @@ const PaymentScreen = () => {
                         <div className="bg-gradient-to-tr from-violet-600 to-blue-500 p-1 rounded-lg">
                             <CircleDot strokeWidth={3} size={18} className="text-white" />
                         </div>
-                        <span className="font-bold text-lg text-gray-900 dark:text-white hidden md:block tracking-tight">Singularity</span>
+                        <span className="font-bold text-lg text-gray-900 dark:text-white hidden md:block tracking-tight">SomaGen</span>
                     </div>
                 </div>
 
@@ -327,7 +327,7 @@ const PaymentScreen = () => {
                         Choose your plan
                     </h1>
                     <p className="text-base md:text-lg text-gray-500 dark:text-gray-400 max-w-md mx-auto font-medium">
-                        Join thousands of students discovering a better way to study and learn with AI.
+                        Join thousands of students discovering a better way to study and learn with SomaGen.
                     </p>
                 </div>
 

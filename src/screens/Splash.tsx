@@ -64,7 +64,7 @@ export default function SplashScreen({ onFinish, duration = 2500 }: Prop) {
                 {/* Brand Identity */}
                 <div className="flex flex-col items-center gap-2 mt-2">
                     <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
-                        Singularity
+                        SomaGen
                     </h1>
                     <div className="flex items-center gap-2 text-xs md:text-sm font-semibold text-violet-600 dark:text-violet-400 tracking-[0.2em] uppercase mt-1">
                         <span className="w-1.5 h-1.5 bg-violet-600 dark:bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>

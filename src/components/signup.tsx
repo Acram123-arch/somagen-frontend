@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Check, Circle, Eye, EyeOff, X, Loader2, Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react';
 import EducationLevelDropdown from './educLevel';
+import RoleDropdown from './RoleDropdown';
 import api from '../services/api';
 
 interface Props {
@@ -9,11 +10,15 @@ interface Props {
     onSignupSuccess: (phoneNumber: string) => void;
 }
 
+// Values must match the backend UserRole enum
+type Role = "STUDENT" | "TEACHER";
+
 type UserInfo = {
     first_name: string;
     last_name: string;
     phone_number: string;
     level_of_education: string;
+    role: Role;
     uid: string;
 }
 
@@ -23,7 +28,8 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
     const [phone, setPhone] = useState("");
     const [password, setPassword] = useState("");
     const [EducLevel, setEducLevel] = useState("");
-    
+    const [role, setRole] = useState<Role | "">("");
+
     // UX States
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +42,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
     // Clear API error as soon as user types to correct it
     useEffect(() => {
         if (apiError) setApiError(null);
-    }, [firstName, lastName, phone, password, EducLevel]);
+    }, [firstName, lastName, phone, password, EducLevel, role]);
 
     // Clean up state when modal closes
     useEffect(() => {
@@ -47,6 +53,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                 setPhone("");
                 setPassword("");
                 setEducLevel("");
+                setRole("");
                 setShowValidationErrors(false);
                 setApiError(null);
                 setIsSuccess(false);
@@ -57,16 +64,19 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
     // Helper evaluation states for real-time validation checks
     const isFirstNameInvalid = !firstName.trim();
     const isLastNameInvalid = !lastName.trim();
-    const isPhoneInvalid = !phone || phone === prefix || phone.trim().length <= prefix.length;
+    // +256 followed by exactly 9 digits
+    const isPhoneInvalid = phone.length !== prefix.length + 9;
     const isPasswordEmpty = !password;
+    const isRoleInvalid = !role;
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        let text = e.target.value;
-        // Ensure prefix stays intact internally
-        if (!text.startsWith(prefix)) {
-            text = prefix + text.replace(prefix, "");
-        }
-        setPhone(text);
+        // Keep digits only, so the number always matches what the login screen builds
+        let digits = e.target.value.replace(/\D/g, "");
+        // Accept "0787..." or "256787..." and convert to the national 9 digits
+        if (digits.startsWith("256") && digits.length > 9) digits = digits.slice(3);
+        digits = digits.replace(/^0+/, "");
+
+        setPhone(prefix + digits.slice(0, 9));
     };
 
     // Real-time Password Validation Requirements
@@ -88,7 +98,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
     const signupUser = async () => {
         setShowValidationErrors(true);
 
-        if (isFirstNameInvalid || isLastNameInvalid || isPhoneInvalid || !EducLevel || isPasswordEmpty) {
+        if (isFirstNameInvalid || isLastNameInvalid || isPhoneInvalid || isRoleInvalid || !EducLevel || isPasswordEmpty) {
             setApiError("Please fill in all required fields.");
             return;
         }
@@ -111,15 +121,16 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                 phone_number: phone,
                 password: password,
                 level_of_education: EducLevel,
+                role: role,
             };
-            
+
             await api.post<UserInfo>(`/signup/`, userData, {
                 headers: { "Content-Type": "application/json" }
             });
-            
+
             // Trigger inline success UI
             setIsSuccess(true);
-            
+
             // Smoothly auto-advance after showing success message
             setTimeout(() => {
                 onSignupSuccess(phone);
@@ -267,6 +278,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                                             </span>
                                             <input
                                                 type="tel"
+                                                inputMode="numeric"
                                                 placeholder="7XX XXX XXX"
                                                 value={phone.replace(prefix, "")}
                                                 onFocus={() => { if (phone === "") setPhone(prefix); }}
@@ -276,6 +288,15 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                                                 }`}
                                             />
                                         </div>
+                                    </div>
+
+                                    {/* Role: Student or Teacher */}
+                                    <div className="space-y-1.5">
+                                        <RoleDropdown
+                                            value={role}
+                                            onChange={(val) => setRole(val as Role)}
+                                            hasError={showValidationErrors && isRoleInvalid}
+                                        />
                                     </div>
 
                                     {/* Education Level (Custom Component) */}
