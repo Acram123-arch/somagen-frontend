@@ -17,6 +17,11 @@ import { useNavigate } from 'react-router-dom';
 import { paymentStore, useAuthStore, useChatStore } from "../../components/state";
 import { useState, useRef, useEffect } from 'react';
 
+// --- SUPPORT CONFIG: keep in sync with DrawerLayout (or move to a shared config file) ---
+const SUPPORT_WHATSAPP_NUMBER = "256787361011"; // international format, digits only (no +, spaces or dashes)
+const SUPPORT_WHATSAPP_MESSAGE = "Hello SomaGen support, I need help with...";
+const SUPPORT_WHATSAPP_URL = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(SUPPORT_WHATSAPP_MESSAGE)}`;
+
 const StudentProfile = () => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -58,7 +63,7 @@ const StudentProfile = () => {
 
     // Safely extract initials
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
-    
+
     // Subscription Logic
     const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
     const plan = isPro ? "Pro Plan" : "Free Plan";
@@ -68,10 +73,10 @@ const StudentProfile = () => {
         if (!paidUntil) return null;
         if (typeof paidUntil.toDate === 'function') return paidUntil.toDate();
         if (paidUntil.seconds) return new Date(paidUntil.seconds * 1000);
-        
+
         const parsedDate = new Date(paidUntil);
         if (!isNaN(parsedDate.getTime())) return parsedDate;
-        
+
         return null;
     };
 
@@ -267,6 +272,16 @@ const PaymentScreen = () => {
     const setFrequencyDetail = paymentStore((state)=>state.setFrequencyDetail);
     const setDuration = paymentStore((state)=>state.setDuration);
     const setFrequency = paymentStore((state)=>state.setFrequency);
+    const { userInfo } = useAuthStore();
+
+    // Header label by role: STUDENT -> "Student Account", TEACHER -> "Teacher Account".
+    // Any other/unknown role shows nothing (no wrong label).
+    // NOTE: assumes the role lives on userInfo.role; rename if your field is different.
+    const role = String(userInfo?.role ?? '').toUpperCase();
+    const accountLabel =
+        role === 'STUDENT' ? 'Student Account' :
+        role === 'TEACHER' ? 'Teacher Account' :
+        null;
 
     return ( 
         <div className="overflow-x-hidden min-h-screen bg-gray-50 dark:bg-[#09090b] font-sans relative pb-20">
@@ -302,18 +317,23 @@ const PaymentScreen = () => {
 
                 {/* Right Section: Help & User Profile */}
                 <div className="flex items-center gap-4 md:gap-6">
-                    <button 
+                    <a
+                        href={SUPPORT_WHATSAPP_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Get help on WhatsApp"
                         className="flex items-center gap-1.5 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                        onClick={() => alert("Open support chat/modal")}
                     >
                         <HelpCircle size={18} />
                         <span className="hidden sm:inline">Help</span>
-                    </button>
+                    </a>
 
                     <div className="flex items-center gap-3 pl-2 sm:pl-4 sm:border-l border-gray-200 dark:border-gray-800">
-                        <div className="flex-col items-end hidden md:flex">
-                            <span className="text-sm font-bold text-gray-900 dark:text-gray-100">Student Account</span>
-                        </div>
+                        {accountLabel && (
+                            <div className="flex-col items-end hidden md:flex">
+                                <span className="text-sm font-bold text-gray-900 dark:text-gray-100">{accountLabel}</span>
+                            </div>
+                        )}
 
                         <StudentProfile/>
                     </div>

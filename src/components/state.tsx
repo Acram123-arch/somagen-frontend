@@ -30,6 +30,7 @@ export type UserData = {
     uid:string;
     subscription_status:string;
     paid_until:any;
+    role:string;
 }
 // .......................................
 // INTERFACES

@@ -1,8 +1,36 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { PenSquare, MessageSquare, Menu, UserCircle, CircleDot, X } from 'lucide-react';
+import { PenSquare, MessageSquare, Menu, UserCircle, CircleDot, X, LifeBuoy, ChevronDown, MessageCircle, Mail, Megaphone } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import Profile from '../components/profile';
+
+// --- SUPPORT CONTACT CONFIG: replace with your real details ---
+const SUPPORT_WHATSAPP_NUMBER = "256787361011"; // international format, digits only (no +, spaces or dashes)
+const SUPPORT_WHATSAPP_MESSAGE = "Hello SomaGen support, I need help with...";
+const SUPPORT_EMAIL = "acramkagimu@gmail.com";
+const SUPPORT_EMAIL_SUBJECT = "SomaGen Support";
+const SUPPORT_WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029VbCwVyT1CYoYIi8usW1R";
+
+const supportLinks = [
+    {
+        label: "Chat on WhatsApp",
+        href: `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(SUPPORT_WHATSAPP_MESSAGE)}`,
+        icon: MessageCircle,
+        external: true,
+    },
+    {
+        label: "Send an email",
+        href: `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(SUPPORT_EMAIL_SUBJECT)}`,
+        icon: Mail,
+        external: false,
+    },
+    {
+        label: "Follow us on WhatsApp",
+        href: SUPPORT_WHATSAPP_CHANNEL,
+        icon: Megaphone,
+        external: true,
+    },
+];
 
 const DrawerLayout = (
     //{ children }: { children: React.ReactNode }
@@ -14,6 +42,7 @@ const DrawerLayout = (
 
     const navigate = useNavigate();
     const location = useLocation();
+    const [supportOpen, setSupportOpen] = useState(false);
 
     // Fetch user on mount
     useEffect(() => {
@@ -180,6 +209,39 @@ const DrawerLayout = (
                     )}
                 </nav>
 
+                {/* Contact Support */}
+                <div className="font-sans px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:pb-3 border-t border-gray-200 dark:border-white/5">
+                    <button
+                        onClick={() => setSupportOpen((o) => !o)}
+                        aria-expanded={supportOpen}
+                        className="flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5 font-medium hover:text-gray-900 dark:hover:text-white"
+                    >
+                        <LifeBuoy size={18} className="text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300" />
+                        <span className="text-sm flex-1 text-left">Contact Support</span>
+                        <ChevronDown size={16} className={`text-gray-400 transition-transform duration-200 ${supportOpen ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    <div className={`grid transition-all duration-300 ease-out ${supportOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                        <div className="overflow-hidden">
+                            <div className="pt-1 space-y-1">
+                                {supportLinks.map(({ label, href, icon: Icon, external }) => (
+                                    <a
+                                        key={label}
+                                        href={href}
+                                        target={external ? "_blank" : undefined}
+                                        rel={external ? "noopener noreferrer" : undefined}
+                                        tabIndex={supportOpen ? 0 : -1}
+                                        className="flex items-center gap-3 pl-6 pr-3 py-2 rounded-xl text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white transition-colors"
+                                    >
+                                        <Icon size={16} className="text-violet-600 dark:text-violet-400 shrink-0" />
+                                        <span>{label}</span>
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 {/* Desktop Profile Footer */}
                 {user && (
                     <div className="hidden md:block p-4 border-t border-gray-200 dark:border-white/5">
@@ -200,7 +262,7 @@ const DrawerLayout = (
                         <Menu size={24} />
                     </button>
 
-                    <span className="font-semibold text-gray-900 dark:text-white">Singularity</span>
+                    <span className="font-semibold text-gray-900 dark:text-white">SomaGen</span>
 
                     <button
                         onClick={handleNewChat}
