@@ -1,6 +1,5 @@
-
 import { useEffect } from 'react';
-import { useNavigate, useLocation,Outlet } from 'react-router-dom';
+import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { PenSquare, MessageSquare, Menu, UserCircle, CircleDot, X } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import Profile from '../components/profile';
@@ -10,9 +9,9 @@ const DrawerLayout = (
     ) => {
     const { setSubject } = useChatStore();
     const setSessionId = useChatStore((state) => state.setSessionId);
-    
+
     const { user, userInfo, fetchUser, isSideBarOpen, setIsSideBarOpen } = useAuthStore();
-    
+
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -21,6 +20,54 @@ const DrawerLayout = (
         const unsubscribe = fetchUser();
         return () => { unsubscribe() };
     }, [fetchUser]);
+
+    // MOBILE FIX: keep the app exactly the size/position of the *visible* area.
+    // When the on-screen keyboard opens/closes, mobile browsers shrink or pan the visual
+    // viewport and may scroll the page itself. 100dvh doesn't follow that reliably, which
+    // leaves a blank gap under the whole screen after the keyboard closes.
+    useEffect(() => {
+        const root = document.documentElement;
+        const vv = window.visualViewport;
+
+        const update = () => {
+            const height = vv ? vv.height : window.innerHeight;
+            const top = vv ? vv.offsetTop : 0;
+            root.style.setProperty('--app-height', `${height}px`);
+            root.style.setProperty('--app-top', `${top}px`);
+            // The page itself must never be scrolled; the inner containers do the scrolling.
+            if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0);
+        };
+
+        // Lock page scroll so the browser can't pan the document when the keyboard opens
+        const prevHtmlOverflow = root.style.overflow;
+        const prevBodyOverflow = document.body.style.overflow;
+        const prevOverscroll = root.style.overscrollBehavior;
+        root.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        root.style.overscrollBehavior = 'none';
+
+        update();
+        vv?.addEventListener('resize', update);
+        vv?.addEventListener('scroll', update);
+        window.addEventListener('resize', update);
+        window.addEventListener('orientationchange', update);
+        // After the keyboard closes, re-sync on blur (iOS fires this late)
+        const onFocusOut = () => { setTimeout(update, 100); };
+        document.addEventListener('focusout', onFocusOut);
+
+        return () => {
+            vv?.removeEventListener('resize', update);
+            vv?.removeEventListener('scroll', update);
+            window.removeEventListener('resize', update);
+            window.removeEventListener('orientationchange', update);
+            document.removeEventListener('focusout', onFocusOut);
+            root.style.overflow = prevHtmlOverflow;
+            document.body.style.overflow = prevBodyOverflow;
+            root.style.overscrollBehavior = prevOverscroll;
+            root.style.removeProperty('--app-height');
+            root.style.removeProperty('--app-top');
+        };
+    }, []);
 
     // Close mobile sidebar on route change
     useEffect(() => {
@@ -46,8 +93,14 @@ const DrawerLayout = (
     };
 
     return (
-        <div className="flex w-full h-[100dvh] bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans overflow-hidden">
-            
+        <div
+            className="fixed left-0 w-full flex bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans overflow-hidden"
+            style={{
+                top: 'var(--app-top, 0px)',
+                height: 'var(--app-height, 100dvh)',
+            }}
+        >
+
             {/* Mobile Sidebar Overlay */}
             <div
                 className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300 ${
@@ -71,7 +124,7 @@ const DrawerLayout = (
                         </div>
                         <span className="font-bold text-xl tracking-tight text-gray-900 dark:text-white">SomaGen</span>
                     </div>
-                    
+
                     {/* Close button for Mobile */}
                     <button 
                         className="md:hidden p-2 rounded-xl text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
@@ -137,18 +190,18 @@ const DrawerLayout = (
 
             {/* Main Content Area */}
             <main className="flex-1 flex flex-col min-w-0 h-full relative bg-white dark:bg-[#09090b]">
-                
+
                 {/* Mobile Header (Hidden on Desktop) */}
-                <header className="md:hidden flex items-center justify-between h-14 px-4 sticky top-0 z-30 bg-white/80 dark:bg-[#09090b]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5">
+                <header className="md:hidden flex items-center justify-between h-14 px-4 shrink-0 z-30 bg-white/80 dark:bg-[#09090b]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5">
                     <button
                         className="p-2 -ml-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl transition-colors focus:outline-none"
                         onClick={() => setIsSideBarOpen(true)}
                     >
                         <Menu size={24} />
                     </button>
-                    
+
                     <span className="font-semibold text-gray-900 dark:text-white">Singularity</span>
-                    
+
                     <button
                         onClick={handleNewChat}
                         className="p-2 -mr-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl transition-colors focus:outline-none"
@@ -163,7 +216,7 @@ const DrawerLayout = (
                     <Outlet/>
                 </div>
             </main>
-            
+
         </div>
     );
 };

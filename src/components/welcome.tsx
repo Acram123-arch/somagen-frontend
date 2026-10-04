@@ -345,7 +345,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                     onSend();
                                 }
                             }}
-                            placeholder={`Ask Singularity about ${subject}...`}
+                            placeholder={`Ask SomaGen about ${subject}...`}
                             className="w-full bg-transparent min-h-[60px] max-h-[200px] py-4 pl-5 pr-16 outline-none text-gray-900 dark:text-gray-100 placeholder-gray-400 resize-none rounded-[calc(1.5rem-2px)] overflow-y-auto no-scrollbar"
                             rows={1}
                         />

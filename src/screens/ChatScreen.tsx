@@ -87,7 +87,7 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingS
               onSend();
             }
           }}
-          placeholder="Ask Singularity..."
+          placeholder="Ask SomaGen..."
           className="flex-1 bg-transparent max-h-[200px] min-h-[44px] py-3 outline-none text-gray-900 dark:text-gray-100 resize-none custom-scrollbar text-[15px] leading-relaxed placeholder-gray-400 dark:placeholder-gray-500"
           rows={1}
         />
