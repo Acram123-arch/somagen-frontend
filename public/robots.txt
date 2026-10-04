@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /chats
+Disallow: /users
+
+Sitemap: https://somagen.vercel.app/sitemap.xml

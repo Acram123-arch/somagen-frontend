@@ -302,7 +302,7 @@ export default function ChatScreen() {
                           <CircleDot size={20} className="text-violet-600 dark:text-violet-400" />
                         </div>
                         <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-tight">
-                          Singularity
+                          SomaGen
                         </span>
                       </div>
 

@@ -1,204 +1,182 @@
-import { 
-    ArrowLeft, 
-    ShieldCheck, 
-    X, 
-    CalendarDays, 
-    Calendar, 
-    CreditCard, 
-    Smartphone, 
-    Hash, 
+import {
+    X,
+    CalendarDays,
+    Calendar,
+    CreditCard,
+    Smartphone,
+    Hash,
     AlertCircle,
     RefreshCw,
     ArrowRight,
-    Headphones 
-    } from 'lucide-react';
-import { paymentStore } from '../../components/state';
+    Headphones,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-interface PaymentSuccessfulProps {
-    transactionId?: string | null;
-    status?: string | null;
-    date?:string | null;
-    method?:string | null;
-    account?:string | null;
-    amount?:string | null;
-}
-const PaymentFailed = ({ transactionId, status,date, method,account,amount }: PaymentSuccessfulProps) => {
+import { paymentStore } from '../../components/state';
+import {
+    PaymentHeader,
+    DetailRow,
+    formatAmount,
+    formatDate,
+    maskAccount,
+    SUPPORT_EMAIL,
+    type PaymentResultProps,
+} from './paymentHelpers';
 
-    const {frequencyDetail} = paymentStore();
+const PaymentFailed = ({ transactionId, status, date, method, account, amount }: PaymentResultProps) => {
+    const { frequencyDetail } = paymentStore();
     const navigate = useNavigate();
+
+    // frequencyDetail lives in memory only, so it can be empty after a page refresh
+    const planName = frequencyDetail ? `${frequencyDetail} Subscription` : 'Subscription';
+    const maskedAccount = maskAccount(account);
+    const supportHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+        `Payment issue${transactionId ? ` - ${transactionId}` : ''}`
+    )}`;
+
     return (
-        <div className="overflow-auto h-screen bg-[#fafafa] font-sans text-gray-800 flex flex-col">
-        {/* Header */}
-        <header className="bg-[#0b0f19] text-white py-4 px-6 h-18 flex justify-between items-center sticky top-0 z-50">
-            <button className="flex items-center gap-2 text-sm font-medium hover:text-gray-300 transition-colors">
-            <ArrowLeft className="w-5 h-5" />
-            Back to home
-            </button>
-            <span className="text-lg font-medium text-white">Payment Failed</span>
-            <div className="flex items-center gap-2 text-sm font-medium text-gray-200">
-            <ShieldCheck className="w-5 h-5" />
-            Secure Payment
-            </div>
-        </header>
+        <div className="overflow-x-hidden min-h-screen bg-gray-50 dark:bg-[#09090b] text-gray-800 dark:text-gray-200 font-sans flex flex-col relative">
 
-        {/* Main Content */}
-        <main className="flex-1 w-full max-w-2xl mx-auto px-4 py-12 flex flex-col items-center">
-            
-            {/* Failed Graphic */}
-            <div className="relative flex justify-center items-center w-32 h-32 mb-4">
-            {/* Decorative Confetti Dots */}
-            <div className="absolute top-2 right-6 w-2 h-2 bg-[#f87171] rounded-sm transform rotate-45"></div>
-            <div className="absolute top-8 left-2 w-1.5 h-1.5 bg-[#ef4444] rounded-full"></div>
-            <div className="absolute top-2 -left-2 w-2 h-2 bg-[#d1d5db] rounded-sm transform rotate-12"></div>
-            <div className="absolute bottom-6 -right-2 w-2 h-2 bg-[#fca5a5] rounded-full"></div>
-            <div className="absolute bottom-4 left-6 w-2 h-2 bg-[#ef4444] rounded-sm transform rotate-45"></div>
-            <div className="absolute top-12 right-2 w-1 h-1 bg-[#d1d5db] rounded-full"></div>
-            
-            {/* Red X Circle */}
-            <div className="w-24 h-24 rounded-full border-2 border-dashed border-[#f87171] flex justify-center items-center relative z-10 p-1">
-                <div className="w-full h-full bg-[#ffe4e6] rounded-full flex justify-center items-center">
-                <X className="w-10 h-10 text-[#ef4444]" strokeWidth={3} />
-                </div>
-            </div>
-            </div>
+            {/* Background Ambient Glow */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-[400px] bg-red-500/10 dark:bg-red-500/5 blur-[120px] rounded-full pointer-events-none"></div>
 
-            {/* Headings */}
-            <h2 className="text-3xl font-bold text-[#0f172a] mb-3 tracking-tight">Payment Failed</h2>
-            <p className="text-gray-500 text-center mb-8 max-w-md leading-relaxed">
-            We couldn't complete your payment. No amount has been deducted from your account.
-            </p>
+            <PaymentHeader tone="failed" onBack={() => navigate('/')} />
 
-            {/* Subscription Summary Card */}
-            <div className="w-full bg-[#fff5f5] border border-[#ffe4e6] rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-[#ffe4e6] rounded-full flex justify-center items-center shrink-0">
-                <CalendarDays className="w-6 h-6 text-[#ef4444]" />
-                </div>
-                <div>
-                <p className="text-sm text-gray-500 mb-0.5">Subscription</p>
-                <p className="font-bold text-gray-900 text-lg">{frequencyDetail} Subscription</p>
-                <p className="text-sm text-gray-500">AI Tutor Premium</p>
-                </div>
-            </div>
-            <div className="sm:text-right">
-                <p className="text-sm text-gray-500 mb-0.5">Amount</p>
-                <p className="text-xl font-bold text-[#ef4444]">UGX {amount?.toLocaleString()}</p>
-            </div>
-            </div>
+            {/* Main Content */}
+            <main className="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-10 md:py-16 flex flex-col items-center relative z-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
-            {/* Transaction Details Card */}
-            <div className="w-full bg-white border border-gray-100 rounded-2xl p-6 mb-6 shadow-sm">
-            <h3 className="font-bold text-gray-900 mb-5">Transaction Details</h3>
-            <div className="space-y-4">
-                {/* Row 1 */}
-                <div className="flex justify-between items-center text-sm py-1">
-                <div className="flex items-center gap-3 text-gray-500">
-                    <Calendar className="w-4 h-4" />
-                    <span>Date & Time</span>
-                </div>
-                <div className="text-gray-800 font-medium text-right">{date}</div>
-                </div>
-                {/* Row 2 */}
-                <div className="flex justify-between items-center text-sm py-1">
-                <div className="flex items-center gap-3 text-gray-500">
-                    <CreditCard className="w-4 h-4" />
-                    <span>Payment Method</span>
-                </div>
-                <div className="text-gray-800 font-medium text-right flex items-center gap-1.5">
-                    {/*<span className="text-[#16a34a] font-bold tracking-tight">M<span className="text-red-500">-</span>PESA</span>*/}
-                    {method}
-                </div>
-                </div>
-                {/* Row 3 */}
-                <div className="flex justify-between items-center text-sm py-1">
-                <div className="flex items-center gap-3 text-gray-500">
-                    <Smartphone className="w-4 h-4" />
-                    <span>Payment Account</span>
-                </div>
-                <div className="text-gray-800 font-medium text-right">{account}</div>
-                </div>
-                {/* Row 4 */}
-                <div className="flex justify-between items-center text-sm py-1">
-                <div className="flex items-center gap-3 text-gray-500">
-                    <Hash className="w-4 h-4" />
-                    <span>{transactionId || 'TXN-PENDING'}</span>
-                </div>
-                <div className="text-gray-800 font-medium text-right uppercase">TXN-20250531-104512-8F92K</div>
-                </div>
-                {/* Row 5 */}
-                <div className="flex justify-between items-center text-sm pt-4 mt-2 border-t border-gray-50">
-                <div className="flex items-center gap-3 text-gray-500">
-                    <AlertCircle className="w-4 h-4" />
-                    <span>Status</span>
-                </div>
-                <div className="bg-[#fee2e2] text-[#b91c1c] px-3 py-1 rounded-full font-medium text-xs">
-                    {status || 'pending'}
-                </div>
-                </div>
-            </div>
-            </div>
+                {/* Failed Graphic */}
+                <div className="relative flex justify-center items-center w-32 h-32 mb-6">
+                    <div className="absolute top-2 right-6 w-2 h-2 bg-[#f87171] rounded-sm transform rotate-45"></div>
+                    <div className="absolute top-8 left-2 w-1.5 h-1.5 bg-[#ef4444] rounded-full"></div>
+                    <div className="absolute top-2 -left-2 w-2 h-2 bg-gray-300 dark:bg-gray-600 rounded-sm transform rotate-12"></div>
+                    <div className="absolute bottom-6 -right-2 w-2 h-2 bg-[#fca5a5] rounded-full"></div>
+                    <div className="absolute bottom-4 left-6 w-2 h-2 bg-[#ef4444] rounded-sm transform rotate-45"></div>
+                    <div className="absolute top-12 right-2 w-1 h-1 bg-gray-300 dark:bg-gray-600 rounded-full"></div>
 
-            {/* Why did this happen Card */}
-            <div className="w-full bg-[#fff5f5] border border-[#ffe4e6] rounded-2xl p-6 mb-8 flex justify-between items-center gap-4">
-            <div className="flex gap-4 items-start">
-                <div className="shrink-0 mt-1">
-                <AlertCircle className="w-6 h-6 text-[#ef4444]" />
+                    <div className="w-24 h-24 rounded-full border-2 border-dashed border-[#f87171] flex justify-center items-center relative z-10 p-1">
+                        <div className="w-full h-full bg-[#ffe4e6] dark:bg-red-500/15 rounded-full flex justify-center items-center">
+                            <X className="w-10 h-10 text-[#ef4444]" strokeWidth={3} />
+                        </div>
+                    </div>
                 </div>
-                <div className='flex flex-col items-start justify-start'>
-                <h4 className="font-bold text-gray-900 mb-2">Why did this happen?</h4>
-                <ul className="flex flex-col justify-start items-start list-disc list-inside text-sm text-[#475569] space-y-1 mb-3">
-                    <li>Insufficient balance in your account.</li>
-                    <li>You may have cancelled the transaction.</li>
-                    <li>Network timeout or service temporarily unavailable.</li>
-                </ul>
-                <p className="text-sm font-medium text-gray-900">
-                    Please try again or use a different payment method.
-                </p>
-                </div>
-            </div>
-            
-            {/* Wallet Illustration Detail */}
-            <div className="hidden sm:block relative w-20 h-14 ml-2 shrink-0">
-                {/* Wallet base */}
-                <div className="absolute inset-0 bg-[#ffd6df] rounded-lg border border-[#ffb3c6]"></div>
-                {/* Wallet clasp/pocket */}
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-5 h-6 bg-[#fff0f3] border border-[#ffb3c6] rounded-l flex items-center pl-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-[#ffb3c6]"></div>
-                </div>
-                {/* Exclamation badge */}
-                <div className="absolute -bottom-2 -right-1 bg-[#ef4444] rounded-full w-6 h-6 flex justify-center items-center border-2 border-[#fff5f5]">
-                <span className="text-white text-xs font-bold">!</span>
-                </div>
-            </div>
-            </div>
 
-            {/* Action Buttons */}
-            <button 
-            onClick={()=>{navigate('/subscription')}}
-            className="relative w-full bg-[#3b12a8] hover:bg-[#2c0d80] text-white font-medium rounded-xl py-4 mb-4 flex justify-center items-center gap-2 transition-colors">
-            <RefreshCw className="w-5 h-5" />
-            <span>Try Again</span>
-            <ArrowRight className="w-5 h-5 absolute right-5" />
-            </button>
-            
-            <button 
-            onClick={()=>{navigate('/subscription')}}
-            className="w-full bg-white text-[#3b12a8] font-medium rounded-xl py-4 border border-[#cfbffe] flex justify-center items-center gap-2 hover:bg-[#f5f3ff] transition-colors shadow-sm">
-            <CreditCard className="w-5 h-5" />
-            Choose Another Payment Method
-            </button>
+                {/* Headings */}
+                <div className="text-center mb-10">
+                    <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white mb-3 tracking-tight">
+                        Payment Failed
+                    </h2>
+                    <p className="text-base text-gray-500 dark:text-gray-400 max-w-md mx-auto font-medium leading-relaxed">
+                        We couldn't complete your payment. If any money left your account, contact support and quote the reference below.
+                    </p>
+                </div>
 
-            {/* Footer Support Link */}
-            <div className="mt-8 mb-4 flex justify-center items-center gap-2 text-sm text-gray-500">
-            <Headphones className="w-4 h-4" />
-            <span>
-                Need help? <a href="#" className="text-[#3b12a8] font-medium hover:underline">Contact support</a>
-            </span>
-            </div>
+                {/* Subscription Summary Card */}
+                <div className="w-full bg-red-50 dark:bg-red-500/5 border border-red-100 dark:border-red-500/10 rounded-3xl p-6 sm:p-8 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div className="flex items-center gap-5">
+                        <div className="w-14 h-14 bg-red-100 dark:bg-red-500/10 rounded-2xl flex justify-center items-center shrink-0">
+                            <CalendarDays className="w-7 h-7 text-[#ef4444]" />
+                        </div>
+                        <div className="flex flex-col items-start">
+                            <p className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">Subscription</p>
+                            <p className="font-bold text-gray-900 dark:text-white text-xl mb-0.5">{planName}</p>
+                            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">AI Tutor Premium</p>
+                        </div>
+                    </div>
+                    <div className="sm:text-right pt-4 sm:pt-0 border-t border-red-100 dark:border-white/5 sm:border-0">
+                        <p className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">Amount</p>
+                        <p className="text-2xl font-extrabold text-[#ef4444] tracking-tight">UGX {formatAmount(amount)}</p>
+                    </div>
+                </div>
 
-        </main>
+                {/* Transaction Details Card */}
+                <div className="w-full bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/5 rounded-3xl p-6 sm:p-8 mb-6 shadow-sm">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+                        <Hash className="w-4 h-4 text-red-500" />
+                        Transaction Details
+                    </h3>
+
+                    <div className="flex flex-col space-y-2">
+                        <DetailRow icon={<Calendar className="w-4 h-4" />} label="Date & Time">
+                            {formatDate(date)}
+                        </DetailRow>
+
+                        {method && (
+                            <DetailRow icon={<CreditCard className="w-4 h-4" />} label="Payment Method">
+                                {method}
+                            </DetailRow>
+                        )}
+
+                        {maskedAccount && (
+                            <DetailRow icon={<Smartphone className="w-4 h-4" />} label="Payment Account">
+                                {maskedAccount}
+                            </DetailRow>
+                        )}
+
+                        <DetailRow icon={<Hash className="w-4 h-4" />} label="Reference ID">
+                            {transactionId ? (
+                                <span className="font-mono uppercase break-all bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded-md">
+                                    {transactionId}
+                                </span>
+                            ) : (
+                                'Not available'
+                            )}
+                        </DetailRow>
+
+                        <DetailRow icon={<AlertCircle className="w-4 h-4" />} label="Status" last>
+                            <span className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 px-3 py-1 rounded-full font-bold text-xs uppercase tracking-wider inline-block">
+                                {status || 'FAILED'}
+                            </span>
+                        </DetailRow>
+                    </div>
+                </div>
+
+                {/* Why did this happen */}
+                <div className="w-full bg-red-50 dark:bg-red-500/5 border border-red-100 dark:border-red-500/10 rounded-2xl p-5 sm:p-6 mb-8 flex gap-4 items-start">
+                    <AlertCircle className="w-6 h-6 text-[#ef4444] shrink-0 mt-0.5" />
+                    <div className="flex flex-col items-start">
+                        <h4 className="font-bold text-gray-900 dark:text-white mb-2">Why did this happen?</h4>
+                        <ul className="list-disc list-inside text-sm text-gray-600 dark:text-gray-400 space-y-1 mb-3 text-left">
+                            <li>Insufficient balance in your account.</li>
+                            <li>The transaction was cancelled or timed out.</li>
+                            <li>Network issue or service temporarily unavailable.</li>
+                        </ul>
+                        <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                            Please try again or use a different payment method.
+                        </p>
+                    </div>
+                </div>
+
+                {/* Action Buttons */}
+                <button
+                    onClick={() => navigate('/subscription')}
+                    className="relative w-full bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-2xl py-4 px-6 mb-4 flex justify-center items-center gap-2 transition-all shadow-lg shadow-violet-600/25 active:scale-[0.98]"
+                >
+                    <RefreshCw className="w-5 h-5" />
+                    <span>Try Again</span>
+                    <ArrowRight className="w-5 h-5 absolute right-5" />
+                </button>
+
+                <button
+                    onClick={() => navigate('/subscription')}
+                    className="w-full bg-white dark:bg-transparent text-violet-700 dark:text-violet-300 font-bold rounded-2xl py-4 px-6 border-2 border-violet-200 dark:border-white/10 flex justify-center items-center gap-2 hover:bg-violet-50 dark:hover:bg-white/5 transition-all active:scale-[0.98]"
+                >
+                    <CreditCard className="w-5 h-5" />
+                    Choose Another Payment Method
+                </button>
+
+                {/* Footer Support Link */}
+                <div className="mt-8 flex justify-center items-center gap-2 text-sm text-gray-500 dark:text-gray-400 font-medium">
+                    <Headphones className="w-4 h-4" />
+                    <span>
+                        Need help?{' '}
+                        <a href={supportHref} className="text-violet-600 dark:text-violet-400 font-bold hover:underline">
+                            Contact support
+                        </a>
+                    </span>
+                </div>
+            </main>
         </div>
     );
-    };
+};
 
 export default PaymentFailed;

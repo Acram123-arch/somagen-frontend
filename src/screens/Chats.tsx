@@ -93,9 +93,9 @@ const Chats = () => {
                                         {item.title || "New Conversation"}
                                     </span>
                                     {/* UPDATED: Keeps the ID as a subtle reference underneath */}
-                                    <span className="text-xs text-gray-400 dark:text-gray-500 truncate block mt-0.5">
+                                    {/*<span className="text-xs text-gray-400 dark:text-gray-500 truncate block mt-0.5">
                                         ID: {item.id}
-                                    </span>
+                                    </span>*/}
                                 </div>
                             </div>
 
