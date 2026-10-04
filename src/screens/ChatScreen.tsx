@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from "react";
-import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy, CircleDot} from "lucide-react";
+import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy, CircleDot } from "lucide-react";
 import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
@@ -16,18 +16,24 @@ interface Message {
 }
 
 // --- SEARCH TAB COMPONENT ---
-const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingSession }: any) => {
+const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingSession, focusOnMountRef }: any) => {
   const { user } = useAuthStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
 
+  const showBar = !isEmpty && !isFetchingSession;
+
   // Auto-resize textarea function
+  const resize = () => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+  };
+
   const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInput(e.target.value);
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
-    }
+    resize();
   };
 
   const handleFocus = () => {
@@ -38,13 +44,36 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingS
   };
 
   const onSend = () => {
+    if (!input.trim() || loading) return;
     sendMessage();
-    if (textareaRef.current) textareaRef.current.style.height = "auto"; // Reset height
+    // Reset to the CSS min-height instead of "auto" so the bar doesn't collapse and shift
+    if (textareaRef.current) textareaRef.current.style.height = "";
   };
 
+  // Keep the height in sync if the input is cleared/changed from outside
+  // (e.g. the Welcome screen set it, or it was reset after sending)
+  useEffect(() => {
+    if (!input && textareaRef.current) textareaRef.current.style.height = "";
+  }, [input]);
+
+  // MOBILE FIX: the Welcome textarea (which has the keyboard open) unmounts on first send,
+  // so the keyboard closes, the viewport grows back, and the bar jumps. Hand focus straight
+  // to this textarea in a layout effect (still inside the tap gesture) so the keyboard
+  // stays open and the viewport never resizes.
+  useLayoutEffect(() => {
+    if (showBar && focusOnMountRef?.current) {
+      focusOnMountRef.current = false;
+      textareaRef.current?.focus({ preventScroll: true });
+    }
+  }, [showBar, focusOnMountRef]);
+
+  // Not mounted while the Welcome screen owns the input. When it mounts it slides/fades
+  // in, so the change reads as intentional instead of a sudden jump.
+  if (!showBar) return null;
+
   return (
-    <div className={(!isEmpty && !isFetchingSession) ? `bg-gradient-to-t from-white via-white dark:from-[#09090b] dark:via-[#09090b] to-transparent pt-8 pb-4 md:pb-6 px-4 md:px-8 w-full shrink-0 z-10` : `hidden`}>
-      <div className="max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#121214] rounded-[24px] border border-gray-200 dark:border-white/10 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:shadow-none focus-within:ring-4 focus-within:ring-violet-500/10 focus-within:border-violet-500/50 transition-all duration-300 pr-2 pl-4 py-2">
+    <div className="bg-gradient-to-t from-white via-white dark:from-[#09090b] dark:via-[#09090b] to-transparent pt-8 pb-4 md:pb-6 px-4 md:px-8 w-full shrink-0 z-10 animate-in fade-in duration-200">
+      <div className="max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#121214] rounded-[24px] border border-gray-200 dark:border-white/10 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:shadow-none focus-within:ring-4 focus-within:ring-violet-500/10 focus-within:border-violet-500/50 transition-[box-shadow,border-color] duration-300 pr-2 pl-4 py-2">
 
         {/* Input Container */}
         <textarea
@@ -53,7 +82,7 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingS
           onChange={handleInput}
           onFocus={handleFocus}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
               onSend();
             }
@@ -68,8 +97,8 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingS
           disabled={!input.trim()}
           onClick={onSend}
           className={`h-11 w-11 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 mb-0.5 ${
-            input.trim() 
-              ? "bg-violet-600 hover:bg-violet-700 text-white shadow-md hover:-translate-y-0.5 active:translate-y-0" 
+            input.trim()
+              ? "bg-violet-600 hover:bg-violet-700 text-white shadow-md hover:-translate-y-0.5 active:translate-y-0"
               : "bg-gray-100 dark:bg-white/5 text-gray-400 dark:text-gray-600 cursor-not-allowed"
           }`}
         >
@@ -100,6 +129,8 @@ export default function ChatScreen() {
   const { user } = useAuthStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const prevMessageCount = useRef(0);
+  const focusInputOnMount = useRef(false);
 
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [downloadingIndex, setDownloadingIndex] = useState<number | null>(null);
@@ -112,13 +143,24 @@ export default function ChatScreen() {
   }, [fetchUser]);
 
   // Scroll to bottom functionality
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
+    messagesEndRef.current?.scrollIntoView({ behavior });
   };
 
   useEffect(() => {
-    if (messages.length > 0) scrollToBottom();
+    if (messages.length > 0) {
+      // First render of a conversation (first message, or a loaded session): jump instantly.
+      // A smooth scroll while the layout is still settling is what makes content "slide".
+      const behavior: ScrollBehavior = prevMessageCount.current === 0 ? "auto" : "smooth";
+      requestAnimationFrame(() => scrollToBottom(behavior));
+    }
+    prevMessageCount.current = messages.length;
   }, [messages]);
+
+  // Also keep pinned to the bottom when the loading skeleton / error appears
+  useEffect(() => {
+    if (loading || isError) requestAnimationFrame(() => scrollToBottom("smooth"));
+  }, [loading, isError]);
 
   // HANDLE COPY
   const handleCopy = async (text: string, index: number) => {
@@ -127,7 +169,7 @@ export default function ChatScreen() {
       setCopiedIndex(index);
       setTimeout(() => setCopiedIndex(null), 2000);
     } catch (err) {
-      console.error('Failed to copy text:', err);
+      console.error("Failed to copy text:", err);
     }
   };
 
@@ -137,7 +179,7 @@ export default function ChatScreen() {
     try {
       const response = await api.post(`/generate-docx?doc_type=default`, text, {
         headers: { "Content-Type": "text/plain" },
-        responseType: "blob", 
+        responseType: "blob",
       });
 
       saveAs(response.data, "Singularity_Response.docx");
@@ -173,7 +215,9 @@ export default function ChatScreen() {
       return;
     }
 
-    const userMessage: Message = { role: "user", text: input.trim() };
+    const text = input.trim();
+    focusInputOnMount.current = true; // keep the mobile keyboard open across the Welcome -> chat swap
+    const userMessage: Message = { role: "user", text };
     addMessage(userMessage);
     setLoading(true);
     setInput("");
@@ -181,12 +225,12 @@ export default function ChatScreen() {
 
     try {
       const data = {
-        chat: { message: input, session_id: sessionId || null },
-        user_id: { uid: user?.uid }
+        chat: { message: text, session_id: sessionId || null },
+        user_id: { uid: user?.uid },
       };
 
       const response = await api.post(`/query/`, data, {
-        headers: { "Content-Type": "application/json" }
+        headers: { "Content-Type": "application/json" },
       });
 
       const aiMessage: Message = { role: "agent", text: response.data.answer };
@@ -206,7 +250,7 @@ export default function ChatScreen() {
   };
 
   const retry = async () => {
-    const lastUserMessage = [...messages].reverse().find(msg => msg.role === "user");
+    const lastUserMessage = [...messages].reverse().find((msg) => msg.role === "user");
 
     if (!lastUserMessage) {
       console.log("No user message found to retry.");
@@ -218,11 +262,11 @@ export default function ChatScreen() {
     try {
       const data = {
         chat: { message: lastUserMessage.text, session_id: sessionId || null },
-        user_id: { uid: user?.uid }
+        user_id: { uid: user?.uid },
       };
 
       const response = await api.post(`/query/`, data, {
-        headers: { "Content-Type": "application/json" }
+        headers: { "Content-Type": "application/json" },
       });
 
       const aiMessage: Message = { role: "agent", text: response.data.answer };
@@ -244,15 +288,18 @@ export default function ChatScreen() {
 
   const isFetchingSession = isInitialLoading && !!sessionId;
   const isEmpty = !isFetchingSession && messages.length === 0;
+  const isCentered = isEmpty || isFetchingSession;
 
   return (
-    <div className={`flex flex-col ${(isEmpty || isFetchingSession) ? 'min-h-full' : 'h-full'} w-full bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans relative overflow-hidden rounded-lg`}>
+    // Always h-full (was min-h-full in the empty state) so the container never changes size
+    // when the first message is sent.
+    <div className="flex flex-col h-full w-full bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans relative overflow-hidden rounded-lg">
 
       {/* Chat Area Container */}
-      <div 
+      <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-4 custom-scrollbar ${(isEmpty || isFetchingSession) ? 'flex items-center justify-center' : ''}`}
+        className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-4 custom-scrollbar ${isCentered ? "flex items-center justify-center" : ""}`}
       >
         <div className="w-full max-w-3xl mx-auto flex pt-6 md:pt-10 h-full">
           {isFetchingSession ? (
@@ -265,23 +312,21 @@ export default function ChatScreen() {
             </div>
           ) : isEmpty ? (
             /* --- WELCOME SCREEN --- */
-            <Welcome 
-              input={input} 
-              setInput={setInput} 
-              sendMessage={sendMessage} 
-              loading={loading} 
+            <Welcome
+              input={input}
+              setInput={setInput}
+              sendMessage={sendMessage}
+              loading={loading}
               isEmpty={isEmpty}
             />
           ) : (
             /* --- MESSAGES LIST --- */
-            <div className="w-full flex flex-col gap-6 pb-10 min-w-0">
+            <div className="w-full flex flex-col gap-6 pb-10 min-w-0 self-start">
               {messages.map((item, index) => {
                 const isUser = item.role === "user";
 
                 return isUser ? (
-                  /* =========================================
-                    USER MESSAGE CARD
-                     ========================================= */
+                  /* USER MESSAGE CARD */
                   <div key={index} className="w-full flex justify-end animate-in fade-in slide-in-from-bottom-2 duration-300">
                     <div className="bg-gradient-to-br from-violet-600 to-indigo-600 text-white px-6 py-4 rounded-[24px] rounded-br-[6px] max-w-[85%] md:max-w-[75%] shadow-[0_4px_14px_0_rgba(124,58,237,0.15)] text-left flex flex-col gap-1">
                       <div className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">
@@ -290,9 +335,7 @@ export default function ChatScreen() {
                     </div>
                   </div>
                 ) : (
-                  /* =========================================
-                    AI MESSAGE CARD
-                     ========================================= */
+                  /* AI MESSAGE CARD */
                   <div key={index} className="w-full flex justify-start animate-in fade-in slide-in-from-bottom-2 duration-300 min-w-0">
                     <div className="bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/10 rounded-[24px] rounded-bl-[6px] px-4 sm:px-7 py-5 w-full min-w-0 shadow-sm dark:shadow-none text-left flex flex-col gap-3 transition-all">
 
@@ -374,7 +417,7 @@ export default function ChatScreen() {
                         <CircleDot size={20} className="text-violet-600 dark:text-violet-400" />
                       </div>
                       <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-tight">
-                        Singularity
+                        SomaGen
                       </span>
                     </div>
                     <Loading />
@@ -385,12 +428,12 @@ export default function ChatScreen() {
               {/* Error State */}
               {isError && !loading && (
                 <div className="w-full flex justify-start animate-in fade-in duration-300">
-                    <Error sendMessage={retry} />
+                  <Error sendMessage={retry} />
                 </div>
               )}
 
               {/* Dummy div to scroll to */}
-              <div ref={messagesEndRef} className="h-6 shrink-0" /> 
+              <div ref={messagesEndRef} className="h-6 shrink-0" />
             </div>
           )}
         </div>
@@ -398,8 +441,8 @@ export default function ChatScreen() {
 
       {/* Scroll to Bottom Button */}
       {showScrollBottom && !isEmpty && !isFetchingSession && (
-        <button 
-          onClick={scrollToBottom}
+        <button
+          onClick={() => scrollToBottom("smooth")}
           className="absolute bottom-[90px] md:bottom-[100px] left-1/2 -translate-x-1/2 bg-white/80 dark:bg-[#1a1a1a]/80 backdrop-blur-md text-gray-700 dark:text-gray-300 p-2.5 rounded-full shadow-lg border border-gray-200/50 dark:border-gray-800/50 z-40 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all animate-in fade-in zoom-in-95 duration-200"
         >
           <ArrowDown size={18} strokeWidth={2.5} />
@@ -407,13 +450,14 @@ export default function ChatScreen() {
       )}
 
       {/* Input Tab */}
-      <SearchTab 
-        input={input} 
-        setInput={setInput} 
-        sendMessage={sendMessage} 
-        loading={loading} 
+      <SearchTab
+        input={input}
+        setInput={setInput}
+        sendMessage={sendMessage}
+        loading={loading}
         isEmpty={isEmpty}
         isFetchingSession={isFetchingSession}
+        focusOnMountRef={focusInputOnMount}
       />
     </div>
   );
