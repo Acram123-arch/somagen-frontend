@@ -182,7 +182,7 @@ export default function ChatScreen() {
         responseType: "blob",
       });
 
-      saveAs(response.data, "Singularity_Response.docx");
+      saveAs(response.data, "SomaGen_Response.docx");
 
       setDownloadedIndex(index);
       setTimeout(() => setDownloadedIndex(null), 2000);
@@ -207,15 +207,23 @@ export default function ChatScreen() {
     }
   }, [sessionId, fetchSessionById, messages.length]);
 
-  const sendMessage = async () => {
-    if (!input.trim()) return;
+  // `override` lets other components (the Welcome quiz flow) send a specific text.
+  // It's needed because setInput() is async: calling setInput(x) and then sendMessage()
+  // would still send the OLD input from this render.
+  const sendMessage = async (override?: string) => {
+    // Ignore double-sends while a request is already running
+    if (loading) return;
+
+    // typeof check: if this is ever wired straight to onClick, the click event
+    // must not be mistaken for message text
+    const text = (typeof override === "string" ? override : input).trim();
+    if (!text) return;
 
     if (!userInfo) {
       console.log("User not loaded yet");
       return;
     }
 
-    const text = input.trim();
     focusInputOnMount.current = true; // keep the mobile keyboard open across the Welcome -> chat swap
     const userMessage: Message = { role: "user", text };
     addMessage(userMessage);

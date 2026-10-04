@@ -8,7 +8,9 @@ import FAQ from './faqs';
 type Props = {
     input: string;
     setInput: React.Dispatch<React.SetStateAction<string>>;
-    sendMessage: () => Promise<void>;
+    // `override` lets the quiz flow send its request directly. setInput is async, so
+    // sending right after it would otherwise send the old input.
+    sendMessage: (override?: string) => Promise<void>;
     loading: boolean;
     isEmpty: boolean;
 }
@@ -19,10 +21,57 @@ const complexityOptions = [
     { label: 'High Complexity', value: 'High' }
 ];
 
+type RoleKey = 'STUDENT' | 'TEACHER' | 'DEFAULT';
+
+// All role-specific wording lives here. DEFAULT is used when the role is unknown.
+const copyByRole: Record<RoleKey, {
+    introBefore: string;
+    introAfter: string;
+    itemButton: string;
+    itemPanelTitle: string;
+    placeholder: (subject?: string | null) => string;
+    whyTitle: string;
+    whyBody: string;
+}> = {
+    STUDENT: {
+        introBefore: "I'm here to help you master any topic or answer questions in ",
+        introAfter: ". Let's learn together.",
+        itemButton: 'Practice Questions',
+        itemPanelTitle: 'Configure your practice',
+        placeholder: (subject) => `Ask SomaGen about ${subject}...`,
+        whyTitle: "Here's why you should give it a try",
+        whyBody: "Are you struggling with homework, preparing for exams, or just curious about certain concepts? SomaGen explains things step by step and adapts to how you learn. Get clear explanations, worked examples and exam-style practice whenever you need them."
+    },
+    TEACHER: {
+        introBefore: "I'm here to help you plan lessons and build questions and assessments in ",
+        introAfter: ". Let's get your class ready.",
+        itemButton: 'Generate Item',
+        itemPanelTitle: 'Configure your items',
+        placeholder: (subject) => `Ask SomaGen to help you teach ${subject}...`,
+        whyTitle: "Here's how SomaGen saves you time",
+        whyBody: "Planning lessons and writing assessments takes hours. SomaGen helps you draft lesson notes, generate exam-style questions with score guides, and adjust the difficulty for your class, so you can spend more time teaching."
+    },
+    DEFAULT: {
+        introBefore: "I'm here to help you learn, teach and answer questions in ",
+        introAfter: ". Let's get started.",
+        itemButton: 'Generate Item',
+        itemPanelTitle: 'Configure your item',
+        placeholder: (subject) => `Ask SomaGen about ${subject}...`,
+        whyTitle: "Here's why you should give it a try",
+        whyBody: "Whether you're a student preparing for exams or a teacher planning lessons and assessments, SomaGen gives you clear explanations, step-by-step guidance and exam-style questions whenever you need them."
+    }
+};
+
 const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const { subject } = useChatStore();
     const { userInfo, fetchUser, user } = useAuthStore();
     const { topics, fetchTopics, loadingTopics } = useTopicStore();
+
+    // Role is saved on the profile at signup. Cast so this compiles even if your
+    // UserData type doesn't list it yet (better: add `role` to UserData).
+    const role = (userInfo as { role?: string } | null)?.role;
+    const roleKey: RoleKey = role === 'STUDENT' || role === 'TEACHER' ? role : 'DEFAULT';
+    const copy = copyByRole[roleKey];
 
     // UI State
     const [showQuizOptions, setShowQuizOptions] = useState(false);
@@ -30,10 +79,10 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const [extraInfo, setExtraInfo] = useState("");
     const [complexity, setComplexity] = useState("High"); 
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-    
+
     // New state for the custom complexity dropdown
     const [isComplexityDropdownOpen, setIsComplexityDropdownOpen] = useState(false);
-    
+
     const [searchTerm, setSearchTerm] = useState('');
     const [isAuthOpen, setIsAuthOpen] = useState(false);
 
@@ -103,16 +152,13 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         if (textareaRef.current) textareaRef.current.style.height = "auto";
     };
 
-    const handleQuizInfo = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            sendMessage();
-            setExtraInfo("");
-        }
-    };
-
     const onSendQuiz = () => {
-        handleFocus();
+        // Same gate as the chat box: guests get the sign-in sheet instead of sending
+        if (!user) {
+            setIsAuthOpen(true);
+            return;
+        }
+
         if (selectedValues.length === 0) {
             alert("Please select at least one topic for the quiz.");
             return;
@@ -125,7 +171,16 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         }
 
         setInput(request);
-        sendMessage();
+        sendMessage(request);
+    };
+
+    // Enter in the focus field does the same as clicking Generate
+    // (before, it sent whatever was in the main chat box)
+    const handleQuizInfo = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            onSendQuiz();
+        }
     };
 
     const filteredData = topics.filter((item) =>
@@ -143,7 +198,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                     </span>! 👋
                 </h1>
                 <p className="text-base sm:text-lg text-gray-500 dark:text-gray-400 max-w-xl">
-                    I'm here to help you master any topic or answer questions in <strong className="text-gray-800 dark:text-gray-200">{subject}</strong>. Let's learn together.
+                    {copy.introBefore}<strong className="text-gray-800 dark:text-gray-200">{subject}</strong>{copy.introAfter}
                 </p>
             </div>
 
@@ -158,7 +213,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                             <FileText size={20} className="text-blue-600 dark:text-blue-400" strokeWidth={2.5} />
                         </div>
                         <span className="font-semibold text-gray-700 dark:text-gray-200">
-                            Generate Item
+                            {copy.itemButton}
                         </span>
                     </button>
                 ) : (
@@ -167,7 +222,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                         <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
                             <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2">
                                 <Sparkles size={18} className="text-violet-500" />
-                                Configure your item
+                                {copy.itemPanelTitle}
                             </h3>
                             <button onClick={() => setShowQuizOptions(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
                                 <X size={20} />
@@ -261,7 +316,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
 
                             {/* Options Row: Complexity + Extra Info + Submit Button */}
                             <div className="flex flex-col sm:flex-row gap-3">
-                                
+
                                 {/* Custom Complexity Dropdown */}
                                 <div className="relative w-full sm:w-44 shrink-0" ref={complexityDropdownRef}>
                                     <div
@@ -345,7 +400,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                     onSend();
                                 }
                             }}
-                            placeholder={`Ask SomaGen about ${subject}...`}
+                            placeholder={copy.placeholder(subject)}
                             className="w-full bg-transparent min-h-[60px] max-h-[200px] py-4 pl-5 pr-16 outline-none text-gray-900 dark:text-gray-100 placeholder-gray-400 resize-none rounded-[calc(1.5rem-2px)] overflow-y-auto no-scrollbar"
                             rows={1}
                         />
@@ -376,10 +431,10 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
             <div className="w-full max-w-3xl mt-12 mb-8 bg-white dark:bg-[#1a1a1a] rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 sm:p-8 flex flex-col items-center">
                 <div className="max-w-2xl text-center space-y-4">
                     <h2 className="font-bold text-xl sm:text-2xl text-gray-800 dark:text-white">
-                        Here's why you should give it a try
+                        {copy.whyTitle}
                     </h2>
                     <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base leading-relaxed">
-                        Are you struggling with homework, preparing for exams, or just curious about certain concepts? SomaGen provides interactive tutoring that adapts to your unique learning style. Dive deep into concepts with instant access to expert knowledge, detailed explanations, and step-by-step guidance.
+                        {copy.whyBody}
                     </p>
                 </div>
 
@@ -388,7 +443,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                         SomaGen FAQs - How it works & what you can do
                     </h3>
                     <div className="w-full max-w-2xl mx-auto">
-                        <FAQ />
+                        <FAQ role={roleKey} />
                     </div>
                 </div>
             </div>
