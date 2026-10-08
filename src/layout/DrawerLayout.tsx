@@ -242,7 +242,7 @@ const DrawerLayout = (
                             <span className="flex items-center justify-center w-[22px] h-[22px] rounded-full bg-violet-600 text-white shrink-0">
                                 <Plus size={14} strokeWidth={3} />
                             </span>
-                            <span className='text-[18px] leading-none text-gray-500 dark:text-gray-400'>New chat</span>
+                            <span className='text-[14px] sm:text-[16px] md:text-[18px] leading-none text-gray-500 dark:text-gray-400'>New chat</span>
                         </button>
 
                         {user && (
@@ -251,7 +251,7 @@ const DrawerLayout = (
                                 className={`${rowBase} ${isChats ? rowActive : rowIdle}`}
                             >
                                 <MessageSquare size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-                                <span className='text-[18px] leading-none text-gray-500 dark:text-gray-400'>Chats</span>
+                                <span className='text-[14px] sm:text-[16px] md:text-[18px] leading-none text-gray-500 dark:text-gray-400'>Chats</span>
                             </button>
                         )}
                     </div>
@@ -268,7 +268,7 @@ const DrawerLayout = (
                                     className={`${rowBase} ${rowIdle}`}
                                 >
                                     <Icon size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-                                    <span className="flex-1 truncate text-left text-[18px] leading-none text-gray-500 dark:text-gray-400">{label}</span>
+                                    <span className="flex-1 truncate text-left text-[14px] sm:text-[16px] md:text-[18px] leading-none text-gray-500 dark:text-gray-400">{label}</span>
                                     {external && <ExternalLink size={13} className="text-gray-400 shrink-0" />}
                                 </a>
                             ))}
