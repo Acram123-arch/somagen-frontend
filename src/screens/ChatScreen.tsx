@@ -15,6 +15,12 @@ interface Message {
   text: string;
 }
 
+// Font for assistant replies (system font, nothing to load)
+const AI_FONT = '"Times New Roman", Times, serif';
+
+// Warm page background (light) used by the screen and the input fade
+const PAGE_BG = "bg-[#FAF9F5] dark:bg-[#09090b]";
+
 // --- SEARCH TAB COMPONENT ---
 const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingSession, focusOnMountRef }: any) => {
   const { user } = useAuthStore();
@@ -67,15 +73,15 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingS
     }
   }, [showBar, focusOnMountRef]);
 
-  // Not mounted while the Welcome screen owns the input. When it mounts it slides/fades
-  // in, so the change reads as intentional instead of a sudden jump.
+  // Not mounted while the Welcome screen owns the input. When it mounts it fades in,
+  // so the change reads as intentional instead of a sudden jump.
   if (!showBar) return null;
 
   return (
-    <div className="bg-gradient-to-t from-white via-white dark:from-[#09090b] dark:via-[#09090b] to-transparent pt-8 pb-4 md:pb-6 px-4 md:px-8 w-full shrink-0 z-10 animate-in fade-in duration-200">
-      <div className="max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#121214] rounded-[24px] border border-gray-200 dark:border-white/10 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:shadow-none focus-within:ring-4 focus-within:ring-violet-500/10 focus-within:border-violet-500/50 transition-[box-shadow,border-color] duration-300 pr-2 pl-4 py-2">
+    <div className="bg-gradient-to-t from-[#FAF9F5] via-[#FAF9F5] dark:from-[#09090b] dark:via-[#09090b] to-transparent pt-6 pb-4 md:pb-6 px-4 md:px-8 w-full shrink-0 z-10 animate-in fade-in duration-200">
+      <div className="max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.04)] focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none transition-[box-shadow,border-color] duration-200 pr-2.5 pl-4 py-2.5">
 
-        {/* Input Container */}
+        {/* Input */}
         <textarea
           ref={textareaRef}
           value={input}
@@ -87,8 +93,8 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingS
               onSend();
             }
           }}
-          placeholder="Ask SomaGen..."
-          className="flex-1 bg-transparent max-h-[200px] min-h-[44px] py-3 outline-none text-gray-900 dark:text-gray-100 resize-none custom-scrollbar text-[15px] leading-relaxed placeholder-gray-400 dark:placeholder-gray-500"
+          placeholder="Reply to SomaGen..."
+          className="flex-1 bg-transparent max-h-[200px] min-h-[40px] py-2.5 outline-none text-gray-900 dark:text-gray-100 resize-none custom-scrollbar text-[16px] leading-relaxed placeholder-gray-400 dark:placeholder-gray-500"
           rows={1}
         />
 
@@ -96,13 +102,14 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingS
         <button
           disabled={!input.trim()}
           onClick={onSend}
-          className={`h-11 w-11 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 mb-0.5 ${
+          aria-label="Send message"
+          className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 mb-0.5 ${
             input.trim()
-              ? "bg-violet-600 hover:bg-violet-700 text-white shadow-md hover:-translate-y-0.5 active:translate-y-0"
-              : "bg-gray-100 dark:bg-white/5 text-gray-400 dark:text-gray-600 cursor-not-allowed"
+              ? "bg-violet-600 hover:bg-violet-700 text-white active:scale-95"
+              : "bg-violet-600/25 dark:bg-violet-500/25 text-white/80 cursor-not-allowed"
           }`}
         >
-          {loading ? <Square size={16} fill="currentColor" strokeWidth={3} className="animate-pulse" /> : <ArrowUp size={22} strokeWidth={2.5} />}
+          {loading ? <Square size={14} fill="currentColor" strokeWidth={3} className="animate-pulse" /> : <ArrowUp size={20} strokeWidth={2.5} />}
         </button>
       </div>
 
@@ -110,6 +117,10 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingS
     </div>
   );
 };
+
+// Small icon-style action button used under assistant replies
+const actionBtn =
+  "flex items-center gap-1.5 h-8 px-2 rounded-lg text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed shrink-0";
 
 // --- MAIN CHAT SCREEN COMPONENT ---
 export default function ChatScreen() {
@@ -301,7 +312,7 @@ export default function ChatScreen() {
   return (
     // Always h-full (was min-h-full in the empty state) so the container never changes size
     // when the first message is sent.
-    <div className="flex flex-col h-full w-full bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans relative overflow-hidden rounded-lg">
+    <div className={`flex flex-col h-full w-full ${PAGE_BG} text-gray-900 dark:text-gray-100 relative overflow-hidden`}>
 
       {/* Chat Area Container */}
       <div
@@ -313,8 +324,8 @@ export default function ChatScreen() {
           {isFetchingSession ? (
             /* --- SESSION LOADING STATE --- */
             <div className="w-full flex flex-col items-center justify-center h-full animate-in fade-in duration-500">
-              <Loader2 className="w-10 h-10 animate-spin text-violet-600 dark:text-violet-500 mb-4" />
-              <p className="text-sm text-gray-500 dark:text-gray-400 font-medium tracking-wide">
+              <Loader2 className="w-8 h-8 animate-spin text-violet-600 dark:text-violet-500 mb-4" />
+              <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">
                 Loading conversation...
               </p>
             </div>
@@ -329,107 +340,89 @@ export default function ChatScreen() {
             />
           ) : (
             /* --- MESSAGES LIST --- */
-            <div className="w-full flex flex-col gap-6 pb-10 min-w-0 self-start">
+            <div className="w-full flex flex-col gap-8 pb-10 min-w-0 self-start">
               {messages.map((item, index) => {
                 const isUser = item.role === "user";
 
                 return isUser ? (
-                  /* USER MESSAGE CARD */
-                  <div key={index} className="w-full flex justify-end animate-in fade-in slide-in-from-bottom-2 duration-300">
-                    <div className="bg-gradient-to-br from-violet-600 to-indigo-600 text-white px-6 py-4 rounded-[24px] rounded-br-[6px] max-w-[85%] md:max-w-[75%] shadow-[0_4px_14px_0_rgba(124,58,237,0.15)] text-left flex flex-col gap-1">
-                      <div className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">
+                  /* USER MESSAGE: soft rounded bubble, no gradient */
+                  <div key={index} className="w-full flex justify-end animate-in fade-in duration-300">
+                    <div className="bg-[#F0EEE6] dark:bg-white/10 text-gray-900 dark:text-gray-100 px-4 py-3 rounded-2xl max-w-[85%] md:max-w-[75%] text-left">
+                      <div 
+                      
+                      className="text-[18px] leading-relaxed whitespace-pre-wrap break-words">
                         {item.text}
                       </div>
                     </div>
                   </div>
                 ) : (
-                  /* AI MESSAGE CARD */
-                  <div key={index} className="w-full flex justify-start animate-in fade-in slide-in-from-bottom-2 duration-300 min-w-0">
-                    <div className="bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/10 rounded-[24px] rounded-bl-[6px] px-4 sm:px-7 py-5 w-full min-w-0 shadow-sm dark:shadow-none text-left flex flex-col gap-3 transition-all">
+                  /* ASSISTANT MESSAGE: plain text on the page, no card */
+                  <div key={index} className="w-full min-w-0 animate-in fade-in duration-300 text-left">
 
-                      {/* AI Header Info */}
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center border border-violet-200 dark:border-violet-800 shrink-0">
-                          <CircleDot size={20} className="text-violet-600 dark:text-violet-400" />
-                        </div>
-                        <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-tight">
-                          SomaGen
-                        </span>
-                      </div>
+                    {/* Content */}
+                    <div
+                      style={{ fontFamily: AI_FONT }}
+                      className="text-gray-900 dark:text-gray-100 leading-[1.7] text-[21px] min-w-0 max-w-full overflow-x-auto custom-scrollbar overflow-hidden"
+                    >
+                      <LLMResponseRenderer content={item.text} />
+                    </div>
 
-                      {/* AI Content */}
-                      <div className="text-gray-800 dark:text-gray-200 leading-relaxed text-[15px] min-w-0 max-w-full overflow-x-auto custom-scrollbar">
-                        <LLMResponseRenderer content={item.text} />
-                      </div>
+                    {/* Quiet action row: brand mark + icon actions */}
+                    <div className="mt-3 flex items-center justify-start gap-1 flex-wrap">
+                      <CircleDot size={18} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400 mr-1.5 shrink-0" />
 
-                      {/* Actions Bar (Footer) */}
-                      <div className="mt-2 pt-3 flex items-center justify-start gap-2 border-t border-gray-100 dark:border-white/5 flex-wrap">
-                        {/* Copy Button */}
-                        <button
-                          onClick={() => handleCopy(item.text, index)}
-                          aria-label="Copy to clipboard"
-                          className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-all duration-200 shrink-0"
-                        >
-                          {copiedIndex === index ? (
-                            <>
-                              <Check size={15} strokeWidth={2.5} className="text-emerald-500 dark:text-emerald-400" />
-                              <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy size={15} />
-                              <span>Copy</span>
-                            </>
-                          )}
-                        </button>
+                      {/* Copy */}
+                      <button
+                        onClick={() => handleCopy(item.text, index)}
+                        aria-label="Copy to clipboard"
+                        title="Copy"
+                        className={actionBtn}
+                      >
+                        {copiedIndex === index ? (
+                          <>
+                            <Check size={16} strokeWidth={2.5} className="text-emerald-600 dark:text-emerald-400" />
+                            <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
+                          </>
+                        ) : (
+                          <Copy size={16} strokeWidth={1.75} />
+                        )}
+                      </button>
 
-                        <div className="w-px h-3.5 bg-gray-300 dark:bg-gray-700 mx-1 shrink-0"></div>
-
-                        {/* Download Button */}
-                        <button
-                          onClick={() => handleDownloadDocx(item.text, index)}
-                          disabled={downloadingIndex === index}
-                          aria-label="Download as DOCX"
-                          className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
-                        >
-                          {downloadingIndex === index ? (
-                            <>
-                              <Loader2 size={15} className="animate-spin text-violet-500" />
-                              <span className="text-violet-500">Exporting...</span>
-                            </>
-                          ) : downloadedIndex === index ? (
-                            <>
-                              <Check size={15} strokeWidth={2.5} className="text-emerald-500 dark:text-emerald-400" />
-                              <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
-                            </>
-                          ) : (
-                            <>
-                              <Download size={15} />
-                              <span>Word</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-
+                      {/* Download as Word */}
+                      <button
+                        onClick={() => handleDownloadDocx(item.text, index)}
+                        disabled={downloadingIndex === index}
+                        aria-label="Download as DOCX"
+                        title="Download as Word"
+                        className={actionBtn}
+                      >
+                        {downloadingIndex === index ? (
+                          <>
+                            <Loader2 size={16} className="animate-spin text-violet-500" />
+                            <span className="text-violet-500">Exporting...</span>
+                          </>
+                        ) : downloadedIndex === index ? (
+                          <>
+                            <Check size={16} strokeWidth={2.5} className="text-emerald-600 dark:text-emerald-400" />
+                            <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
+                          </>
+                        ) : (
+                          <>
+                            <Download size={16} strokeWidth={1.75} />
+                            <span>Word</span>
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
                 );
               })}
 
-              {/* Loading State Skeleton */}
+              {/* Loading State */}
               {loading && (
-                <div className="w-full flex justify-start animate-in fade-in duration-300 min-w-0">
-                  <div className="bg-white dark:bg-[#121214] border border-gray-200/80 dark:border-white/10 rounded-[24px] rounded-bl-[6px] px-4 sm:px-7 py-5 w-full min-w-0 shadow-sm dark:shadow-none text-left flex flex-col gap-3">
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center border border-violet-200 dark:border-violet-800 shrink-0">
-                        <CircleDot size={20} className="text-violet-600 dark:text-violet-400" />
-                      </div>
-                      <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-tight">
-                        SomaGen
-                      </span>
-                    </div>
-                    <Loading />
-                  </div>
+                <div className="w-full min-w-0 flex flex-col gap-3 animate-in fade-in duration-300 text-left">
+                  <CircleDot size={18} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400 animate-pulse" />
+                  <Loading />
                 </div>
               )}
 
@@ -451,9 +444,10 @@ export default function ChatScreen() {
       {showScrollBottom && !isEmpty && !isFetchingSession && (
         <button
           onClick={() => scrollToBottom("smooth")}
-          className="absolute bottom-[90px] md:bottom-[100px] left-1/2 -translate-x-1/2 bg-white/80 dark:bg-[#1a1a1a]/80 backdrop-blur-md text-gray-700 dark:text-gray-300 p-2.5 rounded-full shadow-lg border border-gray-200/50 dark:border-gray-800/50 z-40 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all animate-in fade-in zoom-in-95 duration-200"
+          aria-label="Scroll to bottom"
+          className="absolute bottom-[90px] md:bottom-[100px] left-1/2 -translate-x-1/2 bg-white dark:bg-[#18181b] text-gray-600 dark:text-gray-300 p-2 rounded-full shadow-md border border-black/10 dark:border-white/10 z-40 hover:bg-gray-50 dark:hover:bg-white/10 transition-all animate-in fade-in zoom-in-95 duration-200"
         >
-          <ArrowDown size={18} strokeWidth={2.5} />
+          <ArrowDown size={18} strokeWidth={2} />
         </button>
       )}
 

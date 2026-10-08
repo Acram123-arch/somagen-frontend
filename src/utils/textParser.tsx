@@ -11,111 +11,173 @@ interface LLMResponseRendererProps {
     content: string;
 }
 
+// Reply font, set here so the renderer looks right wherever it is used
+const REPLY_FONT = '"Times New Roman", Times, serif';
+
+// Code always stays monospace, even when the reply text is Georgia
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+
 /**
  * Robust YouTube ID and start_time extractor
  * Handles both youtube.com/watch?v=... and youtu.be/... formats
  */
 const extractYoutubeData = (urlString: string) => {
     try {
-    const url = new URL(urlString);
-    let video_id = url.searchParams.get('v');
-    
-    // Fallback for youtu.be/ID URLs
-    if (!video_id && url.hostname === 'youtu.be') {
-        video_id = url.pathname.slice(1);
-    }
+        const url = new URL(urlString);
+        let video_id = url.searchParams.get('v');
 
-    // Extract time (strip 's' if present, e.g., t=120s)
-    let start_time = url.searchParams.get('t');
-    if (start_time && start_time.endsWith('s')) {
-        start_time = start_time.replace('s', '');
-    }
+        // Fallback for youtu.be/ID URLs
+        if (!video_id && url.hostname === 'youtu.be') {
+            video_id = url.pathname.slice(1);
+        }
 
-    return { id: video_id, start_time };
+        // Extract time (strip 's' if present, e.g., t=120s)
+        let start_time = url.searchParams.get('t');
+        if (start_time && start_time.endsWith('s')) {
+            start_time = start_time.replace('s', '');
+        }
+
+        return { id: video_id, start_time };
     } catch (error) {
-    return { id: null, start_time: null };
+        return { id: null, start_time: null };
     }
 };
 
+// Times New Roman looks small at normal sizes, so the base size is 18px and headings are one step larger.
 const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) => {
     return (
-    <div className="w-full max-w-4xl mx-auto font-[sans-serif] text-gray-900 text-sm dark:text-gray-100">
-        <div className="leading-loose dark:prose-invert max-w-none text-sm space-y-4">
-        <ReactMarkdown
-        remarkPlugins={[remarkMath, remarkGfm]}
-        rehypePlugins={[rehypeKatex]}
-        components={{
-          // 1. Override standard text/paragraphs
-            p: ({ node, ...props }) => (
-                <p className="leading-loose text-[15px] sm:text-sm mb-4" {...props} />
-            ),
+        <div
+            style={{ fontFamily: REPLY_FONT }}
+            className="w-full max-w-none text-left text-gray-900 dark:text-gray-100 [&>*:last-child]:mb-0"
+        >
+            <ReactMarkdown
+                remarkPlugins={[remarkMath, remarkGfm]}
+                rehypePlugins={[rehypeKatex]}
+                components={{
+                    // Paragraphs
+                    p: ({ node, ...props }) => (
+                        <p className="leading-[1.7] mb-4" {...props} />
+                    ),
 
-          // 2. Override Links to render YouTube Videos
-            a: ({ node, href, children, ...props }) => {
-            if (!href) return null;
+                    // Headings (Tailwind's reset strips these, so style them explicitly)
+                    h1: ({ node, ...props }) => (
+                        <h1 className="text-3xl font-bold leading-snug mt-6 mb-3" {...props} />
+                    ),
+                    h2: ({ node, ...props }) => (
+                        <h2 className="text-2xl font-bold leading-snug mt-6 mb-3" {...props} />
+                    ),
+                    h3: ({ node, ...props }) => (
+                        <h3 className="text-xl font-semibold leading-snug mt-5 mb-2" {...props} />
+                    ),
+                    h4: ({ node, ...props }) => (
+                        <h4 className="text-lg font-semibold leading-snug mt-4 mb-2" {...props} />
+                    ),
 
-            const { id, start_time } = extractYoutubeData(href);
+                    // Lists
+                    ul: ({ node, ...props }) => (
+                        <ul className="list-disc pl-6 mb-4 space-y-1.5 marker:text-gray-400" {...props} />
+                    ),
+                    ol: ({ node, ...props }) => (
+                        <ol className="list-decimal pl-6 mb-4 space-y-1.5 marker:text-gray-400" {...props} />
+                    ),
+                    li: ({ node, ...props }) => (
+                        <li className="leading-[1.7] pl-1" {...props} />
+                    ),
 
-            // If it's a YouTube link, render an embedded iframe
-            if (id) {
-                const src = `https://www.youtube.com/embed/${id}${start_time ? `?start=${start_time}` : ''}`;
-                return (
-                <div className="w-full my-6 rounded-xl overflow-hidden shadow-lg bg-black aspect-video flex justify-center items-center">
-                    <iframe
-                    className="w-full h-full"
-                    src={src}
-                    title="YouTube video player"
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    />
-                </div>
-                );
-            }
+                    strong: ({ node, ...props }) => (
+                        <strong className="font-semibold" {...props} />
+                    ),
 
-            // Otherwise, render a standard web link
-            return (
-                <a 
-                href={href} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-[#5b03f3] text-sm hover:underline"
-                {...props}
-                >
-                    {children}
-                </a>
-            );
-        },
+                    blockquote: ({ node, ...props }) => (
+                        <blockquote className="border-l-4 border-gray-300 dark:border-gray-600 pl-4 my-4 text-gray-600 dark:text-gray-400 italic" {...props} />
+                    ),
 
-          // 3. Override Code Blocks (for inline code and code blocks)
-        code: ({ node, inline, className, children, ...props }: any) => {
-        //const match = /language-(\w+)/.exec(className || '');
-            
-        if (!inline) {
-            return (
-            <div className="my-4 bg-gray-100 dark:bg-gray-800 rounded-lg p-4 overflow-x-auto border text-sm border-gray-200 dark:border-gray-700">
-                <code className={className} {...props}>
-                    {children}
-                </code>
-            </div>
-            );
-        }
-            // Inline code
-            return (
-                <code className="bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 px-1.5 py-0.5 rounded text-sm font-mono" {...props}>
-                    {children}
-                </code>
-            );
-        },
-    }}
-    >
-        {content}
-    </ReactMarkdown>
-    </div>
-    </div>
+                    hr: ({ node, ...props }) => (
+                        <hr className="my-6 border-gray-200 dark:border-gray-700" {...props} />
+                    ),
+
+                    // Tables (scroll sideways on small screens)
+                    table: ({ node, ...props }) => (
+                        <div className="my-4 overflow-x-auto">
+                            <table className="w-full text-[18px] border-collapse" {...props} />
+                        </div>
+                    ),
+                    th: ({ node, ...props }) => (
+                        <th className="text-left font-semibold px-3 py-2 border-b border-gray-300 dark:border-gray-600 bg-black/[0.03] dark:bg-white/5" {...props} />
+                    ),
+                    td: ({ node, ...props }) => (
+                        <td className="px-3 py-2 border-b border-gray-200 dark:border-gray-700 align-top" {...props} />
+                    ),
+
+                    // Links: render YouTube links as embedded videos
+                    a: ({ node, href, children, ...props }) => {
+                        if (!href) return null;
+
+                        const { id, start_time } = extractYoutubeData(href);
+
+                        // If it's a YouTube link, render an embedded iframe
+                        if (id) {
+                            const src = `https://www.youtube.com/embed/${id}${start_time ? `?start=${start_time}` : ''}`;
+                            return (
+                                <div className="w-full my-6 rounded-xl overflow-hidden shadow-lg bg-black aspect-video flex justify-center items-center">
+                                    <iframe
+                                        className="w-full h-full"
+                                        src={src}
+                                        title="YouTube video player"
+                                        frameBorder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowFullScreen
+                                    />
+                                </div>
+                            );
+                        }
+
+                        // Otherwise, render a standard web link
+                        return (
+                            <a
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#5b03f3] dark:text-violet-400 underline underline-offset-2 decoration-[#5b03f3]/30 hover:decoration-current"
+                                {...props}
+                            >
+                                {children}
+                            </a>
+                        );
+                    },
+
+                    // Code (inline + blocks), always monospace
+                    code: ({ node, inline, className, children, ...props }: any) => {
+                        if (!inline) {
+                            return (
+                                <div className="my-4 bg-gray-100 dark:bg-gray-800 rounded-lg p-4 overflow-x-auto border border-gray-200 dark:border-gray-700">
+                                    <code
+                                        className={`${className || ''} text-[13px] leading-relaxed`}
+                                        style={{ fontFamily: MONO }}
+                                        {...props}
+                                    >
+                                        {children}
+                                    </code>
+                                </div>
+                            );
+                        }
+                        // Inline code
+                        return (
+                            <code
+                                className="bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 px-1.5 py-0.5 rounded text-[0.85em]"
+                                style={{ fontFamily: MONO }}
+                                {...props}
+                            >
+                                {children}
+                            </code>
+                        );
+                    },
+                }}
+            >
+                {content}
+            </ReactMarkdown>
+        </div>
     );
 };
 
 export default LLMResponseRenderer;
-
-

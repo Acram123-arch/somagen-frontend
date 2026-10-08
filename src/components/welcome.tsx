@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useChatStore } from './state';
-import { Square, FileText, ArrowUp, Loader2, X, Search, Sparkles, ChevronDown } from 'lucide-react';
+import { Square, FileText, ArrowUp, Loader2, X, Search, Sparkles, ChevronDown, CircleDot, Check } from 'lucide-react';
 import AuthGate from "../components/authSheet";
 import { useAuthStore, useTopicStore } from './state';
 import FAQ from './faqs';
@@ -15,6 +15,9 @@ type Props = {
     isEmpty: boolean;
 }
 
+// Same font as assistant replies, used for the greeting (like Claude's serif headline)
+//const HEADLINE_FONT = '"Times New Roman", Times, serif';
+
 const complexityOptions = [
     { label: 'Low Complexity', value: 'Low' },
     { label: 'Medium Complexity', value: 'Medium' },
@@ -24,6 +27,8 @@ const complexityOptions = [
 type RoleKey = 'STUDENT' | 'TEACHER' | 'DEFAULT';
 
 // All role-specific wording lives here. DEFAULT is used when the role is unknown.
+// placeholder() falls back to a generic prompt when no subject is selected
+// (before, an empty subject produced "Ask SomaGen about undefined...").
 const copyByRole: Record<RoleKey, {
     introBefore: string;
     introAfter: string;
@@ -38,7 +43,7 @@ const copyByRole: Record<RoleKey, {
         introAfter: ". Let's learn together.",
         itemButton: 'Practice Questions',
         itemPanelTitle: 'Configure your practice',
-        placeholder: (subject) => `Ask SomaGen about ${subject}...`,
+        placeholder: (subject) => subject ? `Ask SomaGen about ${subject}...` : 'Ask SomaGen anything...',
         whyTitle: "Here's why you should give it a try",
         whyBody: "Are you struggling with homework, preparing for exams, or just curious about certain concepts? SomaGen explains things step by step and adapts to how you learn. Get clear explanations, worked examples and exam-style practice whenever you need them."
     },
@@ -47,7 +52,7 @@ const copyByRole: Record<RoleKey, {
         introAfter: ". Let's get your class ready.",
         itemButton: 'Generate Item',
         itemPanelTitle: 'Configure your items',
-        placeholder: (subject) => `Ask SomaGen to help you teach ${subject}...`,
+        placeholder: (subject) => subject ? `Ask SomaGen to help you teach ${subject}...` : 'Ask SomaGen to help you teach...',
         whyTitle: "Here's how SomaGen saves you time",
         whyBody: "Planning lessons and writing assessments takes hours. SomaGen helps you draft lesson notes, generate exam-style questions with score guides, and adjust the difficulty for your class, so you can spend more time teaching."
     },
@@ -56,11 +61,16 @@ const copyByRole: Record<RoleKey, {
         introAfter: ". Let's get started.",
         itemButton: 'Generate Item',
         itemPanelTitle: 'Configure your item',
-        placeholder: (subject) => `Ask SomaGen about ${subject}...`,
+        placeholder: (subject) => subject ? `Ask SomaGen about ${subject}...` : 'Ask SomaGen anything...',
         whyTitle: "Here's why you should give it a try",
         whyBody: "Whether you're a student preparing for exams or a teacher planning lessons and assessments, SomaGen gives you clear explanations, step-by-step guidance and exam-style questions whenever you need them."
     }
 };
+
+// Shared look for the quiz panel's fields. text-base on mobile (16px) stops iOS Safari
+// from zooming the page when a field is focused; sm:text-sm keeps desktop compact.
+const fieldBase = "bg-[#FAF9F5] dark:bg-[#111] border border-black/10 dark:border-white/10 rounded-xl text-base sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500";
+const dropdownPanel = "absolute z-20 w-full mt-2 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 overflow-hidden";
 
 const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const { subject } = useChatStore();
@@ -80,7 +90,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const [complexity, setComplexity] = useState("High"); 
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-    // New state for the custom complexity dropdown
+    // State for the custom complexity dropdown
     const [isComplexityDropdownOpen, setIsComplexityDropdownOpen] = useState(false);
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -90,7 +100,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
 
     const dropdownRef = useRef<HTMLDivElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const complexityDropdownRef = useRef<HTMLDivElement>(null); // New ref for click-outside
+    const complexityDropdownRef = useRef<HTMLDivElement>(null);
 
     // fetch user information
     useEffect(() => {
@@ -119,6 +129,12 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    // Whenever the input is emptied (after sending, or from outside), drop the manual height
+    // so the box returns to its normal size instead of staying tall.
+    useEffect(() => {
+        if (!input && textareaRef.current) textareaRef.current.style.height = "";
+    }, [input]);
+
     // Handlers
     const toggleSelection = (value: string) => {
         setSelectedValues((prev) =>
@@ -133,9 +149,10 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
 
     const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         setInput(e.target.value);
-        if (textareaRef.current) {
-            textareaRef.current.style.height = "auto";
-            textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+        const el = textareaRef.current;
+        if (el) {
+            el.style.height = "auto";
+            el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
         }
     };
 
@@ -147,9 +164,10 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     };
 
     const onSend = () => {
-        if (!input.trim()) return;
+        if (!input.trim() || loading) return;
         sendMessage();
-        if (textareaRef.current) textareaRef.current.style.height = "auto";
+        // "" returns to the CSS min-height ("auto" briefly collapsed the box)
+        if (textareaRef.current) textareaRef.current.style.height = "";
     };
 
     const onSendQuiz = () => {
@@ -158,6 +176,8 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
             setIsAuthOpen(true);
             return;
         }
+
+        if (loading) return;
 
         if (selectedValues.length === 0) {
             alert("Please select at least one topic for the quiz.");
@@ -170,12 +190,12 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
             request += `. Focus on: ${extraInfo.trim()}`;
         }
 
-        setInput(request);
+        // Send the text directly. (Calling setInput(request) first only flashed the
+        // request in the chat box and was cleared again by sendMessage.)
         sendMessage(request);
     };
 
     // Enter in the focus field does the same as clicking Generate
-    // (before, it sent whatever was in the main chat box)
     const handleQuizInfo = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "Enter") {
             e.preventDefault();
@@ -187,54 +207,100 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         item.label.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    return (
-        <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full py-8 px-4 sm:px-6 bg-gray-50/50 dark:bg-black/5 transition-colors duration-300 font-sans">
+    const canSend = !!input.trim() && !loading;
 
-            {/* --- Header Section --- */}
-            <div className="w-full max-w-3xl flex flex-col items-center justify-center mb-10 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-white mb-3 tracking-tight">
-                    Hello, <span className="text-transparent bg-gradient-to-r from-blue-600 via-violet-600 to-pink-500 bg-clip-text">
-                        {userInfo?.last_name || 'Guest'}
-                    </span>! 👋
-                </h1>
-                <p className="text-base sm:text-lg text-gray-500 dark:text-gray-400 max-w-xl">
-                    {copy.introBefore}<strong className="text-gray-800 dark:text-gray-200">{subject}</strong>{copy.introAfter}
+    return (
+        <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full pt-6 sm:pt-12 pb-8 transition-colors duration-300">
+
+            {/* --- Greeting (serif headline, like Claude's home) --- */}
+            <div className="w-full max-w-3xl flex flex-col items-center mb-8 text-center animate-in fade-in duration-500">
+                <div className="flex items-center justify-center gap-3 mb-3">
+                    <CircleDot size={32} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400 shrink-0" />
+                    <h1
+                        //style={{ fontFamily: HEADLINE_FONT }}
+                        className="text-4xl sm:text-5xl font-normal text-gray-900 dark:text-white tracking-tight"
+                    >
+                        Hello, {userInfo?.last_name || 'Guest'}
+                    </h1>
+                </div>
+                <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-xl">
+                    {copy.introBefore}{subject && <strong className="font-semibold text-gray-900 dark:text-gray-200">{subject}</strong>}{copy.introAfter}
                 </p>
             </div>
 
-            {/* --- Action Section (Quiz Me) --- */}
-            <div className="w-full max-w-3xl flex flex-col items-center mb-8">
+            {/* --- Chat Input (same look as the bar shown once the chat starts) --- */}
+            <div className="w-full max-w-3xl">
+                <div className="relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.04)] focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none transition-[box-shadow,border-color] duration-200 pr-2.5 pl-4 py-2.5">
+                    <textarea
+                        ref={textareaRef}
+                        value={input}
+                        onChange={handleInput}
+                        onFocus={handleFocus}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                onSend();
+                            }
+                        }}
+                        placeholder={copy.placeholder(subject)}
+                        className="flex-1 bg-transparent min-h-[48px] max-h-[200px] py-3 outline-none text-[16px] leading-relaxed text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 resize-none overflow-y-auto no-scrollbar"
+                        rows={1}
+                    />
+
+                    <button
+                        disabled={!canSend}
+                        onClick={onSend}
+                        aria-label="Send message"
+                        className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 mb-0.5 ${
+                            canSend
+                                ? "bg-violet-600 hover:bg-violet-700 text-white active:scale-95"
+                                : "bg-violet-600/25 dark:bg-violet-500/25 text-white/80 cursor-not-allowed"
+                        }`}
+                    >
+                        {loading ? (
+                            <Square size={14} fill="currentColor" strokeWidth={3} className="animate-pulse" />
+                        ) : (
+                            <ArrowUp size={20} strokeWidth={2.5} />
+                        )}
+                    </button>
+                </div>
+            </div>
+
+            <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+
+            {/* --- Quick action (pill under the input, like Claude's suggestion chips) --- */}
+            <div className="w-full max-w-3xl flex flex-col items-center mt-4">
                 {!showQuizOptions ? (
                     <button
                         onClick={() => setShowQuizOptions(true)}
-                        className="flex items-center gap-3 py-3.5 px-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all active:scale-95 group"
+                        className="inline-flex items-center gap-3 h-10 px-4 rounded-full bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-black/[0.03] dark:hover:bg-white/5 active:scale-[0.98] transition-all"
                     >
-                        <div className="bg-blue-100 dark:bg-blue-500/20 p-2 rounded-lg group-hover:bg-blue-200 dark:group-hover:bg-blue-500/30 transition-colors">
-                            <FileText size={20} className="text-blue-600 dark:text-blue-400" strokeWidth={2.5} />
-                        </div>
-                        <span className="font-semibold text-gray-700 dark:text-gray-200">
-                            {copy.itemButton}
-                        </span>
+                        <FileText size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400" />
+                        {copy.itemButton}
                     </button>
                 ) : (
-                    <div className="w-full bg-white dark:bg-[#1a1a1a] p-5 sm:p-6 rounded-3xl border border-gray-200 dark:border-gray-800 shadow-lg shadow-black/5 animate-in zoom-in-95 duration-200 space-y-5">
+                    <div className="w-full bg-white dark:bg-[#18181b] p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-5 text-left">
 
-                        <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
-                            <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2">
-                                <Sparkles size={18} className="text-violet-500" />
+                        <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
+                            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+                                <Sparkles size={17} className="text-violet-600 dark:text-violet-400" />
                                 {copy.itemPanelTitle}
                             </h3>
-                            <button onClick={() => setShowQuizOptions(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                                <X size={20} />
+                            <button
+                                onClick={() => setShowQuizOptions(false)}
+                                aria-label="Close"
+                                className="p-1.5 -mr-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                            >
+                                <X size={18} />
                             </button>
                         </div>
 
-                        <div className="space-y-4">
-                            {/* Custom Multi-Select Dropdown Container */}
+                        <div className="space-y-3">
+                            {/* Multi-select topics */}
                             <div className="relative" ref={dropdownRef}>
                                 <div
                                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                    className="min-h-[3rem] w-full bg-gray-50 dark:bg-[#111] border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-colors"
+                                    className={`${fieldBase} min-h-[3rem] w-full px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-colors`}
                                 >
                                     <div className="flex flex-wrap gap-2 flex-1">
                                         {selectedValues.length === 0 && (
@@ -245,11 +311,12 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                             return (
                                                 <span
                                                     key={val}
-                                                    className="flex items-center gap-1.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 px-3 py-1 rounded-lg text-sm font-medium shadow-sm"
+                                                    className="flex items-center gap-1.5 bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 text-gray-800 dark:text-gray-200 px-2.5 py-1 rounded-lg text-sm font-medium"
                                                 >
                                                     {item?.label}
                                                     <button
                                                         onClick={(e) => unSelect(val, e)}
+                                                        aria-label={`Remove ${item?.label ?? 'topic'}`}
                                                         className="text-gray-400 hover:text-red-500 transition-colors focus:outline-none"
                                                     >
                                                         <X size={14} strokeWidth={3} />
@@ -258,20 +325,19 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                             );
                                         })}
                                     </div>
-                                    <ChevronDown size={18} className={`text-gray-400 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                                    <ChevronDown size={18} className={`text-gray-400 shrink-0 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
                                 </div>
 
-                                {/* Dropdown List */}
                                 {isDropdownOpen && (
-                                    <div className="absolute z-20 w-full mt-2 bg-white dark:bg-[#1f1f1f] border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden">
-                                        <div className="p-3 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-[#141414] relative">
+                                    <div className={dropdownPanel}>
+                                        <div className="p-3 border-b border-black/5 dark:border-white/10 relative">
                                             <Search size={16} className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400" />
                                             <input
                                                 type="text"
                                                 placeholder="Search topics..."
                                                 value={searchTerm}
                                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                                className="w-full bg-white dark:bg-[#2a2a2a] text-gray-900 dark:text-white pl-9 pr-4 py-2 rounded-lg outline-none border border-gray-200 dark:border-transparent focus:border-violet-400 dark:focus:border-violet-500 transition-colors placeholder-gray-400 text-sm"
+                                                className={`${fieldBase} w-full pl-9 pr-4 py-2 outline-none focus:border-violet-500 transition-colors`}
                                             />
                                         </div>
 
@@ -290,17 +356,15 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                                                 onClick={() => toggleSelection(item.value)}
                                                                 className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-sm transition-colors ${
                                                                     isSelected 
-                                                                    ? 'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 font-medium' 
-                                                                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2a]'
+                                                                    ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium' 
+                                                                    : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
                                                                 }`}
                                                             >
                                                                 <span className="truncate pr-4">{item.label}</span>
                                                                 {isSelected && (
-                                                                    <div className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-white" viewBox="0 0 20 20" fill="currentColor">
-                                                                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                                                        </svg>
-                                                                    </div>
+                                                                    <span className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
+                                                                        <Check size={11} strokeWidth={3.5} className="text-white" />
+                                                                    </span>
                                                                 )}
                                                             </li>
                                                         );
@@ -314,24 +378,23 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                 )}
                             </div>
 
-                            {/* Options Row: Complexity + Extra Info + Submit Button */}
+                            {/* Options row: complexity + focus + submit */}
                             <div className="flex flex-col sm:flex-row gap-3">
 
-                                {/* Custom Complexity Dropdown */}
+                                {/* Complexity */}
                                 <div className="relative w-full sm:w-44 shrink-0" ref={complexityDropdownRef}>
                                     <div
                                         onClick={() => setIsComplexityDropdownOpen(!isComplexityDropdownOpen)}
-                                        className="h-12 w-full bg-gray-50 dark:bg-[#111] border border-gray-200 dark:border-gray-700 rounded-xl px-4 flex items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-colors"
+                                        className={`${fieldBase} h-12 w-full px-4 flex items-center justify-between cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-colors`}
                                     >
-                                        <span className="text-gray-900 dark:text-white text-sm whitespace-nowrap overflow-hidden text-ellipsis">
+                                        <span className="whitespace-nowrap overflow-hidden text-ellipsis">
                                             {complexityOptions.find(opt => opt.value === complexity)?.label || 'Select Complexity'}
                                         </span>
                                         <ChevronDown size={18} className={`text-gray-400 shrink-0 transition-transform ${isComplexityDropdownOpen ? 'rotate-180' : ''}`} />
                                     </div>
 
-                                    {/* Dropdown List */}
                                     {isComplexityDropdownOpen && (
-                                        <div className="absolute z-20 w-full mt-2 bg-white dark:bg-[#1f1f1f] border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden">
+                                        <div className={dropdownPanel}>
                                             <ul className="py-1">
                                                 {complexityOptions.map((item) => {
                                                     const isSelected = complexity === item.value;
@@ -344,17 +407,15 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                                             }}
                                                             className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-sm transition-colors ${
                                                                 isSelected 
-                                                                ? 'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 font-medium' 
-                                                                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2a]'
+                                                                ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium' 
+                                                                : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
                                                             }`}
                                                         >
                                                             <span className="truncate pr-4">{item.label}</span>
                                                             {isSelected && (
-                                                                <div className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-white" viewBox="0 0 20 20" fill="currentColor">
-                                                                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                                                    </svg>
-                                                                </div>
+                                                                <span className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
+                                                                    <Check size={11} strokeWidth={3.5} className="text-white" />
+                                                                </span>
                                                             )}
                                                         </li>
                                                     );
@@ -370,11 +431,12 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                     value={extraInfo}
                                     onChange={(e) => setExtraInfo(e.target.value)}
                                     onKeyDown={handleQuizInfo}
-                                    className="w-full sm:flex-1 h-12 bg-gray-50 dark:bg-[#111] text-gray-900 dark:text-white placeholder-gray-400 px-4 rounded-xl border border-gray-200 dark:border-gray-700 outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all text-sm"
+                                    className={`${fieldBase} w-full sm:flex-1 h-12 px-4 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all`}
                                 />
                                 <button
                                     onClick={onSendQuiz}
-                                    className="w-full sm:w-auto shrink-0 h-12 px-6 bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 dark:text-gray-900 text-white rounded-xl font-semibold text-sm transition-colors shadow-sm whitespace-nowrap"
+                                    disabled={loading}
+                                    className="w-full sm:w-auto shrink-0 h-12 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm active:scale-[0.98] transition-all whitespace-nowrap"
                                 >
                                     Generate
                                 </button>
@@ -384,65 +446,25 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                 )}
             </div>
 
-            {/* --- Chat Input Area --- */}
-            <div className="w-full max-w-3xl relative group">
-                {/* Gradient Border Wrapper */}
-                <div className="w-full p-[2px] rounded-3xl bg-gradient-to-r from-blue-500 via-violet-600 to-pink-500 shadow-lg shadow-blue-500/10">
-                    <div className="bg-white dark:bg-gray-900 rounded-[calc(1.5rem-2px)] relative flex flex-col">
-                        <textarea
-                            ref={textareaRef}
-                            value={input}
-                            onChange={handleInput}
-                            onFocus={handleFocus}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' && !e.shiftKey) {
-                                    e.preventDefault();
-                                    onSend();
-                                }
-                            }}
-                            placeholder={copy.placeholder(subject)}
-                            className="w-full bg-transparent min-h-[60px] max-h-[200px] py-4 pl-5 pr-16 outline-none text-gray-900 dark:text-gray-100 placeholder-gray-400 resize-none rounded-[calc(1.5rem-2px)] overflow-y-auto no-scrollbar"
-                            rows={1}
-                        />
-
-                        {/* Send Button Absolute positioned */}
-                        <button
-                            disabled={!input.trim() || loading}
-                            onClick={onSend}
-                            className={`absolute right-3 bottom-3 h-10 w-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm ${
-                                input.trim() && !loading
-                                    ? "bg-black text-white dark:bg-white dark:text-black hover:scale-105 active:scale-95"
-                                    : "bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500 cursor-not-allowed"
-                            }`}
-                        >
-                            {loading ? (
-                                <Square size={16} fill="currentColor" strokeWidth={3} className="animate-pulse" />
-                            ) : (
-                                <ArrowUp size={20} strokeWidth={2.5} />
-                            )}
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
-
-            {/* --- Extra Information & FAQs --- */}
-            <div className="w-full max-w-3xl mt-12 mb-8 bg-white dark:bg-[#1a1a1a] rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 sm:p-8 flex flex-col items-center">
-                <div className="max-w-2xl text-center space-y-4">
-                    <h2 className="font-bold text-xl sm:text-2xl text-gray-800 dark:text-white">
+            {/* --- Extra information & FAQs (quiet, no card) --- */}
+            <div className="w-full max-w-3xl mt-14 pt-8 border-t border-black/5 dark:border-white/10 text-left">
+                <div className="max-w-2xl space-y-3">
+                    <h2
+                        //style={{ fontFamily: HEADLINE_FONT }}
+                        className="text-2xl sm:text-3xl font-normal text-gray-900 dark:text-white tracking-tight"
+                    >
                         {copy.whyTitle}
                     </h2>
-                    <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base leading-relaxed">
+                    <p className="text-gray-600 dark:text-gray-400 text-[15px] sm:text-base leading-relaxed">
                         {copy.whyBody}
                     </p>
                 </div>
 
                 <div className="w-full mt-10">
-                    <h3 className="text-xs sm:text-sm font-bold text-gray-400 dark:text-gray-500 tracking-wider uppercase mb-6 text-center">
+                    <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-4">
                         SomaGen FAQs - How it works & what you can do
                     </h3>
-                    <div className="w-full max-w-2xl mx-auto">
+                    <div className="w-full max-w-2xl">
                         <FAQ role={roleKey} />
                     </div>
                 </div>

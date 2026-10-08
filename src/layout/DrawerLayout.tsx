@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { PenSquare, MessageSquare, Menu, UserCircle, CircleDot, X, LifeBuoy, ChevronDown, MessageCircle, Mail, Megaphone } from 'lucide-react';
+import { PenSquare, MessageSquare, Menu, CircleDot, X, Plus, ChevronDown, ChevronRight, MessageCircle, Mail, Megaphone, ExternalLink, Sparkles, Rocket } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import Profile from '../components/profile';
 
@@ -32,6 +32,49 @@ const supportLinks = [
     },
 ];
 
+// --- Shared sidebar styles (quiet, warm, minimal rows) ---
+const rowBase = "flex items-center justify-start text-left w-full gap-3 h-9 px-3 rounded-lg text-[14px] leading-none tracking-[-0.005em] transition-colors duration-150 group";
+const rowActive = "bg-black/[0.06] dark:bg-white/10 text-gray-900 dark:text-white font-medium";
+const rowIdle = "text-gray-800 dark:text-gray-200 hover:bg-black/[0.04] dark:hover:bg-white/5";
+// App font: Plus Jakarta Sans (modern geometric sans), with system fallbacks
+const APP_FONT = '"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+
+// Wordmark font
+//const GEORGIA = 'Georgia, "Times New Roman", serif';
+const iconClass = "text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200";
+
+// Muted, collapsible section (like "Recents" in Claude)
+const NavSection = ({
+    title,
+    defaultOpen = true,
+    children,
+}: {
+    title: string;
+    defaultOpen?: boolean;
+    children: React.ReactNode;
+}) => {
+    const [open, setOpen] = useState(defaultOpen);
+
+    return (
+        <div>
+            <button
+                onClick={() => setOpen((o) => !o)}
+                aria-expanded={open}
+                className="flex items-center justify-between w-full h-8 px-3 rounded-lg text-left text-[13px] font-medium leading-none text-gray-600 dark:text-gray-400 hover:bg-black/[0.04] dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
+            >
+                <span className="text-left">{title}</span>
+                <ChevronDown size={15} className={`text-gray-400 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
+            </button>
+
+            <div className={`grid transition-all duration-200 ease-out ${open ? 'grid-rows-[1fr] opacity-100 visible' : 'grid-rows-[0fr] opacity-0 invisible'}`}>
+                <div className="overflow-hidden">
+                    <div className="pt-0.5 pb-1 space-y-0.5">{children}</div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
 const DrawerLayout = (
     //{ children }: { children: React.ReactNode }
     ) => {
@@ -42,7 +85,26 @@ const DrawerLayout = (
 
     const navigate = useNavigate();
     const location = useLocation();
-    const [supportOpen, setSupportOpen] = useState(false);
+
+    const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
+    const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
+
+    // Load the app font once (Google Fonts) and make nested `font-sans` elements
+    // (e.g. the Profile dropdown) inherit it instead of the system stack.
+    useEffect(() => {
+        if (document.getElementById('app-font-link')) return;
+
+        const link = document.createElement('link');
+        link.id = 'app-font-link';
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
+        document.head.appendChild(link);
+
+        const style = document.createElement('style');
+        style.id = 'app-font-style';
+        style.textContent = '.drawer-shell .font-sans { font-family: inherit; }';
+        document.head.appendChild(style);
+    }, []);
 
     // Fetch user on mount
     useEffect(() => {
@@ -121,18 +183,23 @@ const DrawerLayout = (
         navigate("/");
     };
 
+    const isHome = location.pathname === '/';
+    const isChats = location.pathname === '/chats';
+    const isUserPage = location.pathname === '/user';
+
     return (
         <div
-            className="fixed left-0 w-full flex bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 font-sans overflow-hidden"
+            className="drawer-shell fixed left-0 w-full flex text-left bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 overflow-hidden antialiased"
             style={{
                 top: 'var(--app-top, 0px)',
                 height: 'var(--app-height, 100dvh)',
+                fontFamily: APP_FONT,
             }}
         >
 
             {/* Mobile Sidebar Overlay */}
             <div
-                className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300 ${
+                className={`fixed inset-0 bg-black/40 z-40 md:hidden transition-opacity duration-300 ${
                     isSideBarOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
                 }`}
                 onClick={() => setIsSideBarOpen(false)}
@@ -141,134 +208,144 @@ const DrawerLayout = (
 
             {/* Sidebar (Desktop Persistent & Mobile Drawer) */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex flex-col w-[280px] bg-gray-50 dark:bg-[#121214] border-r border-gray-200 dark:border-white/5 transform transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] md:relative md:translate-x-0 shadow-2xl md:shadow-none ${
+                className={`fixed inset-y-0 left-0 z-50 flex flex-col w-72 bg-[#F7F6F2] dark:bg-[#121214] border-r border-black/5 dark:border-white/5 transform transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] md:relative md:translate-x-0 shadow-xl md:shadow-none ${
                     isSideBarOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
-                {/* Sidebar Header / Logo */}
-                <div className="flex items-center justify-between h-16 px-5 w-full">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-gradient-to-tr from-violet-600 to-blue-500 rounded-lg p-1.5 shadow-sm">
-                            <CircleDot size={22} strokeWidth={3} className="text-white" />
-                        </div>
-                        <span className="font-bold text-xl tracking-tight text-gray-900 dark:text-white">SomaGen</span>
+                {/* Wordmark */}
+                <div className="flex items-center justify-between h-16 px-4 w-full shrink-0">
+                    <div className="flex items-center gap-2">
+                        <CircleDot size={26} strokeWidth={3} className="text-violet-600 dark:text-violet-400" />
+                        <span 
+                        //style={{ fontFamily: GEORGIA }} 
+                        className="text-[26px] font-bold leading-none tracking-tight text-gray-900 dark:text-white">SomaGen</span>
                     </div>
 
                     {/* Close button for Mobile */}
                     <button 
-                        className="md:hidden p-2 rounded-xl text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+                        className="md:hidden p-2 -mr-2 rounded-lg text-gray-500 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
                         onClick={() => setIsSideBarOpen(false)}
+                        aria-label="Close menu"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
-                {/* Navigation Links */}
-                <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5 custom-scrollbar">
-                    <button
-                        onClick={handleNewChat}
-                        className={`flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${
-                            location.pathname === '/' 
-                            ? 'bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 font-semibold' 
-                            : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5 font-medium hover:text-gray-900 dark:hover:text-white'
-                        }`}
-                    >
-                        <PenSquare size={18} className={location.pathname === '/' ? 'text-violet-600 dark:text-violet-400' : 'text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'} />
-                        <span className="text-sm">New Chat</span>
-                    </button>
-
-                    {user && (
+                {/* Navigation */}
+                <nav className="flex-1 overflow-y-auto px-2 pt-1 pb-3 custom-scrollbar">
+                    <div className="space-y-0.5">
+                        {/* New chat: accent circle with a plus, like Claude */}
                         <button
-                            onClick={() => navigate("/chats")}
-                            className={`flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${
-                                location.pathname === '/chats' 
-                                ? 'bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 font-semibold' 
-                                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5 font-medium hover:text-gray-900 dark:hover:text-white'
-                            }`}
+                            onClick={handleNewChat}
+                            className={`${rowBase} ${isHome ? rowActive : rowIdle}`}
                         >
-                            <MessageSquare size={18} className={location.pathname === '/chats' ? 'text-violet-600 dark:text-violet-400' : 'text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'} />
-                            <span className="text-sm">Chats History</span>
+                            <span className="flex items-center justify-center w-[22px] h-[22px] rounded-full bg-violet-600 text-white shrink-0">
+                                <Plus size={14} strokeWidth={3} />
+                            </span>
+                            <span className='text-[18px] leading-none text-gray-500 dark:text-gray-400'>New chat</span>
                         </button>
-                    )}
 
-                    {/* Mobile Only - User Profile Link */}
-                    {user && (
-                        <div className="block md:hidden pt-2 mt-2 border-t border-gray-200 dark:border-white/5">
+                        {user && (
                             <button
-                                onClick={() => navigate("/user")}
-                                className={`flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${
-                                    location.pathname === '/user' 
-                                    ? 'bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 font-semibold' 
-                                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5 font-medium hover:text-gray-900 dark:hover:text-white'
-                                }`}
+                                onClick={() => navigate("/chats")}
+                                className={`${rowBase} ${isChats ? rowActive : rowIdle}`}
                             >
-                                <UserCircle size={18} className={location.pathname === '/user' ? 'text-violet-600 dark:text-violet-400' : 'text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'} />
-                                <span className="text-sm">{userInfo?.first_name || 'User'} {userInfo?.last_name || 'Profile'}</span>
+                                <MessageSquare size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+                                <span className='text-[18px] leading-none text-gray-500 dark:text-gray-400'>Chats</span>
                             </button>
-                        </div>
-                    )}
+                        )}
+                    </div>
+
+                    {/* Support */}
+                    <div className="mt-5">
+                        <NavSection title="Contact support" defaultOpen={true}>
+                            {supportLinks.map(({ label, href, icon: Icon, external }) => (
+                                <a
+                                    key={label}
+                                    href={href}
+                                    target={external ? "_blank" : undefined}
+                                    rel={external ? "noopener noreferrer" : undefined}
+                                    className={`${rowBase} ${rowIdle}`}
+                                >
+                                    <Icon size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+                                    <span className="flex-1 truncate text-left text-[18px] leading-none text-gray-500 dark:text-gray-400">{label}</span>
+                                    {external && <ExternalLink size={13} className="text-gray-400 shrink-0" />}
+                                </a>
+                            ))}
+                        </NavSection>
+                    </div>
                 </nav>
 
-                {/* Contact Support */}
-                <div className="font-sans px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:pb-3 border-t border-gray-200 dark:border-white/5">
-                    <button
-                        onClick={() => setSupportOpen((o) => !o)}
-                        aria-expanded={supportOpen}
-                        className="flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5 font-medium hover:text-gray-900 dark:hover:text-white"
-                    >
-                        <LifeBuoy size={18} className="text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300" />
-                        <span className="text-sm flex-1 text-left">Contact Support</span>
-                        <ChevronDown size={16} className={`text-gray-400 transition-transform duration-200 ${supportOpen ? 'rotate-180' : ''}`} />
-                    </button>
+                {/* Footer: plan + account (like Claude's user card) */}
+                {user && (
+                    <div className="shrink-0 border-t border-black/5 dark:border-white/5">
+                        {/* Plan row */}
+                        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1">
+                            <span className="text-[15px] font-medium leading-none text-gray-700 dark:text-gray-300">
+                                {isPro ? 'Pro plan' : 'Free plan'}
+                            </span>
+                            <button
+                                onClick={() => navigate('/subscription')}
+                                className="shrink-0 inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-semibold shadow-sm shadow-violet-600/25 hover:brightness-110 active:scale-95 transition-all duration-200"
+                            >
+                                {isPro ? <Sparkles size={12} /> : <Rocket size={12} />}
+                                {isPro ? 'Extend' : 'Upgrade'}
+                            </button>
+                        </div>
 
-                    <div className={`grid transition-all duration-300 ease-out ${supportOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
-                        <div className="overflow-hidden">
-                            <div className="pt-1 space-y-1">
-                                {supportLinks.map(({ label, href, icon: Icon, external }) => (
-                                    <a
-                                        key={label}
-                                        href={href}
-                                        target={external ? "_blank" : undefined}
-                                        rel={external ? "noopener noreferrer" : undefined}
-                                        tabIndex={supportOpen ? 0 : -1}
-                                        className="flex items-center gap-3 pl-6 pr-3 py-2 rounded-xl text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white transition-colors"
-                                    >
-                                        <Icon size={16} className="text-violet-600 dark:text-violet-400 shrink-0" />
-                                        <span>{label}</span>
-                                    </a>
-                                ))}
-                            </div>
+                        {/* Mobile: account card that opens the profile page */}
+                        <div className="md:hidden p-2">
+                            <button
+                                onClick={() => navigate("/user")}
+                                className={`flex items-center justify-start gap-3 w-full p-2 rounded-xl text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/5 ${isUserPage ? 'bg-black/[0.06] dark:bg-white/10' : ''}`}
+                            >
+                                <div className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center text-xs font-semibold tracking-wide shrink-0">
+                                    {initials || '??'}
+                                </div>
+                                <div className="flex-1 min-w-0 text-left">
+                                    <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                        {userInfo?.first_name || 'User'} {userInfo?.last_name || ''}
+                                    </div>
+                                    <div className="text-xs leading-tight text-gray-500 dark:text-gray-400 mt-0.5">View profile</div>
+                                </div>
+                                <ChevronRight size={16} className="text-gray-400 shrink-0" />
+                            </button>
+                        </div>
+
+                        {/* Desktop: existing profile dropdown */}
+                        <div className="hidden md:block p-3 pt-2">
+                            <Profile />
                         </div>
                     </div>
-                </div>
-
-                {/* Desktop Profile Footer */}
-                {user && (
-                    <div className="hidden md:block p-4 border-t border-gray-200 dark:border-white/5">
-                        <Profile />
-                    </div>
                 )}
+
+                {/* Keep clear of the phone's home bar */}
+                <div className="md:hidden shrink-0" style={{ height: 'env(safe-area-inset-bottom, 0px)' }} />
             </aside>
 
             {/* Main Content Area */}
             <main className="flex-1 flex flex-col min-w-0 h-full relative bg-white dark:bg-[#09090b]">
 
                 {/* Mobile Header (Hidden on Desktop) */}
-                <header className="md:hidden flex items-center justify-between h-14 px-4 shrink-0 z-30 bg-white/80 dark:bg-[#09090b]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5">
+                <header className="md:hidden flex items-center justify-between h-14 px-3 shrink-0 z-30 bg-white dark:bg-[#09090b]">
                     <button
-                        className="p-2 -ml-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl transition-colors focus:outline-none"
+                        className="p-2 text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors focus:outline-none"
                         onClick={() => setIsSideBarOpen(true)}
+                        aria-label="Open menu"
                     >
-                        <Menu size={24} />
+                        <Menu size={22} />
                     </button>
 
-                    <span className="font-semibold text-gray-900 dark:text-white">SomaGen</span>
+                    <span 
+                    //style={{ fontFamily: GEORGIA }} 
+                    className="flex-1 ml-1 text-left text-2xl font-bold tracking-tight text-gray-900 dark:text-white">SomaGen</span>
 
                     <button
                         onClick={handleNewChat}
-                        className="p-2 -mr-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl transition-colors focus:outline-none"
+                        className="p-2 text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors focus:outline-none"
+                        aria-label="New chat"
                     >
-                        <PenSquare size={22} />
+                        <PenSquare size={20} />
                     </button>
                 </header>
 

@@ -5,15 +5,43 @@ import {
     Rocket, 
     ChevronLeft, 
     Loader2, 
-    AlertCircle,
     Calendar,
     Clock,
-    Sparkles,
-    ShieldCheck
+    Sparkles
 } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import type { ElementType, ReactNode } from 'react';
+
+// Same serif as the assistant replies / greeting
+//const HEADLINE_FONT = '"Times New Roman", Times, serif';
+
+// One row of the details card
+const DetailRow = ({
+    icon: Icon,
+    label,
+    value,
+    valueClass = 'text-gray-900 dark:text-white',
+    trailing,
+    last = false,
+}: {
+    icon: ElementType;
+    label: string;
+    value: string;
+    valueClass?: string;
+    trailing?: ReactNode;
+    last?: boolean;
+}) => (
+    <div className={`flex items-center gap-3 px-4 py-3.5 text-left ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}>
+        <Icon size={18} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+        <div className="flex-1 min-w-0">
+            <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
+            <p className={`text-[15px] font-medium truncate mt-0.5 ${valueClass}`}>{value}</p>
+        </div>
+        {trailing}
+    </div>
+);
 
 const UserProfile = () => {
     const navigate = useNavigate();
@@ -57,20 +85,20 @@ const UserProfile = () => {
 
     // Safely extract initials to prevent crashes on load
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
-    
+
     // Subscription Logic 
     const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
-    const plan = isPro ? "Pro Plan" : "Free Plan";
+    const plan = isPro ? "Pro plan" : "Free plan";
 
     // Safely parse Firestore Date
     const parseExpiryDate = (paidUntil: any): Date | null => {
         if (!paidUntil) return null;
         if (typeof paidUntil.toDate === 'function') return paidUntil.toDate();
         if (paidUntil.seconds) return new Date(paidUntil.seconds * 1000);
-        
+
         const parsedDate = new Date(paidUntil);
         if (!isNaN(parsedDate.getTime())) return parsedDate;
-        
+
         return null;
     };
 
@@ -96,129 +124,108 @@ const UserProfile = () => {
         : 'N/A';
 
     return (
-        <div className="flex flex-col h-full w-full bg-gray-50 dark:bg-[#09090b] font-sans md:hidden overflow-y-auto relative">
+        <div className="flex flex-col h-full w-full bg-[#FAF9F5] dark:bg-[#09090b] md:hidden overflow-y-auto relative text-left">
 
-            {/* Sticky Header */}
-            <div className="sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-gray-50/80 dark:bg-[#09090b]/80 backdrop-blur-md border-b border-gray-200/50 dark:border-white/5">
+            {/* Header (flat, back button + title on the left) */}
+            <div className="sticky top-0 z-20 flex items-center gap-1 px-3 h-14 shrink-0 bg-[#FAF9F5] dark:bg-[#09090b]">
                 <button 
                     onClick={() => { navigate(-1) }}
-                    className="flex items-center gap-2 px-3 py-2 border border-gray-200 dark:border-white/10 rounded-xl transition-colors text-sm font-semibold focus:outline-none hover:bg-gray-50 dark:hover:bg-white/5 text-gray-700 dark:text-gray-300"
+                    aria-label="Go back"
+                    className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus:outline-none"
                 >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft size={22} />
                 </button>
-                <span className="font-semibold text-gray-900 dark:text-white text-lg">Profile</span>
-                <div className="w-10"></div> {/* Spacer for centering */}
+                <span className="font-semibold text-gray-900 dark:text-white text-lg ml-1">Profile</span>
             </div>
 
-            <div className="px-5 pb-10 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+            <div className="px-5 pb-10 space-y-8 animate-in fade-in duration-300">
 
-                {/* Avatar & Basic Info Section */}
-                <div className="flex flex-col items-center pt-8">
-                    <div className="relative">
-                        <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shadow-xl shadow-violet-500/20 mb-4 border-4 border-white dark:border-[#121214]">
-                            <span className="font-bold text-white text-3xl tracking-wide">{initials}</span>
-                        </div>
-                        {isPro && (
-                            <div className="absolute bottom-4 right-0 bg-emerald-500 text-white rounded-full p-1.5 border-4 border-white dark:border-[#121214]">
-                                <ShieldCheck size={18} strokeWidth={3} />
-                            </div>
-                        )}
+                {/* Avatar & basic info */}
+                <div className="flex flex-col items-center pt-2">
+                    <div className="w-20 h-20 rounded-full bg-violet-600 flex items-center justify-center mb-4">
+                        <span className="font-semibold text-white text-2xl tracking-wide">{initials || '??'}</span>
                     </div>
 
-                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+                    <h2
+                        //style={{ fontFamily: HEADLINE_FONT }}
+                        className="text-3xl font-normal text-gray-900 dark:text-white tracking-tight"
+                    >
                         {userInfo?.first_name} {userInfo?.last_name}
                     </h2>
 
-                    <div className="mt-3 flex items-center gap-2 text-xs font-bold tracking-wider">
-                        <div className={`px-3 py-1.5 rounded-full ${isPro ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-gray-200 text-gray-700 dark:bg-white/10 dark:text-gray-300'}`}>
-                            {plan.toUpperCase()}
-                        </div>
-                    </div>
+                    <span className={`mt-3 inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold ${
+                        isPro
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+                            : 'bg-black/[0.06] text-gray-700 dark:bg-white/10 dark:text-gray-300'
+                    }`}>
+                        {plan}
+                    </span>
                 </div>
 
-                {/* Account Details Section */}
-                <div className="space-y-3">
-                    <h3 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider ml-1">
-                        Account Details
+                {/* Account details */}
+                <div className="space-y-2">
+                    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 px-1">
+                        Account details
                     </h3>
 
-                    <div className="bg-white dark:bg-[#121214] rounded-2xl border border-gray-200 dark:border-white/5 overflow-hidden shadow-sm">
-                        {/* Phone Row */}
-                        <div className="flex items-center gap-4 p-4 border-b border-gray-100 dark:border-white/5">
-                            <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center shrink-0">
-                                <Phone className="text-blue-600 dark:text-blue-400" size={20} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">Phone number</p>
-                                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                                    {userInfo?.phone_number || 'Not provided'}
-                                </p>
-                            </div>
-                        </div>
+                    <div className="bg-white dark:bg-[#18181b] rounded-xl border border-black/10 dark:border-white/10 overflow-hidden">
+                        <DetailRow
+                            icon={Phone}
+                            label="Phone number"
+                            value={userInfo?.phone_number || 'Not provided'}
+                        />
 
-                        {/* Education Row - Border conditionally applied if Pro row exists */}
-                        <div className={`flex items-center gap-4 p-4 ${isPro ? 'border-b border-gray-100 dark:border-white/5' : ''}`}>
-                            <div className="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-500/10 flex items-center justify-center shrink-0">
-                                <GraduationCap className="text-purple-600 dark:text-purple-400" size={20} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">Level of education</p>
-                                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                                    {userInfo?.level_of_education || 'Not provided'}
-                                </p>
-                            </div>
-                        </div>
+                        <DetailRow
+                            icon={GraduationCap}
+                            label="Level of education"
+                            value={userInfo?.level_of_education || 'Not provided'}
+                            last={!isPro}
+                        />
 
-                        {/* Subscription Expiry Date (Only if active) */}
+                        {/* Subscription expiry (only if active) */}
                         {isPro && (
-                            <div className="flex items-center justify-between gap-3 p-3">
-                                <div className="flex items-center gap-4 flex-1 min-w-0">
-                                    <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center shrink-0">
-                                        <Calendar className="text-emerald-600 dark:text-emerald-400" size={20} />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">Active Until</p>
-                                        <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400 truncate">
-                                            {formattedExpiryDate}
-                                        </p>
-                                    </div>
-                                </div>
-                                
-                                {/* Badge moved to the far right */}
-                                <div className="shrink-0">
-                                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border ${
+                            <DetailRow
+                                icon={Calendar}
+                                label="Active until"
+                                value={formattedExpiryDate}
+                                valueClass="text-emerald-700 dark:text-emerald-400"
+                                last
+                                trailing={
+                                    <span className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold ${
                                         daysLeft <= 7 
-                                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
-                                        : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20'
+                                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                                        : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
                                     }`}>
-                                        <Clock size={10} />
+                                        <Clock size={11} />
                                         {daysLeft}d left
                                     </span>
-                                </div>
-                            </div>
+                                }
+                            />
                         )}
                     </div>
                 </div>
 
-                {/* Actions Section */}
-                <div className="space-y-3 pt-2">
+                {/* Actions */}
+                <div className="space-y-3">
                     <button 
                         onClick={() => navigate('/subscription')}
-                        className={`w-full flex items-center justify-center gap-3 p-4 rounded-2xl font-semibold text-base transition-all active:translate-y-0.5 group ${
+                        className={`w-full flex items-center justify-center gap-2.5 h-12 rounded-xl font-medium text-[15px] transition-all active:scale-[0.98] ${
                             isPro 
-                            ? 'bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-500/20' 
-                            : 'bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white shadow-lg shadow-violet-500/25'
+                            ? 'bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 text-gray-900 dark:text-white hover:bg-black/[0.03] dark:hover:bg-white/10' 
+                            : 'bg-violet-600 hover:bg-violet-700 text-white'
                         }`}
                     >
-                        {isPro ? <Sparkles size={20} className="text-violet-500" /> : <Rocket size={20} className="group-hover:animate-pulse" />}
-                        {isPro ? 'Extend Subscription' : 'Upgrade to Pro'}
+                        {isPro
+                            ? <Sparkles size={18} className="text-violet-600 dark:text-violet-400" />
+                            : <Rocket size={18} />}
+                        {isPro ? 'Extend subscription' : 'Upgrade to Pro'}
                     </button>
 
                     <button 
                         onClick={() => setShowLogoutConfirm(true)}
-                        className="w-full flex items-center justify-center gap-3 bg-white dark:bg-[#121214] border border-red-100 dark:border-red-500/20 hover:bg-red-50 dark:hover:bg-red-500/10 text-red-600 dark:text-red-400 p-4 rounded-2xl font-semibold text-base transition-all active:translate-y-0.5"
+                        className="w-full flex items-center justify-center gap-2.5 h-12 bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 hover:bg-red-50 dark:hover:bg-red-500/10 text-red-600 dark:text-red-400 rounded-xl font-medium text-[15px] transition-all active:scale-[0.98]"
                     >
-                        <LogOut size={20} />
+                        <LogOut size={18} strokeWidth={1.75} />
                         Log out
                     </button>
                 </div>
@@ -227,33 +234,33 @@ const UserProfile = () => {
 
             {/* --- LOGOUT CONFIRMATION MODAL --- */}
             {showLogoutConfirm && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/40 dark:bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 animate-in fade-in duration-200"
+                    onClick={() => { if (!isLoggingOut) setShowLogoutConfirm(false); }}
+                >
                     <div 
-                        className="bg-white dark:bg-[#121214] border border-gray-200 dark:border-white/10 rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200"
+                        role="dialog"
+                        aria-modal="true"
+                        className="bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl shadow-xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200 text-left"
                         onClick={(e) => e.stopPropagation()} 
                     >
-                        <div className="p-6">
-                            <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-500/10 flex items-center justify-center mb-4">
-                                <AlertCircle className="text-red-600 dark:text-red-500" size={24} />
-                            </div>
-                            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 tracking-tight">Log Out</h3>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                                Are you sure you want to log out of your account? You will need to sign in again to access your chats.
-                            </p>
-                        </div>
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Log out?</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                            You'll need to sign in again to access your chats.
+                        </p>
 
-                        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 dark:bg-white/5 border-t border-gray-100 dark:border-white/5">
+                        <div className="flex items-center justify-end gap-2 mt-6">
                             <button
                                 disabled={isLoggingOut}
                                 onClick={() => setShowLogoutConfirm(false)}
-                                className="px-5 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/10 rounded-xl transition-colors disabled:opacity-50"
+                                className="h-10 px-4 text-sm font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
                             >
                                 Cancel
                             </button>
                             <button
                                 disabled={isLoggingOut}
                                 onClick={handleLogOut}
-                                className="flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-xl transition-all disabled:opacity-50 min-w-[100px]"
+                                className="flex items-center justify-center gap-2 h-10 px-4 text-sm font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-50 min-w-[96px]"
                             >
                                 {isLoggingOut ? (
                                     <>
@@ -261,10 +268,7 @@ const UserProfile = () => {
                                         Logging out
                                     </>
                                 ) : (
-                                    <>
-                                        <LogOut size={16} />
-                                        Log Out
-                                    </>
+                                    'Log out'
                                 )}
                             </button>
                         </div>

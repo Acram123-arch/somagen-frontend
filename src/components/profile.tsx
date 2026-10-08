@@ -3,15 +3,17 @@ import {
     LogOut, 
     Phone, 
     Rocket, 
-    MoreHorizontal, 
+    ChevronsUpDown, 
     Calendar, 
-    ShieldCheck, 
     Clock,
     Sparkles 
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useAuthStore, useChatStore } from './state';
 import { useNavigate } from 'react-router-dom';
+
+// Shared row styles for the popover (flat, compact, like Claude's account menu)
+const menuRow = "flex items-center justify-start gap-3 w-full h-9 px-3 rounded-lg text-sm text-left text-gray-800 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors";
 
 const Profile = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -30,6 +32,13 @@ const Profile = () => {
         };
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // Close on Escape
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
     }, []);
 
     useEffect(() => {
@@ -54,7 +63,7 @@ const Profile = () => {
 
     // Safely extract initials
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
-    
+
     // Convert to uppercase to prevent case-sensitivity bugs ("active" vs "ACTIVE")
     const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
     const plan = isPro ? "Pro" : "Free";
@@ -69,7 +78,7 @@ const Profile = () => {
         // 3. Fallback for ISO strings or numbers
         const parsedDate = new Date(paidUntil);
         if (!isNaN(parsedDate.getTime())) return parsedDate;
-        
+
         return null;
     };
 
@@ -95,160 +104,115 @@ const Profile = () => {
         : 'N/A';
 
     return (
-        <div className="relative w-full font-sans" ref={dropdownRef}>
+        <div className="relative w-full text-left" ref={dropdownRef}>
 
-            {/* Dropdown Menu (Pops UP) */}
+            {/* Popover (pops UP) */}
             {isOpen && (
-                <div className="absolute bottom-full left-0 mb-3 w-full min-w-[280px] bg-white dark:bg-[#18181b] border border-gray-200/80 dark:border-white/10 rounded-2xl shadow-2xl shadow-black/15 z-[100] p-2.5 animate-in fade-in slide-in-from-bottom-2 duration-200">
-                    
-                    {/* Header Section */}
-                    <div className="p-3 mb-2 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl flex items-center gap-3 relative overflow-hidden">
-                        
-                        {/* Avatar */}
-                        <div className="relative">
-                            <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shrink-0 shadow-sm font-semibold text-white text-base">
-                                {initials}
-                            </div>
-                            {/* Status Dot */}
-                            <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white dark:border-[#18181b] ${isPro ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
+                <div className="absolute bottom-full left-0 mb-2 w-full min-w-[260px] bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 z-[100] p-1.5 animate-in fade-in slide-in-from-bottom-1 duration-150">
+
+                    {/* Account summary (muted, like the email line in Claude) */}
+                    <div className="px-3 pt-2 pb-2.5">
+                        <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                            {userInfo?.first_name} {userInfo?.last_name}
                         </div>
-
-                        {/* Name & Plan info */}
-                        <div className="flex-1 min-w-0">
-                            <div className="font-bold text-gray-900 dark:text-white text-sm truncate">
-                                {userInfo?.first_name} {userInfo?.last_name}
-                            </div>
-                            
-                            <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                                    {plan} Tier
+                        <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-xs text-gray-500 dark:text-gray-400">{plan} plan</span>
+                            {isPro && (
+                                <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
+                                    daysLeft <= 7 
+                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                }`}>
+                                    <Clock size={10} />
+                                    {daysLeft}d left
                                 </span>
-
-                                {/* Days Left Badge */}
-                                {isPro && (
-                                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                        daysLeft <= 7 
-                                        ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400 border-amber-200 dark:border-amber-500/20'
-                                        : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
-                                    }`}>
-                                        <Clock size={10} />
-                                        {daysLeft}d left
-                                    </span>
-                                )}
-                            </div>
+                            )}
                         </div>
                     </div>
 
-                    {/* Details List */}
-                    <div className="px-1 py-1 space-y-0.5">
-                        
-                        {/* Phone */}
-                        <div className="flex items-center gap-3 px-3 py-2 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
-                            <Phone size={16} className="text-gray-400 shrink-0" />
-                            <div className="flex-1 min-w-0">
-                                <div className="text-[10px] uppercase tracking-wider font-semibold text-gray-400">Phone</div>
-                                <div className="text-xs font-medium truncate">{userInfo?.phone_number || 'N/A'}</div>
+                    <div className="h-px bg-black/5 dark:bg-white/10 mx-1" />
+
+                    {/* Details (read-only) */}
+                    <div className="py-1.5 space-y-0.5">
+                        <div className="flex items-center justify-start gap-3 px-3 py-1.5 text-left">
+                            <Phone size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                            <div className="min-w-0">
+                                <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Phone</div>
+                                <div className="text-[13px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.phone_number || 'N/A'}</div>
                             </div>
                         </div>
 
-                        {/* Education */}
-                        <div className="flex items-center gap-3 px-3 py-2 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
-                            <GraduationCap size={16} className="text-gray-400 shrink-0" />
-                            <div className="flex-1 min-w-0">
-                                <div className="text-[10px] uppercase tracking-wider font-semibold text-gray-400">Education</div>
-                                <div className="text-xs font-medium truncate">{userInfo?.level_of_education || 'N/A'}</div>
+                        <div className="flex items-center justify-start gap-3 px-3 py-1.5 text-left">
+                            <GraduationCap size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                            <div className="min-w-0">
+                                <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Education</div>
+                                <div className="text-[13px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.level_of_education || 'N/A'}</div>
                             </div>
                         </div>
 
-                        {/* Subscription Expiry Date (Only if active) */}
+                        {/* Subscription expiry (only if active) */}
                         {isPro && (
-                            <div className="flex items-center gap-3 px-3 py-2 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
-                                <Calendar size={16} className="text-gray-400 shrink-0" />
-                                <div className="flex-1 min-w-0">
-                                    <div className="text-[10px] uppercase tracking-wider font-semibold text-gray-400">Active Until</div>
-                                    <div className="text-xs font-medium truncate text-emerald-600 dark:text-emerald-400">
-                                        {formattedExpiryDate}
-                                    </div>
+                            <div className="flex items-center justify-start gap-3 px-3 py-1.5 text-left">
+                                <Calendar size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                                <div className="min-w-0">
+                                    <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Active until</div>
+                                    <div className="text-[13px] text-gray-800 dark:text-gray-200 truncate mt-1">{formattedExpiryDate}</div>
                                 </div>
                             </div>
                         )}
                     </div>
 
-                    <div className="h-px w-full bg-gray-100 dark:bg-white/10 my-2"></div>
+                    <div className="h-px bg-black/5 dark:bg-white/10 mx-1" />
 
                     {/* Actions */}
-                    <div className="px-1 space-y-1">
-                        
-                        {/* Dynamic Upgrade / Extend Action */}
-                        <button 
+                    <div className="pt-1.5 space-y-0.5">
+                        <button
                             onClick={() => { setIsOpen(false); navigate('/subscription'); }}
-                            className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                                isPro 
-                                ? 'bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-500/20' 
-                                : 'bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-md shadow-violet-600/20 hover:opacity-95'
-                            }`}
+                            className={menuRow}
                         >
-                            <div className="flex items-center gap-2.5">
-                                {isPro ? <Sparkles size={16} className="text-violet-500" /> : <Rocket size={16} />}
-                                <span>{isPro ? 'Extend Subscription' : 'Upgrade to Pro'}</span>
-                            </div>
-                            
-                            {!isPro && (
-                                <span className="bg-white/20 px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider">
-                                    PRO
-                                </span>
-                            )}
+                            {isPro
+                                ? <Sparkles size={16} strokeWidth={1.75} className="text-violet-600 dark:text-violet-400 shrink-0" />
+                                : <Rocket size={16} strokeWidth={1.75} className="text-violet-600 dark:text-violet-400 shrink-0" />}
+                            <span className="text-[18px] leading-none text-gray-500 dark:text-gray-400">{isPro ? 'Extend subscription' : 'Upgrade to Pro'}</span>
                         </button>
 
-                        {/* Log Out */}
-                        <button 
+                        <button
                             onClick={handleLogOut}
-                            className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                            className={menuRow}
                         >
-                            <LogOut size={16} strokeWidth={2} />
-                            Log out
+                            <LogOut size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                            <span className='text-[18px] leading-none text-gray-500 dark:text-gray-400'>Log out</span>
                         </button>
                     </div>
                 </div>
             )}
 
-            {/* Trigger Button (Sidebar User Card) */}
+            {/* Trigger: account card (like Claude's bottom-left user card) */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full flex items-center gap-3 p-2 rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-violet-500/40 ${
+                className={`w-full flex items-center justify-start gap-3 p-2 rounded-xl text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
                     isOpen 
-                    ? 'bg-gray-100 dark:bg-white/10' 
-                    : 'hover:bg-gray-100 dark:hover:bg-white/5'
+                    ? 'bg-black/[0.06] dark:bg-white/10' 
+                    : 'hover:bg-black/[0.04] dark:hover:bg-white/5'
                 }`}
                 aria-expanded={isOpen}
+                aria-haspopup="menu"
             >
-                <div className="relative">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shrink-0 shadow-sm font-semibold text-white text-sm">
-                        {initials}
-                    </div>
-                    {isPro && (
-                        <div className="absolute -top-0.5 -right-0.5 bg-emerald-500 text-white rounded-full p-0.5 border border-white dark:border-[#09090b]">
-                            <ShieldCheck size={10} strokeWidth={3} />
-                        </div>
-                    )}
+                <div className="w-9 h-9 rounded-full bg-violet-600 flex items-center justify-center shrink-0 font-semibold text-white text-xs tracking-wide">
+                    {initials || '??'}
                 </div>
 
                 <div className="flex-1 min-w-0 text-left">
-                    <div className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                    <div className="text-sm font-medium text-gray-900 dark:text-white truncate leading-tight">
                         {userInfo?.first_name} {userInfo?.last_name}
                     </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400 truncate flex items-center gap-1.5 font-medium">
-                        <span>{plan} Account</span>
-                        {isPro && daysLeft > 0 && (
-                            <>
-                                <span>•</span>
-                                <span className="text-emerald-600 dark:text-emerald-400 font-bold">{daysLeft}d left</span>
-                            </>
-                        )}
+                    <div className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                        {plan} plan
+                        {isPro && daysLeft > 0 && <span> · {daysLeft}d left</span>}
                     </div>
                 </div>
 
-                <MoreHorizontal size={18} className="text-gray-400 shrink-0 mr-1" />
+                <ChevronsUpDown size={16} className="text-gray-400 shrink-0" />
             </button>
         </div>
     );

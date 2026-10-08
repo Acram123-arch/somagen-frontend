@@ -56,14 +56,14 @@ export default function SplashScreen({ onFinish, duration = 2500 }: Prop) {
                     <div className="absolute inset-0 bg-violet-500/30 dark:bg-violet-500/20 rounded-3xl animate-ping opacity-75"></div>
                     
                     {/* Inner logo block - adjusted sizing for smaller mobile screens */}
-                    <div className="relative bg-gradient-to-tr from-violet-600 to-blue-500 w-20 h-20 md:w-24 md:h-24 rounded-2xl md:rounded-3xl flex items-center justify-center shadow-2xl shadow-violet-500/30">
-                        <CircleDot strokeWidth={2.5} className="text-white animate-pulse w-10 h-10 md:w-12 md:h-12" />
+                    <div className="relative bg-gradient-to-tr from-violet-600 to-blue-500 w-10 h-10 md:w-12 md:h-12 rounded-2xl md:rounded-3xl flex items-center justify-center shadow-2xl shadow-violet-500/30">
+                        <CircleDot strokeWidth={2.5} className="text-white animate-pulse w-5 h-5 md:w-6 md:h-6" />
                     </div>
                 </div>
 
                 {/* Brand Identity */}
                 <div className="flex flex-col items-center gap-2 mt-2">
-                    <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+                    <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
                         SomaGen
                     </h1>
                     <div className="flex items-center gap-2 text-xs md:text-sm font-semibold text-violet-600 dark:text-violet-400 tracking-[0.2em] uppercase mt-1">
