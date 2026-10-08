@@ -3,7 +3,6 @@ import {
     ChevronLeft, 
     HelpCircle, 
     Check, 
-    Sparkles, 
     GraduationCap, 
     LogOut, 
     Phone, 
@@ -11,7 +10,7 @@ import {
     ChevronDown,
     Calendar,
     Clock,
-    ShieldCheck
+    Sparkles
 } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
 import { paymentStore, useAuthStore, useChatStore } from "../../components/state";
@@ -21,6 +20,12 @@ import { useState, useRef, useEffect } from 'react';
 const SUPPORT_WHATSAPP_NUMBER = "256787361011"; // international format, digits only (no +, spaces or dashes)
 const SUPPORT_WHATSAPP_MESSAGE = "Hello SomaGen support, I need help with...";
 const SUPPORT_WHATSAPP_URL = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(SUPPORT_WHATSAPP_MESSAGE)}`;
+
+// Same serif as the rest of the app's headlines; Georgia bold for the wordmark
+//const HEADLINE_FONT = '"Times New Roman", Times, serif';
+//const WORDMARK_FONT = 'Georgia, "Times New Roman", serif';
+
+const menuRow = "flex items-center justify-start gap-3 w-full h-9 px-3 rounded-lg text-sm text-left text-gray-800 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors";
 
 const StudentProfile = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -39,6 +44,13 @@ const StudentProfile = () => {
         };
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // Close on Escape
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
     }, []);
 
     useEffect(() => {
@@ -66,7 +78,7 @@ const StudentProfile = () => {
 
     // Subscription Logic
     const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
-    const plan = isPro ? "Pro Plan" : "Free Plan";
+    const plan = isPro ? "Pro plan" : "Free plan";
 
     // Safely parse Firestore Date (handles live Timestamp, ISO string, & Zustand serialized JSON)
     const parseExpiryDate = (paidUntil: any): Date | null => {
@@ -102,130 +114,103 @@ const StudentProfile = () => {
         : 'N/A';
 
     return (
-        <div className="relative font-sans" ref={dropdownRef}>
+        <div className="relative text-left" ref={dropdownRef}>
 
-            {/* Trigger Button (Sleek Header Pill) */}
+            {/* Trigger */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`flex items-center gap-2.5 p-1.5 pr-3 rounded-full transition-all border select-none focus:outline-none
+                className={`flex items-center gap-2 p-1 pr-2.5 rounded-full transition-colors border select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40
                     ${isOpen 
-                        ? 'bg-gray-100 dark:bg-white/10 border-gray-300 dark:border-white/20 shadow-sm' 
-                        : 'bg-white dark:bg-transparent border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5 hover:border-gray-300 dark:hover:border-white/20'
+                        ? 'bg-black/[0.05] dark:bg-white/10 border-black/10 dark:border-white/20' 
+                        : 'bg-white dark:bg-transparent border-black/10 dark:border-white/10 hover:bg-black/[0.03] dark:hover:bg-white/5'
                     }`}
                 aria-expanded={isOpen}
+                aria-haspopup="menu"
             >
-                {/* User Avatar Circle */}
-                <div className="relative">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shrink-0 shadow-inner font-semibold text-white text-xs tracking-wider">
-                        {initials || '??'}
-                    </div>
-                    {isPro && (
-                        <div className="absolute -top-0.5 -right-0.5 bg-emerald-500 text-white rounded-full p-0.5 border border-white dark:border-[#09090b]">
-                            <ShieldCheck size={10} strokeWidth={3} />
-                        </div>
-                    )}
+                <div className="w-8 h-8 rounded-full bg-violet-600 flex items-center justify-center shrink-0 font-semibold text-white text-xs tracking-wide">
+                    {initials || '??'}
                 </div>
 
-                {/* Name - Hidden on compact viewports */}
-                <span className="hidden sm:inline text-sm font-bold text-gray-700 dark:text-gray-200 tracking-tight max-w-[120px] truncate">
+                {/* Name - hidden on compact viewports */}
+                <span className="hidden sm:inline text-sm font-medium text-gray-800 dark:text-gray-200 max-w-[120px] truncate">
                     {userInfo?.first_name || 'Account'}
                 </span>
 
-                <ChevronDown size={14} className={`text-gray-400 dark:text-gray-500 transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={14} className={`text-gray-400 transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
-            {/* Dropdown Menu (Pops DOWN & Aligns Right) */}
+            {/* Popover (pops down, aligned right) */}
             {isOpen && (
-                <div
-                    className="absolute top-full right-0 mt-2 w-72 bg-white dark:bg-[#121214] border border-gray-200 dark:border-white/10 rounded-2xl shadow-xl shadow-black/10 z-[100] p-2 animate-in fade-in slide-in-from-top-2 duration-200"
-                >
-                    {/* Identification Header Row */}
-                    <div className="flex items-center gap-3 p-2.5 mb-1 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl">
-                        <div className="relative">
-                            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-violet-600 to-blue-600 flex items-center justify-center shrink-0 font-bold text-white text-xs tracking-wide">
-                                {initials}
-                            </div>
-                            <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#121214] ${isPro ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
-                        </div>
+                <div className="absolute top-full right-0 mt-2 w-72 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 z-[100] p-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
 
-                        <div className="flex-1 min-w-0">
-                            <div className="font-bold text-gray-900 dark:text-white text-sm truncate leading-tight">
-                                {userInfo?.first_name} {userInfo?.last_name}
-                            </div>
-                            <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className="text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-                                    {plan}
+                    {/* Account summary */}
+                    <div className="px-3 pt-2 pb-2.5">
+                        <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                            {userInfo?.first_name} {userInfo?.last_name}
+                        </div>
+                        <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-xs text-gray-500 dark:text-gray-400">{plan}</span>
+                            {isPro && (
+                                <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
+                                    daysLeft <= 7 
+                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                }`}>
+                                    <Clock size={10} />
+                                    {daysLeft}d left
                                 </span>
-                                {isPro && (
-                                    <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold border ${
-                                        daysLeft <= 7 
-                                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
-                                        : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20'
-                                    }`}>
-                                        <Clock size={9} />
-                                        {daysLeft}d left
-                                    </span>
-                                )}
-                            </div>
+                            )}
                         </div>
                     </div>
 
-                    {/* Metadata Read-only Section */}
-                    <div className="px-1 py-1 space-y-0.5">
-                        <div className="flex items-center gap-3 px-2.5 py-2 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
-                            <Phone size={16} className="text-gray-400 dark:text-gray-500 shrink-0" />
-                            <div className="flex-1 min-w-0">
-                                <div className="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase">Contact</div>
-                                <div className="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate">{userInfo?.phone_number || 'N/A'}</div>
+                    <div className="h-px bg-black/5 dark:bg-white/10 mx-1" />
+
+                    {/* Details (read-only) */}
+                    <div className="py-1.5 space-y-0.5">
+                        <div className="flex items-center justify-start gap-3 px-3 py-1.5">
+                            <Phone size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                            <div className="min-w-0">
+                                <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Phone</div>
+                                <div className="text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.phone_number || 'N/A'}</div>
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-3 px-2.5 py-2 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
-                            <GraduationCap size={16} className="text-gray-400 dark:text-gray-500 shrink-0" />
-                            <div className="flex-1 min-w-0">
-                                <div className="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase">Education</div>
-                                <div className="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate">{userInfo?.level_of_education || 'N/A'}</div>
+                        <div className="flex items-center justify-start gap-3 px-3 py-1.5">
+                            <GraduationCap size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                            <div className="min-w-0">
+                                <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Education</div>
+                                <div className="text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.level_of_education || 'N/A'}</div>
                             </div>
                         </div>
 
-                        {/* Active Expiry Date */}
                         {isPro && (
-                            <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
-                                <div className="flex items-center gap-3 flex-1 min-w-0">
-                                    <Calendar size={16} className="text-gray-400 dark:text-gray-500 shrink-0" />
-                                    <div className="flex-1 min-w-0">
-                                        <div className="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase">Active Until</div>
-                                        <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 truncate">{formattedExpiryDate}</div>
-                                    </div>
+                            <div className="flex items-center justify-start gap-3 px-3 py-1.5">
+                                <Calendar size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                                <div className="min-w-0">
+                                    <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Active until</div>
+                                    <div className="text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{formattedExpiryDate}</div>
                                 </div>
                             </div>
                         )}
                     </div>
 
-                    <div className="h-px w-full bg-gray-100 dark:bg-white/10 my-1.5"></div>
+                    <div className="h-px bg-black/5 dark:bg-white/10 mx-1" />
 
-                    {/* System Operations Actions */}
-                    <div className="px-1 pb-1 space-y-0.5">
-                        <button 
+                    {/* Actions */}
+                    <div className="pt-1.5 space-y-0.5">
+                        <button
                             onClick={() => { setIsOpen(false); navigate('/subscription'); }}
-                            className={`flex items-center justify-between w-full px-2.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
-                                isPro 
-                                ? 'bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-500/20' 
-                                : 'bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-md shadow-violet-600/20 hover:opacity-95'
-                            }`}
+                            className={menuRow}
                         >
-                            <div className="flex items-center gap-2.5">
-                                {isPro ? <Sparkles size={16} className="text-violet-500" /> : <Rocket size={16} />}
-                                <span>{isPro ? 'Extend Subscription' : 'Upgrade to Pro'}</span>
-                            </div>
+                            {isPro
+                                ? <Sparkles size={16} strokeWidth={1.75} className="text-violet-600 dark:text-violet-400 shrink-0" />
+                                : <Rocket size={16} strokeWidth={1.75} className="text-violet-600 dark:text-violet-400 shrink-0" />}
+                            <span className="text-[18px] ">{isPro ? 'Extend subscription' : 'Upgrade to Pro'}</span>
                         </button>
 
-                        <button 
-                            onClick={handleLogOut}
-                            className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
-                        >
-                            <LogOut size={16} strokeWidth={2.5} />
-                            Log out
+                        <button onClick={handleLogOut} className={menuRow}>
+                            <LogOut size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                            <span>Log out</span>
                         </button>
                     </div>
                 </div>
@@ -284,55 +269,51 @@ const PaymentScreen = () => {
         null;
 
     return ( 
-        <div className="overflow-x-hidden min-h-screen bg-gray-50 dark:bg-[#09090b] font-sans relative pb-20">
+        <div className="overflow-x-hidden min-h-screen bg-[#FAF9F5] dark:bg-[#09090b] text-gray-900 dark:text-gray-100 relative pb-20 text-left">
 
-            {/* Background Ambient Glow */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[400px] bg-violet-600/20 dark:bg-violet-500/10 blur-[100px] rounded-full pointer-events-none"></div>
+            {/* Header (flat, thin border) */}
+            <header className="sticky top-0 bg-[#FAF9F5]/95 dark:bg-[#09090b]/95 px-4 md:px-8 z-50 h-14 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
 
-            {/* Glassmorphic Header */}
-            <header className="sticky top-0 bg-white/70 dark:bg-[#09090b]/70 backdrop-blur-xl px-4 md:px-8 z-50 h-16 border-b border-gray-200/50 dark:border-white/5 flex items-center justify-between">
-
-                {/* Left Section: Back Button & Brand */}
-                <div className="flex items-center gap-3 md:gap-6 h-full">
+                {/* Left: back + brand */}
+                <div className="flex items-center gap-2 md:gap-4 h-full">
                     <button 
                         onClick={() => { navigate('/') }}
-                        className="flex items-center gap-2 px-3 py-2 border border-gray-200 dark:border-white/10 rounded-xl transition-colors text-sm font-semibold focus:outline-none hover:bg-gray-50 dark:hover:bg-white/5 text-gray-700 dark:text-gray-300"
+                        className="flex items-center gap-1 pl-2 pr-3 h-9 rounded-lg transition-colors text-sm font-medium focus:outline-none hover:bg-black/5 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300"
                     >
                         <ChevronLeft className="w-4 h-4" />
                         <span className="hidden sm:inline">Back</span>
                     </button>
 
-                    <div className="h-5 w-px bg-gray-300 dark:bg-gray-800 hidden sm:block"></div>
-
-                    <div 
+                    <div
                         onClick={() => navigate('/')}
-                        className="flex items-center gap-2.5 cursor-pointer hover:opacity-80 transition-opacity"
+                        className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
                     >
-                        <div className="bg-gradient-to-tr from-violet-600 to-blue-500 p-1 rounded-lg">
-                            <CircleDot strokeWidth={3} size={18} className="text-white" />
-                        </div>
-                        <span className="font-bold text-lg text-gray-900 dark:text-white hidden md:block tracking-tight">SomaGen</span>
+                        <CircleDot strokeWidth={2.5} size={22} className="text-violet-600 dark:text-violet-400" />
+                        <span
+                            //style={{ fontFamily: WORDMARK_FONT }}
+                            className="font-bold text-xl text-gray-900 dark:text-white hidden md:block tracking-tight"
+                        >
+                            SomaGen
+                        </span>
                     </div>
                 </div>
 
-                {/* Right Section: Help & User Profile */}
-                <div className="flex items-center gap-4 md:gap-6">
+                {/* Right: help + account */}
+                <div className="flex items-center gap-3 md:gap-5">
                     <a
                         href={SUPPORT_WHATSAPP_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Get help on WhatsApp"
-                        className="flex items-center gap-1.5 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
+                        className="flex items-center gap-1.5 h-9 px-2.5 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-white transition-colors"
                     >
-                        <HelpCircle size={18} />
+                        <HelpCircle size={18} strokeWidth={1.75} />
                         <span className="hidden sm:inline">Help</span>
                     </a>
 
-                    <div className="flex items-center gap-3 pl-2 sm:pl-4 sm:border-l border-gray-200 dark:border-gray-800">
+                    <div className="flex items-center gap-3">
                         {accountLabel && (
-                            <div className="flex-col items-end hidden md:flex">
-                                <span className="text-sm font-bold text-gray-900 dark:text-gray-100">{accountLabel}</span>
-                            </div>
+                            <span className="hidden md:block text-sm font-medium text-gray-700 dark:text-gray-300">{accountLabel}</span>
                         )}
 
                         <StudentProfile/>
@@ -341,59 +322,62 @@ const PaymentScreen = () => {
             </header>
 
             <main className="flex flex-col w-full items-center relative z-10">
-                {/* Header Text Container */}
-                <div className="text-center px-4 pt-16 md:pt-24 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-4 tracking-tight">
+                {/* Title */}
+                <div className="text-center px-4 pt-14 md:pt-20 pb-10 md:pb-14 animate-in fade-in duration-500">
+                    <h1
+                        //style={{ fontFamily: HEADLINE_FONT }}
+                        className="text-4xl md:text-5xl font-normal text-gray-900 dark:text-white mb-3 tracking-tight"
+                    >
                         Choose your plan
                     </h1>
-                    <p className="text-base md:text-lg text-gray-500 dark:text-gray-400 max-w-md mx-auto font-medium">
+                    <p className="text-base md:text-lg text-gray-600 dark:text-gray-400 max-w-md mx-auto">
                         Join thousands of students discovering a better way to study and learn with SomaGen.
                     </p>
                 </div>
 
-                {/* Responsive Grid Container */}
-                <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-center">
+                {/* Plans */}
+                <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-stretch">
                         {data.map((item, index) => {
                             const isPopular = index === 1; // Highlight the middle tier
+                            const priceNumber = Number(item.amount.replace('UGX ', ''));
 
                             return (
                                 <div
                                     key={item.id}
-                                    className={`relative flex flex-col bg-white dark:bg-[#121214] rounded-3xl transition-all duration-300 hover:-translate-y-2 
+                                    className={`relative flex flex-col bg-white dark:bg-[#18181b] rounded-2xl transition-colors duration-200
                                     ${isPopular 
-                                        ? 'border-2 border-violet-500 shadow-xl shadow-violet-500/10 md:scale-105 z-10' 
-                                        : 'border border-gray-200 dark:border-white/5 shadow-lg shadow-black/5 hover:shadow-xl dark:shadow-none'
+                                        ? 'border-2 border-violet-600 dark:border-violet-500' 
+                                        : 'border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20'
                                     }`}
                                 >
-                                    {/* Popular Badge */}
+                                    {/* Popular badge */}
                                     {isPopular && (
-                                        <div className="absolute -top-4 left-0 right-0 flex justify-center">
-                                            <span className="bg-gradient-to-r from-violet-600 to-blue-500 text-white text-xs font-bold uppercase tracking-wider py-1.5 px-4 rounded-full flex items-center gap-1 shadow-lg">
-                                                <Sparkles size={14} />
-                                                Most Popular
-                                            </span>
-                                        </div>
+                                        <span className="absolute -top-3 left-6 bg-violet-600 text-white text-[11px] font-semibold py-1 px-3 rounded-full inline-flex items-center gap-1">
+                                            <Sparkles size={12} />
+                                            Most popular
+                                        </span>
                                     )}
 
-                                    <div className="p-8">
-                                        {/* Frequency */}
-                                        <div className="text-left mb-6">
-                                            <h2 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
-                                                {item.frequencyDetail}
-                                            </h2>
-                                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 font-medium">One-time payment</p>
-                                        </div>
+                                    <div className="p-6 md:p-7">
+                                        {/* Duration */}
+                                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white capitalize">
+                                            {item.frequencyDetail}
+                                        </h2>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">One-time payment</p>
 
-                                        {/* Amount */}
-                                        <div className="mb-6">
-                                            <span className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                                                {item.amount.replace('UGX ', '')}
+                                        {/* Price */}
+                                        <div className="mt-5 mb-6 flex items-baseline gap-1.5">
+                                            <span
+                                                //style={{ fontFamily: HEADLINE_FONT }}
+                                                className="text-5xl font-normal text-gray-900 dark:text-white tracking-tight"
+                                            >
+                                                {priceNumber.toLocaleString()}
                                             </span>
-                                            <span className="text-gray-500 dark:text-gray-400 font-semibold ml-1">UGX</span>
+                                            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">UGX</span>
                                         </div>
 
-                                        {/* Subscribe Button */}
+                                        {/* Subscribe button */}
                                         <button
                                             onClick={
                                                 () => {
@@ -401,28 +385,26 @@ const PaymentScreen = () => {
                                                     setDuration(Number(item.duration.replace(' days', ''))); 
                                                     setFrequencyDetail(item.frequencyDetail);
                                                     setFrequency(item.frequency); 
-                                                    setAmount(Number(item.amount.replace('UGX ', ''))); 
+                                                    setAmount(priceNumber); 
                                                 }}
-                                            className={`w-full py-3.5 rounded-2xl flex items-center justify-center text-sm font-bold transition-all duration-200 active:scale-[0.98]
+                                            className={`w-full h-11 rounded-xl flex items-center justify-center text-sm font-medium transition-all duration-200 active:scale-[0.98]
                                                 ${isPopular 
-                                                    ? 'bg-violet-600 hover:bg-violet-700 text-white shadow-md shadow-violet-600/25' 
-                                                    : 'bg-violet-50 dark:bg-white/5 hover:bg-violet-100 dark:hover:bg-white/10 text-violet-700 dark:text-white'
+                                                    ? 'bg-violet-600 hover:bg-violet-700 text-white' 
+                                                    : 'bg-white dark:bg-transparent border border-black/15 dark:border-white/15 text-gray-900 dark:text-white hover:bg-black/[0.03] dark:hover:bg-white/10'
                                                 }
                                             `} 
                                         >
-                                            Get Started
+                                            Get started
                                         </button>
                                     </div>
 
-                                    {/* Features List */}
-                                    <div className="p-8 pt-0 border-t border-gray-100 dark:border-white/5 mt-auto">
-                                        <ul className="mt-6 space-y-4">
+                                    {/* Features */}
+                                    <div className="px-6 md:px-7 pb-6 md:pb-7 pt-5 border-t border-black/5 dark:border-white/10 mt-auto">
+                                        <ul className="space-y-3">
                                             {includedFeatures.map((feature, idx) => (
                                                 <li key={idx} className="flex items-start gap-3">
-                                                    <div className="shrink-0 mt-0.5 rounded-full bg-violet-100 dark:bg-violet-500/20 p-1">
-                                                        <Check size={12} className="text-violet-600 dark:text-violet-400" strokeWidth={3} />
-                                                    </div>
-                                                    <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                                                    <Check size={16} strokeWidth={2.5} className="shrink-0 mt-0.5 text-violet-600 dark:text-violet-400" />
+                                                    <span className="text-sm text-gray-700 dark:text-gray-300">
                                                         {feature}
                                                     </span>
                                                 </li>
