@@ -43,12 +43,13 @@ const extractYoutubeData = (urlString: string) => {
     }
 };
 
-// Times New Roman looks small at normal sizes, so the base size is 18px and headings are one step larger.
+// Font size is inherited from the parent (ChatScreen sets it responsively), so it can be smaller on phones.
+// Everything wraps instead of scrolling sideways.
 const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) => {
     return (
         <div
             style={{ fontFamily: REPLY_FONT }}
-            className="w-full max-w-none text-left text-gray-900 dark:text-gray-100 [&>*:last-child]:mb-0"
+            className="w-full min-w-0 max-w-full text-left text-gray-900 dark:text-gray-100 break-words [overflow-wrap:anywhere] [&>*:last-child]:mb-0 [&_.katex-display]:max-w-full [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden"
         >
             <ReactMarkdown
                 remarkPlugins={[remarkMath, remarkGfm]}
@@ -61,16 +62,16 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
 
                     // Headings (Tailwind's reset strips these, so style them explicitly)
                     h1: ({ node, ...props }) => (
-                        <h1 className="text-3xl font-bold leading-snug mt-6 mb-3" {...props} />
+                        <h1 className="text-2xl sm:text-3xl font-bold leading-snug mt-6 mb-3" {...props} />
                     ),
                     h2: ({ node, ...props }) => (
-                        <h2 className="text-2xl font-bold leading-snug mt-6 mb-3" {...props} />
+                        <h2 className="text-xl sm:text-2xl font-bold leading-snug mt-6 mb-3" {...props} />
                     ),
                     h3: ({ node, ...props }) => (
-                        <h3 className="text-xl font-semibold leading-snug mt-5 mb-2" {...props} />
+                        <h3 className="text-lg sm:text-xl font-semibold leading-snug mt-5 mb-2" {...props} />
                     ),
                     h4: ({ node, ...props }) => (
-                        <h4 className="text-lg font-semibold leading-snug mt-4 mb-2" {...props} />
+                        <h4 className="text-base sm:text-lg font-semibold leading-snug mt-4 mb-2" {...props} />
                     ),
 
                     // Lists
@@ -99,14 +100,14 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
                     // Tables (scroll sideways on small screens)
                     table: ({ node, ...props }) => (
                         <div className="my-4 overflow-x-auto">
-                            <table className="w-full text-[18px] border-collapse" {...props} />
+                            <table className="w-full text-[0.85em] sm:text-[0.9em] border-collapse" {...props} />
                         </div>
                     ),
                     th: ({ node, ...props }) => (
-                        <th className="text-left font-semibold px-3 py-2 border-b border-gray-300 dark:border-gray-600 bg-black/[0.03] dark:bg-white/5" {...props} />
+                        <th className="text-left font-semibold px-2 py-1.5 sm:px-3 sm:py-2 border-b border-gray-300 dark:border-gray-600 bg-black/[0.03] dark:bg-white/5" {...props} />
                     ),
                     td: ({ node, ...props }) => (
-                        <td className="px-3 py-2 border-b border-gray-200 dark:border-gray-700 align-top" {...props} />
+                        <td className="px-2 py-1.5 sm:px-3 sm:py-2 border-b border-gray-200 dark:border-gray-700 align-top break-words [overflow-wrap:anywhere]" {...props} />
                     ),
 
                     // Links: render YouTube links as embedded videos
@@ -138,7 +139,7 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
                                 href={href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[#5b03f3] dark:text-violet-400 underline underline-offset-2 decoration-[#5b03f3]/30 hover:decoration-current"
+                                className="text-[#5b03f3] dark:text-violet-400 underline underline-offset-2 decoration-[#5b03f3]/30 hover:decoration-current break-words [overflow-wrap:anywhere]"
                                 {...props}
                             >
                                 {children}
@@ -146,13 +147,16 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
                         );
                     },
 
+                    // <pre> would keep long lines on one row, so render children directly
+                    pre: ({ children }: any) => <>{children}</>,
+
                     // Code (inline + blocks), always monospace
                     code: ({ node, inline, className, children, ...props }: any) => {
                         if (!inline) {
                             return (
-                                <div className="my-4 bg-gray-100 dark:bg-gray-800 rounded-lg p-4 overflow-x-auto border border-gray-200 dark:border-gray-700">
+                                <div className="my-4 bg-gray-100 dark:bg-gray-800 rounded-lg p-3 sm:p-4 border border-gray-200 dark:border-gray-700 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                                     <code
-                                        className={`${className || ''} text-[13px] leading-relaxed`}
+                                        className={`${className || ''} text-[0.7em] sm:text-[0.75em] leading-relaxed whitespace-pre-wrap break-words`}
                                         style={{ fontFamily: MONO }}
                                         {...props}
                                     >

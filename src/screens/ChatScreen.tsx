@@ -318,7 +318,7 @@ export default function ChatScreen() {
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className={`flex-1 overflow-y-auto min-h-0 w-full px-4 md:px-8 pb-4 custom-scrollbar ${isCentered ? "flex items-center justify-center" : ""}`}
+        className={`flex-1 overflow-y-auto overflow-x-hidden min-h-0 w-full px-4 md:px-8 pb-4 custom-scrollbar ${isCentered ? "flex items-center justify-center" : ""}`}
       >
         <div className="w-full max-w-3xl mx-auto flex pt-6 md:pt-10 h-full">
           {isFetchingSession ? (
@@ -348,9 +348,7 @@ export default function ChatScreen() {
                   /* USER MESSAGE: soft rounded bubble, no gradient */
                   <div key={index} className="w-full flex justify-end animate-in fade-in duration-300">
                     <div className="bg-[#F0EEE6] dark:bg-white/10 text-gray-900 dark:text-gray-100 px-4 py-3 rounded-2xl max-w-[85%] md:max-w-[75%] text-left">
-                      <div 
-                      
-                      className="text-[18px] leading-relaxed whitespace-pre-wrap break-words">
+                      <div className="text-[16px] md:text-[18px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                         {item.text}
                       </div>
                     </div>
@@ -362,7 +360,7 @@ export default function ChatScreen() {
                     {/* Content */}
                     <div
                       style={{ fontFamily: AI_FONT }}
-                      className="text-gray-900 dark:text-gray-100 leading-[1.7] text-[21px] min-w-0 max-w-full overflow-x-auto custom-scrollbar overflow-hidden"
+                      className="text-gray-900 dark:text-gray-100 leading-[1.7] text-[16px] sm:text-[19px] md:text-[21px] min-w-0 max-w-full break-words [overflow-wrap:anywhere]"
                     >
                       <LLMResponseRenderer content={item.text} />
                     </div>
