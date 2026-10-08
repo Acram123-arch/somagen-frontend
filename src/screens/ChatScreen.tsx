@@ -348,7 +348,7 @@ export default function ChatScreen() {
                   /* USER MESSAGE: soft rounded bubble, no gradient */
                   <div key={index} className="w-full flex justify-end animate-in fade-in duration-300">
                     <div className="bg-[#F0EEE6] dark:bg-white/10 text-gray-900 dark:text-gray-100 px-4 py-3 rounded-2xl max-w-[85%] md:max-w-[75%] text-left">
-                      <div className="text-[16px] md:text-[18px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                      <div className="text-[14px] sm:text-[16px] md:text-[18px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                         {item.text}
                       </div>
                     </div>
