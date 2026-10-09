@@ -87,6 +87,7 @@ const DrawerLayout = (
     const location = useLocation();
 
     const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
+     const isPaid = ["ACTIVE", "COMPLETED"].includes(String(userInfo?.subscription_status ?? "").toUpperCase());
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
 
     // Load the app font once (Google Fonts) and make nested `font-sans` elements
@@ -245,7 +246,7 @@ const DrawerLayout = (
                             <span className='text-[14px] sm:text-[16px] md:text-[18px] leading-none text-gray-500 dark:text-gray-400'>New chat</span>
                         </button>
 
-                        {user && (
+                        {user && isPaid && (
                             <button
                                 onClick={() => navigate("/chats")}
                                 className={`${rowBase} ${isChats ? rowActive : rowIdle}`}

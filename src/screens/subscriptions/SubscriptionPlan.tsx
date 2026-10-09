@@ -225,30 +225,33 @@ const data = [
         frequency: 'WEEKLY',
         frequencyDetail: '7 days',
         amount: 'UGX 3000',
-        duration:'7 days'
+        duration:'7 days',
+        queries: 20
     },
     {
         id: 1,
         frequency: 'MONTHLY',
         frequencyDetail: '1 month',
         amount: 'UGX 10000',
-        duration:'30 days'
+        duration:'30 days',
+        queries: 80
     },
     {
         id: 2,
         frequency:'TERMLY',
         frequencyDetail: '3 months',
         amount: 'UGX 25000',
-        duration:'90 days'
+        duration:'90 days',
+        queries: 200
     }
 ];
 
-// Standard features included in all plans to make the cards look complete
-const includedFeatures = [
-    "Unlimited AI queries",
-    "Priority processing",
-    "Advanced study tools",
-    "Cancel anytime"
+// Features per plan: the AI query allowance differs, the rest is shared
+const getFeatures = (queries: number) => [
+    `${queries} AI queries`,
+    "Unlimited downloads",
+    "Tools for all subjects",
+    "Saved chat history"
 ];
 
 const PaymentScreen = () => {
@@ -401,7 +404,7 @@ const PaymentScreen = () => {
                                     {/* Features */}
                                     <div className="px-6 md:px-7 pb-6 md:pb-7 pt-5 border-t border-black/5 dark:border-white/10 mt-auto">
                                         <ul className="space-y-3">
-                                            {includedFeatures.map((feature, idx) => (
+                                            {getFeatures(item.queries).map((feature, idx) => (
                                                 <li key={idx} className="flex items-start gap-3">
                                                     <Check size={16} strokeWidth={2.5} className="shrink-0 mt-0.5 text-violet-600 dark:text-violet-400" />
                                                     <span className="text-sm text-gray-700 dark:text-gray-300">

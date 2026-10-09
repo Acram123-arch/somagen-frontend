@@ -18,6 +18,10 @@ interface Message {
 // Font for assistant replies (system font, nothing to load)
 const AI_FONT = '"Times New Roman", Times, serif';
 
+// Paid features (downloads, saved chats) are only for users with a paid plan.
+// ACTIVE is what the profile screens treat as Pro; COMPLETED is accepted too.
+const PAID_STATUSES = ["ACTIVE", "COMPLETED"];
+
 // Warm page background (light) used by the screen and the input fade
 const PAGE_BG = "bg-[#FAF9F5] dark:bg-[#09090b]";
 
@@ -136,6 +140,7 @@ export default function ChatScreen() {
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const isPaid = PAID_STATUSES.includes(String(userInfo?.subscription_status ?? "").toUpperCase());
 
   const { user } = useAuthStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -386,31 +391,33 @@ export default function ChatScreen() {
                         )}
                       </button>
 
-                      {/* Download as Word */}
-                      <button
-                        onClick={() => handleDownloadDocx(item.text, index)}
-                        disabled={downloadingIndex === index}
-                        aria-label="Download as DOCX"
-                        title="Download as Word"
-                        className={actionBtn}
-                      >
-                        {downloadingIndex === index ? (
-                          <>
-                            <Loader2 size={16} className="animate-spin text-violet-500" />
-                            <span className="text-violet-500">Exporting...</span>
-                          </>
-                        ) : downloadedIndex === index ? (
-                          <>
-                            <Check size={16} strokeWidth={2.5} className="text-emerald-600 dark:text-emerald-400" />
-                            <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
-                          </>
-                        ) : (
-                          <>
-                            <Download size={16} strokeWidth={1.75} />
-                            <span>Word</span>
-                          </>
-                        )}
-                      </button>
+                      {/* Download as Word (paid plans only) */}
+                      {isPaid && (
+                        <button
+                          onClick={() => handleDownloadDocx(item.text, index)}
+                          disabled={downloadingIndex === index}
+                          aria-label="Download as DOCX"
+                          title="Download as Word"
+                          className={actionBtn}
+                        >
+                          {downloadingIndex === index ? (
+                            <>
+                              <Loader2 size={16} className="animate-spin text-violet-500" />
+                              <span className="text-violet-500">Exporting...</span>
+                            </>
+                          ) : downloadedIndex === index ? (
+                            <>
+                              <Check size={16} strokeWidth={2.5} className="text-emerald-600 dark:text-emerald-400" />
+                              <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
+                            </>
+                          ) : (
+                            <>
+                              <Download size={16} strokeWidth={1.75} />
+                              <span>Word</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
