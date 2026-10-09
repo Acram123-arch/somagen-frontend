@@ -18,6 +18,14 @@ type Props = {
 // Same font as assistant replies, used for the greeting (like Claude's serif headline)
 //const HEADLINE_FONT = '"Times New Roman", Times, serif';
 
+// --- FOOTER CONFIG ---
+const COMPANY_NAME = "LeNet Tech Labs";
+const SUPPORT_EMAIL = "acramkagimu@gmail.com";
+const SUPPORT_WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029VbCwVyT1CYoYIi8usW1R";
+// TODO: replace "#" with your real Terms and Privacy pages
+const TERMS_URL = "/terms";
+const PRIVACY_URL = "/privacy";
+
 const complexityOptions = [
     { label: 'Low Complexity', value: 'Low' },
     { label: 'Medium Complexity', value: 'Medium' },
@@ -469,6 +477,25 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                     </div>
                 </div>
             </div>
+
+            {/* --- Footer --- */}
+            <footer className="w-full max-w-3xl mt-12 pt-6 border-t border-black/5 dark:border-white/10 text-left">
+                <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                    <a href={TERMS_URL} className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline-offset-4 hover:underline transition-colors">Terms of use</a>
+                    <a href={PRIVACY_URL} className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline-offset-4 hover:underline transition-colors">Privacy notice</a>
+                    <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("SomaGen Support")}`} className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline-offset-4 hover:underline transition-colors">Contact support</a>
+                    <a href={SUPPORT_WHATSAPP_CHANNEL} target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline-offset-4 hover:underline transition-colors">WhatsApp channel</a>
+                </nav>
+
+                <p className="mt-4 text-xs text-gray-500 dark:text-gray-400 leading-relaxed max-w-2xl">
+                    SomaGen is an AI study assistant. Its answers can contain mistakes, so please check important information with your teacher or textbook.
+                </p>
+
+                <div className="mt-4 flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400">
+                    <span>Powered by <span className="font-semibold text-gray-700 dark:text-gray-300">{COMPANY_NAME}</span></span>
+                    <span>&copy; {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved.</span>
+                </div>
+            </footer>
         </div>
     );
 };

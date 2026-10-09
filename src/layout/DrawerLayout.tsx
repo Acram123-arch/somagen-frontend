@@ -258,7 +258,7 @@ const DrawerLayout = (
 
                     {/* Support */}
                     <div className="mt-5">
-                        <NavSection title="Contact support" defaultOpen={true}>
+                        <NavSection title="Contact support" defaultOpen={false}>
                             {supportLinks.map(({ label, href, icon: Icon, external }) => (
                                 <a
                                     key={label}

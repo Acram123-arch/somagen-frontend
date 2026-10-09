@@ -11,6 +11,8 @@ import UserProfile from './screens/UserProfile';
 import PaymentScreen from './screens/subscriptions/SubscriptionPlan';
 import PaymentPage from './screens/subscriptions/PaymentScreen';
 import PaymentCallback from './components/PaymentCallback';
+import {TermsOfUse,PrivacyNotice} from './screens/pages/LegalPages'
+
 export default function AppNavigator() {
     const { subject } = useChatStore();
     const [bootDone, setBootDone] = useState(false);
@@ -33,6 +35,8 @@ export default function AppNavigator() {
                             <Route path="/chats" element={<Chats />} />
                             <Route path="/user" element={<UserProfile />} />
                         </Route>
+                        <Route path="/terms" element={<TermsOfUse/>}/>
+                        <Route path='/privacy' element={<PrivacyNotice/>} />
                     </Routes>
                 )}
             </BrowserRouter>
