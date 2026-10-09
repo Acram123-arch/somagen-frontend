@@ -388,7 +388,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
 
                                 {/* Footer Text */}
                                 <p className="mt-5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                                    By signing up, you agree to our <a href="#" className="text-violet-700 dark:text-violet-400 underline underline-offset-2">Terms of use</a> and acknowledge our <a href="#" className="text-violet-700 dark:text-violet-400 underline underline-offset-2">Privacy notice</a>.
+                                    By signing up, you agree to our <a href="/terms" className="text-violet-700 dark:text-violet-400 underline underline-offset-2">Terms of use</a> and acknowledge our <a href="/privacy" className="text-violet-700 dark:text-violet-400 underline underline-offset-2">Privacy notice</a>.
                                 </p>
                             </>
                         )}
