@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
 
 interface RoleDropdownProps {
     value: string;
@@ -12,6 +13,8 @@ const roleData = [
     { value: 'TEACHER', label: 'Teacher' }
 ];
 
+// The label ("I am a") is rendered by the parent form, like the other fields, so this
+// component is just the control. It also fills the full width of its row now (was 90%).
 export default function RoleDropdown({ value, onChange, hasError }: RoleDropdownProps) {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -27,77 +30,74 @@ export default function RoleDropdown({ value, onChange, hasError }: RoleDropdown
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    // Close on Escape
+    useEffect(() => {
+        if (!isDropdownOpen) return;
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsDropdownOpen(false); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [isDropdownOpen]);
+
+    const selectedLabel = roleData.find((d) => d.value === value)?.label || value;
+
     return (
-        <div className="flex flex-col justify-start items-start w-[90%] space-y-1">
-        <label className="font-[sans-serif] text-sm font-light text-gray-900 dark:text-gray-200 ml-1">
-            I am a*
-        </label>
+        <div className="relative w-full text-left" ref={dropdownRef}>
 
-        {/* Custom Dropdown Container */}
-        <div className="relative w-full" ref={dropdownRef}>
-
-            {/* Dropdown Trigger Box */}
-            <div
-            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className={`font-[sans-serif] w-full h-12 border rounded-lg px-4 outline-none bg-white dark:bg-[#2a2a2a]
-            text-gray-900 dark:text-white flex items-center justify-between cursor-pointer transition-colors
-            ${hasError?'border-red-500 dark:border-red-700 focus:ring focus:ring-red-300':'border-gray-300 dark:border-gray-700 focus:ring focus:ring-gray-300'}
-            placeholder-gray-400 min-h-[3rem] w-full rounded-md px-3 py-2`}
+            {/* Trigger (same look as the text fields) */}
+            <button
+                type="button"
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                aria-haspopup="listbox"
+                aria-expanded={isDropdownOpen}
+                className={`w-full h-12 px-4 flex items-center justify-between gap-2 rounded-xl border bg-[#FAF9F5] dark:bg-white/5 text-[16px] text-left outline-none transition-colors focus:ring-2 focus:ring-violet-500/20 ${
+                    hasError
+                        ? 'border-red-500 focus:border-red-500'
+                        : isDropdownOpen
+                            ? 'border-violet-500'
+                            : 'border-black/10 dark:border-white/10 focus:border-violet-500'
+                }`}
             >
-            {!value ? (
-                <span className="font-[sans-serif] text-[#686868] dark:text-gray-400 ml-1">Select role</span>
-            ) : (
-                <span className="font-[sans-serif] text-gray-900 dark:text-white ml-1 font-medium">
-                {roleData.find((d) => d.value === value)?.label || value}
-                </span>
-            )}
+                {!value ? (
+                    <span className="text-gray-400 dark:text-gray-500">Select role</span>
+                ) : (
+                    <span className="text-gray-900 dark:text-white">{selectedLabel}</span>
+                )}
 
-            {/* Caret Arrow Icon */}
-            <svg 
-                xmlns="http://www.w3.org/2000/svg" 
-                className={`h-4 w-4 text-[#686868] dark:text-gray-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} 
-                fill="none" 
-                viewBox="0 0 24 24" 
-                stroke="currentColor"
-            >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-            </svg>
-            </div>
+                <ChevronDown
+                    size={18}
+                    className={`shrink-0 text-gray-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}
+                />
+            </button>
 
-            {/* Dropdown List Panel */}
+            {/* Options panel */}
             {isDropdownOpen && (
-            <div className="absolute z-50 w-full mt-1 bg-white dark:bg-[#1f1f1f] 
-            border border-gray-200 dark:border-gray-700 rounded-md shadow-lg overflow-hidden">
-                {/* Options Navigation List */}
-                <ul className="max-h-60 overflow-y-auto">
-                {roleData.map((item) => {
-                    const isSelected = value === item.value;
-                    return (
-                        <li
-                        key={item.value}
-                        onClick={() => {
-                            onChange(item.value); // Sends selection back to main state
-                            setIsDropdownOpen(false); // Snaps dropdown shut
-                        }}
-                        className={`font-[sans-serif] px-4 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between text-[#686868] dark:text-gray-300 ${
-                            isSelected ? 'bg-gray-50 dark:bg-[#2a2a2a] font-medium text-gray-900 dark:text-white' : ''
-                        }`}
-                        >
-                        {item.label}
-
-                        {/* Checkmark Icon */}
-                        {isSelected && (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                            </svg>
-                        )}
-                        </li>
-                    );
-                })}
-                </ul>
-            </div>
+                <div className="absolute z-50 w-full mt-2 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 overflow-hidden animate-in fade-in zoom-in-95 duration-100 origin-top">
+                    <ul role="listbox" className="max-h-60 overflow-y-auto p-1.5">
+                        {roleData.map((item) => {
+                            const isSelected = value === item.value;
+                            return (
+                                <li
+                                    key={item.value}
+                                    role="option"
+                                    aria-selected={isSelected}
+                                    onClick={() => {
+                                        onChange(item.value); // Sends selection back to main state
+                                        setIsDropdownOpen(false);
+                                    }}
+                                    className={`h-10 px-3 rounded-lg cursor-pointer flex items-center justify-between text-[15px] transition-colors ${
+                                        isSelected
+                                            ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium'
+                                            : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
+                                    }`}
+                                >
+                                    {item.label}
+                                    {isSelected && <Check size={16} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400" />}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
             )}
-        </div>
         </div>
     );
 }

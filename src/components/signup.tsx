@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Check, Circle, Eye, EyeOff, X, Loader2, Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Check, Circle, Eye, EyeOff, X, Loader2, AlertCircle, CheckCircle2, CircleDot } from 'lucide-react';
 import EducationLevelDropdown from './educLevel';
 import RoleDropdown from './RoleDropdown';
 import api from '../services/api';
@@ -21,6 +21,16 @@ type UserInfo = {
     role: Role;
     uid: string;
 }
+
+// Same serif as the rest of the app's headlines; Georgia bold for the wordmark
+//const HEADLINE_FONT = '"Times New Roman", Times, serif';
+//const WORDMARK_FONT = 'Georgia, "Times New Roman", serif';
+
+// Shared look. 16px text keeps iOS Safari from zooming when a field is focused.
+const inputBase = "w-full h-12 bg-[#FAF9F5] dark:bg-white/5 border rounded-xl px-4 text-[16px] text-gray-900 dark:text-white outline-none transition-colors focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 placeholder-gray-400 dark:placeholder-gray-500";
+const labelBase = "block text-sm font-medium text-gray-800 dark:text-gray-200";
+const borderOk = "border-black/10 dark:border-white/10";
+const borderErr = "border-red-500";
 
 export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Props) {
     const [firstName, setFirstName] = useState("");
@@ -159,41 +169,41 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
 
     return (
         <div 
-            className={`fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 bg-gray-900/40 dark:bg-black/60 backdrop-blur-sm transition-all duration-300 font-sans ${
+            className={`fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 bg-black/40 transition-opacity duration-300 ${
                 isOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
             }`}
         >
             {/* Modal Container */}
             <div 
-                className={`w-full max-w-5xl max-h-[100dvh] sm:max-h-[90vh] bg-white dark:bg-[#121214] rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row transform transition-all duration-300 ${
+                className={`w-full max-w-5xl max-h-[100dvh] sm:max-h-[90vh] bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row text-left transform transition-all duration-300 ${
                     isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'
                 }`}
             >
-                {/* Left Side: Marketing/Explainer (Hidden on small screens) */}
-                <div className="hidden md:flex md:w-5/12 bg-gradient-to-br from-violet-600 via-indigo-700 to-purple-900 p-10 flex-col justify-between relative overflow-hidden">
-                    {/* Decorative Background Elements */}
-                    <div className="absolute top-0 right-0 -translate-y-12 translate-x-12 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl"></div>
-                    <div className="absolute bottom-0 left-0 translate-y-12 -translate-x-12 w-64 h-64 bg-blue-400 opacity-10 rounded-full blur-3xl"></div>
-
-                    <div className="relative z-10">
-                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-xs font-semibold tracking-wide mb-6">
-                            <Sparkles size={14} className="text-blue-300" />
-                            Premium Learning
+                {/* Left: calm explainer panel (hidden on small screens) */}
+                <div className="hidden md:flex md:w-5/12 bg-[#F7F6F2] dark:bg-[#121214] border-r border-black/5 dark:border-white/10 p-10 flex-col justify-between">
+                    <div>
+                        <div className="flex items-center gap-2 mb-10">
+                            <CircleDot size={24} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400" />
+                            <span 
+                            //style={{ fontFamily: WORDMARK_FONT }} 
+                            className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">SomaGen</span>
                         </div>
-                        <h2 className="text-3xl font-bold text-white mb-4 leading-tight">
-                            Join Singularity for free
+
+                        <h2
+                            //style={{ fontFamily: HEADLINE_FONT }}
+                            className="text-4xl font-normal text-gray-900 dark:text-white mb-4 leading-tight tracking-tight"
+                        >
+                            Join SomaGen for free
                         </h2>
-                        <p className="text-indigo-100 text-sm mb-10 leading-relaxed">
+                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-10 leading-relaxed">
                             Discover how we help thousands of students achieve better grades and master complex topics effortlessly.
                         </p>
 
-                        <ul className="space-y-6">
+                        <ul className="space-y-5">
                             {points.map((point, index) => (
-                                <li key={index} className="flex flex-row justify-start items-start gap-4">
-                                    <div className="mt-1 bg-white/20 p-1 rounded-full shrink-0">
-                                        <Check size={12} className="text-white" strokeWidth={3} />
-                                    </div>
-                                    <p className="text-indigo-50/90 text-sm leading-relaxed text-left">
+                                <li key={index} className="flex flex-row justify-start items-start gap-3">
+                                    <Check size={16} strokeWidth={2.5} className="mt-0.5 text-violet-600 dark:text-violet-400 shrink-0" />
+                                    <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed text-left">
                                         {point}
                                     </p>
                                 </li>
@@ -202,40 +212,45 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                     </div>
                 </div>
 
-                {/* Right Side: Sign Up Form */}
+                {/* Right: sign up form */}
                 <div className="w-full md:w-7/12 flex flex-col relative max-h-full overflow-y-auto custom-scrollbar">
                     {/* Close Button */}
                     {!isSuccess && (
                         <button 
                             onClick={onClose}
-                            className="absolute top-4 right-4 p-2.5 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors z-10 focus:outline-none"
+                            aria-label="Close"
+                            className="absolute top-3 right-3 p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors z-10 focus:outline-none"
                         >
-                            <X size={20} className="text-gray-600 dark:text-gray-300" />
+                            <X size={20} />
                         </button>
                     )}
 
                     <div className="p-6 sm:p-10 flex-1 flex flex-col justify-center">
                         {isSuccess ? (
                             /* --- SUCCESS STATE --- */
-                            <div className="flex flex-col items-center justify-center py-10 animate-in fade-in zoom-in duration-300">
-                                <div className="w-20 h-20 bg-green-100 dark:bg-green-500/10 rounded-full flex items-center justify-center mb-6">
-                                    <CheckCircle2 size={40} className="text-green-600 dark:text-green-400" />
-                                </div>
-                                <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight mb-2">
-                                    Account Created!
+                            <div className="flex flex-col items-start justify-center py-10 animate-in fade-in duration-300">
+                                <CheckCircle2 size={40} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 mb-5" />
+                                <h2
+                                    //style={{ fontFamily: HEADLINE_FONT }}
+                                    className="text-3xl font-normal text-gray-900 dark:text-white tracking-tight mb-2"
+                                >
+                                    Account created
                                 </h2>
-                                <p className="text-gray-500 dark:text-gray-400 text-center">
+                                <p className="text-gray-600 dark:text-gray-400">
                                     Welcome, {firstName}! Redirecting you to sign in...
                                 </p>
                             </div>
                         ) : (
                             /* --- FORM STATE --- */
                             <>
-                                <div className="mb-8">
-                                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
+                                <div className="mb-7 pr-8">
+                                    <h2
+                                        //style={{ fontFamily: HEADLINE_FONT }}
+                                        className="text-3xl sm:text-4xl font-normal text-gray-900 dark:text-white tracking-tight"
+                                    >
                                         Create your account
                                     </h2>
-                                    <p className="text-gray-500 dark:text-gray-400 text-sm mt-2">
+                                    <p className="text-gray-600 dark:text-gray-400 text-sm mt-2">
                                         Enter your details below to get started.
                                     </p>
                                 </div>
@@ -244,34 +259,30 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                                     {/* Name Grid */}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                         <div className="space-y-1.5">
-                                            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">First name</label>
+                                            <label className={labelBase}>First name</label>
                                             <input
                                                 type="text"
                                                 placeholder="John"
                                                 value={firstName}
                                                 onChange={(e) => setFirstName(e.target.value)}
-                                                className={`w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl px-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 dark:placeholder-gray-500 ${
-                                                    showValidationErrors && isFirstNameInvalid ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
-                                                }`}
+                                                className={`${inputBase} ${showValidationErrors && isFirstNameInvalid ? borderErr : borderOk}`}
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Last name</label>
+                                            <label className={labelBase}>Last name</label>
                                             <input
                                                 type="text"
                                                 placeholder="Doe"
                                                 value={lastName}
                                                 onChange={(e) => setLastName(e.target.value)}
-                                                className={`w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl px-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 dark:placeholder-gray-500 ${
-                                                    showValidationErrors && isLastNameInvalid ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
-                                                }`}
+                                                className={`${inputBase} ${showValidationErrors && isLastNameInvalid ? borderErr : borderOk}`}
                                             />
                                         </div>
                                     </div>
 
-                                    {/* Phone Number with Visual Lock */}
+                                    {/* Phone Number with visual lock */}
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Phone number</label>
+                                        <label className={labelBase}>Phone number</label>
                                         <div className="relative flex items-center">
                                             <span className="absolute left-4 text-gray-500 dark:text-gray-400 font-medium pointer-events-none">
                                                 {prefix}
@@ -283,15 +294,14 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                                                 value={phone.replace(prefix, "")}
                                                 onFocus={() => { if (phone === "") setPhone(prefix); }}
                                                 onChange={handlePhoneChange}
-                                                className={`w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl pl-16 pr-4 text-gray-900 dark:text-white outline-none transition-all focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 placeholder-gray-400 dark:placeholder-gray-500 tracking-wide font-medium ${
-                                                    showValidationErrors && isPhoneInvalid ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
-                                                }`}
+                                                className={`${inputBase} pl-16 tracking-wide ${showValidationErrors && isPhoneInvalid ? borderErr : borderOk}`}
                                             />
                                         </div>
                                     </div>
 
                                     {/* Role: Student or Teacher */}
                                     <div className="space-y-1.5">
+                                        <label className={labelBase}>I am a</label>
                                         <RoleDropdown
                                             value={role}
                                             onChange={(val) => setRole(val as Role)}
@@ -299,9 +309,9 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                                         />
                                     </div>
 
-                                    {/* Education Level (Custom Component) */}
+                                    {/* Education Level (custom component) */}
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Education level</label>
+                                        <label className={labelBase}>Education level</label>
                                         <EducationLevelDropdown 
                                             value={EducLevel} 
                                             onChange={setEducLevel} 
@@ -311,39 +321,36 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
 
                                     {/* Password */}
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">Password</label>
-                                        <div className={`relative flex items-center w-full h-12 bg-gray-50 dark:bg-white/5 border rounded-xl overflow-hidden transition-all focus-within:ring-2 focus-within:ring-violet-500/30 focus-within:border-violet-500 ${
-                                            showValidationErrors && isPasswordEmpty ? 'border-red-500' : 'border-gray-200 dark:border-white/10'
-                                        }`}>
+                                        <label className={labelBase}>Password</label>
+                                        <div className="relative flex items-center">
                                             <input
                                                 type={showPassword ? "text" : "password"}
                                                 placeholder="Create a strong password"
                                                 value={password}
                                                 onChange={(e) => setPassword(e.target.value)}
-                                                className="w-full h-full bg-transparent outline-none px-4 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
+                                                className={`${inputBase} pr-12 ${showValidationErrors && isPasswordEmpty ? borderErr : borderOk}`}
                                             />
                                             <button
                                                 type="button"
-                                                className="absolute right-2 p-2 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors focus:outline-none"
+                                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                                className="absolute right-2 p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors focus:outline-none"
                                                 onClick={() => setShowPassword(!showPassword)}
                                             >
                                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                             </button>
                                         </div>
 
-                                        {/* Real-time Checklist */}
+                                        {/* Real-time checklist */}
                                         {password.length > 0 && (
-                                            <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 mt-2 border border-gray-100 dark:border-gray-800 animate-in fade-in duration-200">
-                                                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-[11px] sm:text-xs">
+                                            <div className="rounded-xl p-3 mt-2 border border-black/5 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03] animate-in fade-in duration-200">
+                                                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-xs">
                                                     {validatedChecks.map((check, index) => (
-                                                        <li key={index} className={`flex items-center gap-1.5 transition-colors ${
-                                                            check.isPassed ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-gray-500'
+                                                        <li key={index} className={`flex items-center gap-2 transition-colors ${
+                                                            check.isPassed ? 'text-emerald-700 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'
                                                         }`}>
-                                                            <div className={`shrink-0 p-0.5 rounded-full ${
-                                                                check.isPassed ? 'bg-emerald-100 dark:bg-emerald-500/20' : 'bg-gray-200 dark:bg-gray-700'
-                                                            }`}>
-                                                                {check.isPassed ? <Check size={10} strokeWidth={4} /> : <Circle size={10} strokeWidth={3} className="opacity-0" />}
-                                                            </div>
+                                                            {check.isPassed
+                                                                ? <Check size={14} strokeWidth={3} className="shrink-0" />
+                                                                : <Circle size={14} strokeWidth={2} className="shrink-0 opacity-50" />}
                                                             {check.text}
                                                         </li>
                                                     ))}
@@ -355,36 +362,34 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
 
                                 {/* Error Message */}
                                 {apiError && (
-                                    <div className="mt-6 p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl flex items-center justify-center gap-2 animate-in fade-in duration-200">
-                                        <AlertCircle size={18} className="text-red-600 dark:text-red-400 shrink-0" />
-                                        <p className="text-red-600 dark:text-red-400 text-sm font-medium">{apiError}</p>
+                                    <div role="alert" className="mt-6 px-4 py-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl flex items-start gap-2.5 animate-in fade-in duration-200">
+                                        <AlertCircle size={18} className="text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+                                        <p className="text-red-700 dark:text-red-300 text-sm">{apiError}</p>
                                     </div>
                                 )}
 
                                 {/* Submit Button */}
-                                <div className="mt-8">
+                                <div className="mt-7">
                                     <button
                                         onClick={signupUser}
                                         disabled={loading}
-                                        className="w-full h-12 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white rounded-xl font-semibold text-base transition-all duration-200 flex items-center justify-center shadow-lg shadow-violet-500/25 disabled:opacity-70 disabled:cursor-not-allowed hover:-translate-y-0.5 active:translate-y-0"
+                                        className="w-full h-12 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-medium text-[15px] transition-all duration-200 flex items-center justify-center active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
                                         {loading ? (
                                             <div className="flex items-center gap-2">
-                                                <Loader2 size={20} className="animate-spin text-white/80" />
+                                                <Loader2 size={20} className="animate-spin" />
                                                 <span>Creating account...</span>
                                             </div>
                                         ) : (
-                                            "Create Account"
+                                            "Create account"
                                         )}
                                     </button>
                                 </div>
 
                                 {/* Footer Text */}
-                                <div className="mt-6 text-center">
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                                        By signing up, you agree to our <a href="#" className="text-violet-600 dark:text-violet-400 hover:underline">Terms of use</a> and acknowledge our <a href="#" className="text-violet-600 dark:text-violet-400 hover:underline">Privacy notice</a>.
-                                    </p>
-                                </div>
+                                <p className="mt-5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+                                    By signing up, you agree to our <a href="#" className="text-violet-700 dark:text-violet-400 underline underline-offset-2">Terms of use</a> and acknowledge our <a href="#" className="text-violet-700 dark:text-violet-400 underline underline-offset-2">Privacy notice</a>.
+                                </p>
                             </>
                         )}
                     </div>
