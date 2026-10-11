@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useChatStore } from './state';
-import { Square, FileText, ArrowUp, Loader2, X, Search, Sparkles, ChevronDown, CircleDot, Check } from 'lucide-react';
+import { Square, FileText, ArrowUp, Loader2, X, Search, Sparkles, ChevronDown, CircleDot, Check, BookOpen, Layers, CalendarDays } from 'lucide-react';
 import AuthGate from "../components/authSheet";
 import { useAuthStore, useTopicStore } from './state';
 import FAQ from './faqs';
@@ -31,6 +31,23 @@ const complexityOptions = [
     { label: 'Medium Complexity', value: 'Medium' },
     { label: 'High Complexity', value: 'High' }
 ];
+
+// Upcoming tools shown as disabled "Soon" pills in the Tools section.
+// When one is ready, remove it from here and add a real button next to Generate Item.
+const upcomingToolsByRole: Record<'STUDENT' | 'TEACHER' | 'DEFAULT', { id: string; label: string; icon: typeof BookOpen }[]> = {
+    STUDENT: [
+        { id: 'study-planner', label: 'Study Planner', icon: CalendarDays },
+    ],
+    TEACHER: [
+        { id: 'generate-exam', label: 'Generate Exam', icon: BookOpen },
+        { id: 'scheme', label: 'Scheme of Work', icon: Layers },
+    ],
+    DEFAULT: [
+        { id: 'generate-exam', label: 'Generate Exam', icon: BookOpen },
+        { id: 'scheme', label: 'Scheme of Work', icon: Layers },
+        { id: 'study-planner', label: 'Study Planner', icon: CalendarDays },
+    ],
+};
 
 type RoleKey = 'STUDENT' | 'TEACHER' | 'DEFAULT';
 
@@ -276,18 +293,47 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
 
             <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
 
-            {/* --- Quick action (pill under the input, like Claude's suggestion chips) --- */}
-            <div className="w-full max-w-3xl flex flex-col items-center mt-4">
-                {!showQuizOptions ? (
+            {/* --- Tools --- */}
+            <div className="w-full max-w-3xl mt-8">
+                <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-3">
+                    Tools
+                </h3>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+                    {/* Active tool: Generate Item / Practice Questions */}
                     <button
-                        onClick={() => setShowQuizOptions(true)}
-                        className="inline-flex items-center gap-3 h-10 px-4 rounded-full bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-black/[0.03] dark:hover:bg-white/5 active:scale-[0.98] transition-all"
+                        onClick={() => setShowQuizOptions((v) => !v)}
+                        aria-expanded={showQuizOptions}
+                        className={`flex items-center gap-2.5 w-full min-h-[3rem] px-3.5 py-2 rounded-xl border text-sm font-medium text-left active:scale-[0.98] transition-all ${
+                            showQuizOptions
+                                ? 'bg-black/[0.05] dark:bg-white/10 border-black/20 dark:border-white/20 text-gray-900 dark:text-white'
+                                : 'bg-white dark:bg-[#18181b] border-black/10 dark:border-white/10 text-gray-700 dark:text-gray-200 hover:bg-black/[0.03] dark:hover:bg-white/5'
+                        }`}
                     >
-                        <FileText size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400" />
-                        {copy.itemButton}
+                        <FileText size={16} strokeWidth={1.75} className="shrink-0 text-gray-500 dark:text-gray-400" />
+                        <span className="truncate">{copy.itemButton}</span>
                     </button>
-                ) : (
-                    <div className="w-full bg-white dark:bg-[#18181b] p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-5 text-left">
+
+                    {/* Upcoming tools (disabled) */}
+                    {upcomingToolsByRole[roleKey].map(({ id, label, icon: Icon }) => (
+                        <button
+                            key={id}
+                            disabled
+                            aria-label={`${label} (coming soon)`}
+                            className="flex items-center gap-2.5 w-full min-h-[3rem] px-3.5 py-2 rounded-xl border border-dashed border-black/10 dark:border-white/10 text-sm font-medium text-left text-gray-400 dark:text-gray-500 cursor-not-allowed"
+                        >
+                            <Icon size={16} strokeWidth={1.75} className="shrink-0" />
+                            <span className="truncate">{label}</span>
+                            <span className="ml-auto shrink-0 text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/10 text-gray-500 dark:text-gray-400">
+                                Soon
+                            </span>
+                        </button>
+                    ))}
+                </div>
+
+                {/* Tool panel: opens under the tools row */}
+                {showQuizOptions && (
+                    <div className="w-full mt-4 bg-white dark:bg-[#18181b] p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-5 text-left">
 
                         <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
                             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">

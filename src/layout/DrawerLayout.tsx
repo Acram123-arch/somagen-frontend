@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { PenSquare, MessageSquare, Menu, CircleDot, X, Plus, ChevronDown, ChevronRight, MessageCircle, Mail, Megaphone, ExternalLink, Sparkles, Rocket } from 'lucide-react';
+import { MessageSquare, Menu, CircleDot, X, Plus, ChevronDown, ChevronRight, MessageCircle, Mail, Megaphone, ExternalLink, Sparkles, Rocket } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import Profile from '../components/profile';
 
@@ -343,10 +343,10 @@ const DrawerLayout = (
 
                     <button
                         onClick={handleNewChat}
-                        className="p-2 text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors focus:outline-none"
+                        className="p-2 text-gray-200 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors focus:outline-none bg-violet-600"
                         aria-label="New chat"
                     >
-                        <PenSquare size={20} />
+                        <Plus size={16} strokeWidth={3} />
                     </button>
                 </header>
 

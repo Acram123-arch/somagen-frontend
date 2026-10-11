@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, MessageCircleQuestion } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 type RoleKey = 'STUDENT' | 'TEACHER' | 'DEFAULT';
 
@@ -75,89 +75,60 @@ const faqsByRole: Record<RoleKey, FaqItem[]> = {
 };
 
 export default function FAQ({ role }: { role?: string }) {
-    // Store the index of the currently open dropdown. 
-    // Set to 0 so the first item is open by default.
+    // Index of the open item. 0 = first item open by default.
     const [openIndex, setOpenIndex] = useState<number | null>(0);
 
     const roleKey: RoleKey = role === 'STUDENT' || role === 'TEACHER' ? role : 'DEFAULT';
     const faqs = faqsByRole[roleKey];
 
     const handleToggle = (id: number) => {
-        // If clicking the already open item, close it (set to null). Otherwise, open the clicked item.
         setOpenIndex((prev) => (prev === id ? null : id));
     };
 
+    // Quiet list: no wrapper background, no glow, no heading (Welcome already
+    // renders the "SomaGen FAQs" label). Items are separated by hairlines,
+    // matching the border-black/5 dividers used on the Welcome page.
     return (
-        <div className="w-full flex justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-[#09090b] font-sans">
-            <div className="w-full max-w-3xl flex flex-col gap-4 relative">
+        <div className="w-full divide-y divide-black/5 dark:divide-white/10 border-y border-black/5 dark:border-white/10">
+            {faqs.map((item) => {
+                const isOpen = openIndex === item.id;
+                const panelId = `faq-panel-${item.id}`;
 
-                {/* Background Ambient Glow (Optional, matches premium brand style) */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-violet-600/10 dark:bg-violet-500/10 blur-[80px] rounded-full pointer-events-none"></div>
-
-                {/* Header Context */}
-                <div className="flex items-center gap-3 mb-4 px-2">
-                    <div className="p-2 bg-violet-100 dark:bg-violet-500/10 rounded-xl">
-                        <MessageCircleQuestion className="w-6 h-6 text-violet-600 dark:text-violet-400" />
-                    </div>
-                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                        Frequently Asked Questions
-                    </h2>
-                </div>
-
-                {/* FAQ List */}
-                <div className="flex flex-col gap-3 relative z-10">
-                    {faqs.map((item) => {
-                        const isOpen = openIndex === item.id;
-
-                        return (
-                            <div 
-                                key={item.id} 
-                                className={`flex flex-col w-full bg-white dark:bg-[#121214] rounded-2xl transition-all duration-300 ease-out border overflow-hidden
-                                ${isOpen 
-                                    ? 'border-violet-500 shadow-md shadow-violet-500/10 dark:shadow-none' 
-                                    : 'border-gray-200 dark:border-white/5 hover:border-gray-300 dark:hover:border-white/10 shadow-sm'
+                return (
+                    <div key={item.id}>
+                        <button
+                            onClick={() => handleToggle(item.id)}
+                            aria-expanded={isOpen}
+                            aria-controls={panelId}
+                            className="flex items-center justify-between gap-4 w-full py-4 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
+                        >
+                            <span className="text-[15px] sm:text-base font-medium text-gray-900 dark:text-gray-100">
+                                {item.question}
+                            </span>
+                            <ChevronDown
+                                size={18}
+                                className={`shrink-0 text-gray-400 transition-transform duration-200 ${
+                                    isOpen ? 'rotate-180' : ''
                                 }`}
-                            >
-                                {/* Dropdown Header */}
-                                <button
-                                    onClick={() => handleToggle(item.id)}
-                                    className={`flex items-center justify-between w-full px-5 py-4 sm:px-6 sm:py-5 transition-colors duration-300 focus:outline-none
-                                    ${isOpen ? 'bg-violet-50/50 dark:bg-violet-500/5' : 'bg-transparent'}`}
-                                >
-                                    <span className="text-left font-semibold text-gray-900 dark:text-white text-base sm:text-lg pr-4 tracking-tight">
-                                        {item.question}
-                                    </span>
+                            />
+                        </button>
 
-                                    {/* Chevron Icon Container */}
-                                    <div className={`flex items-center justify-center w-8 h-8 rounded-full shrink-0 transition-colors duration-300 
-                                        ${isOpen ? 'bg-violet-100 dark:bg-violet-500/20' : 'bg-gray-100 dark:bg-white/5'}`}
-                                    >
-                                        <ChevronDown 
-                                            className={`w-5 h-5 transition-transform duration-300 ease-in-out ${
-                                                isOpen ? 'rotate-180 text-violet-600 dark:text-violet-400' : 'text-gray-500 dark:text-gray-400 rotate-0'
-                                            }`} 
-                                        />
-                                    </div>
-                                </button>
-
-                                {/* Dropdown Body / Answer */}
-                                {/* Using CSS Grid for a smooth and dynamic height transition without hardcoding max-height */}
-                                <div
-                                    className={`grid transition-all duration-300 ease-in-out ${
-                                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                                    }`}
-                                >
-                                    <div className="overflow-hidden">
-                                        <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-1 text-gray-600 dark:text-gray-400 text-sm sm:text-base leading-relaxed">
-                                            {item.answer}
-                                        </div>
-                                    </div>
-                                </div>
+                        {/* Grid-rows trick animates height without a fixed max-height */}
+                        <div
+                            id={panelId}
+                            className={`grid transition-all duration-200 ease-in-out ${
+                                isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                            }`}
+                        >
+                            <div className="overflow-hidden">
+                                <p className="pb-4 pr-8 text-[15px] sm:text-base leading-relaxed text-gray-600 dark:text-gray-400">
+                                    {item.answer}
+                                </p>
                             </div>
-                        );
-                    })}
-                </div>
-            </div>
+                        </div>
+                    </div>
+                );
+            })}
         </div>
     );
 }
