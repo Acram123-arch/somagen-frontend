@@ -134,7 +134,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                 role: role,
             };
 
-            await api.post<UserInfo>(`/signup/`, userData, {
+            await api.post<UserInfo>(`/signup`, userData, {
                 headers: { "Content-Type": "application/json" }
             });
 
