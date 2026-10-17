@@ -289,7 +289,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                     Tools
                 </h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 grid-flow-dense gap-3">
                     {/* Active tool: Generate Item / Practice Questions */}
                     <button
                         onClick={onToolClick}
@@ -309,6 +309,174 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                         </span>
                     </button>
 
+                    {/* Tool panel: opens right under the Generate Item card, full row width */}
+                    {showQuizOptions && (
+                        <div className="col-span-full bg-white dark:bg-[#18181b] p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-5 text-left">
+
+                            <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
+                                <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+                                    <Sparkles size={17} className="text-violet-600 dark:text-violet-400" />
+                                    {copy.itemPanelTitle}
+                                </h3>
+                                <button
+                                    onClick={() => setShowQuizOptions(false)}
+                                    aria-label="Close"
+                                    className="p-1.5 -mr-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+
+                            <div className="space-y-3">
+                                {/* Multi-select topics */}
+                                <div className="relative" ref={dropdownRef}>
+                                    <div
+                                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                        className={`${fieldBase} min-h-[3rem] w-full px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-colors`}
+                                    >
+                                        <div className="flex flex-wrap gap-2 flex-1">
+                                            {selectedValues.length === 0 && (
+                                                <span className="text-gray-400 dark:text-gray-500">Select topics to cover...</span>
+                                            )}
+                                            {selectedValues.map((val) => {
+                                                const item = topics.find((d) => d.value === val);
+                                                return (
+                                                    <span
+                                                        key={val}
+                                                        className="flex items-center gap-1.5 bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 text-gray-800 dark:text-gray-200 px-2.5 py-1 rounded-lg text-sm font-medium"
+                                                    >
+                                                        {item?.label}
+                                                        <button
+                                                            onClick={(e) => unSelect(val, e)}
+                                                            aria-label={`Remove ${item?.label ?? 'topic'}`}
+                                                            className="text-gray-400 hover:text-red-500 transition-colors focus:outline-none"
+                                                        >
+                                                            <X size={14} strokeWidth={3} />
+                                                        </button>
+                                                    </span>
+                                                );
+                                            })}
+                                        </div>
+                                        <ChevronDown size={18} className={`text-gray-400 shrink-0 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                                    </div>
+
+                                    {isDropdownOpen && (
+                                        <div className={dropdownPanel}>
+                                            <div className="p-3 border-b border-black/5 dark:border-white/10 relative">
+                                                <Search size={16} className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400" />
+                                                <input
+                                                    type="text"
+                                                    placeholder="Search topics..."
+                                                    value={searchTerm}
+                                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                                    className={`${fieldBase} w-full pl-9 pr-4 py-2 outline-none focus:border-violet-500 transition-colors`}
+                                                />
+                                            </div>
+
+                                            {loadingTopics ? (
+                                                <div className="flex justify-center p-8">
+                                                    <Loader2 size={24} className="animate-spin text-violet-600" />
+                                                </div>
+                                            ) : (
+                                                <ul className="max-h-64 overflow-y-auto py-1">
+                                                    {filteredData.length > 0 ? (
+                                                        filteredData.map((item) => {
+                                                            const isSelected = selectedValues.includes(item.value);
+                                                            return (
+                                                                <li
+                                                                    key={item.value}
+                                                                    onClick={() => toggleSelection(item.value)}
+                                                                    className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-sm transition-colors ${
+                                                                        isSelected 
+                                                                        ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium' 
+                                                                        : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
+                                                                    }`}
+                                                                >
+                                                                    <span className="truncate pr-4">{item.label}</span>
+                                                                    {isSelected && (
+                                                                        <span className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
+                                                                            <Check size={11} strokeWidth={3.5} className="text-white" />
+                                                                        </span>
+                                                                    )}
+                                                                </li>
+                                                            );
+                                                        })
+                                                    ) : (
+                                                        <li className="px-4 py-6 text-gray-500 text-center text-sm">No topics found</li>
+                                                    )}
+                                                </ul>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Options row: complexity + focus + submit */}
+                                <div className="flex flex-col sm:flex-row gap-3">
+
+                                    {/* Complexity */}
+                                    <div className="relative w-full sm:w-44 shrink-0" ref={complexityDropdownRef}>
+                                        <div
+                                            onClick={() => setIsComplexityDropdownOpen(!isComplexityDropdownOpen)}
+                                            className={`${fieldBase} h-12 w-full px-4 flex items-center justify-between cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-colors`}
+                                        >
+                                            <span className="whitespace-nowrap overflow-hidden text-ellipsis">
+                                                {complexityOptions.find(opt => opt.value === complexity)?.label || 'Select Complexity'}
+                                            </span>
+                                            <ChevronDown size={18} className={`text-gray-400 shrink-0 transition-transform ${isComplexityDropdownOpen ? 'rotate-180' : ''}`} />
+                                        </div>
+
+                                        {isComplexityDropdownOpen && (
+                                            <div className={dropdownPanel}>
+                                                <ul className="py-1">
+                                                    {complexityOptions.map((item) => {
+                                                        const isSelected = complexity === item.value;
+                                                        return (
+                                                            <li
+                                                                key={item.value}
+                                                                onClick={() => {
+                                                                    setComplexity(item.value);
+                                                                    setIsComplexityDropdownOpen(false);
+                                                                }}
+                                                                className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-sm transition-colors ${
+                                                                    isSelected 
+                                                                    ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium' 
+                                                                    : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
+                                                                }`}
+                                                            >
+                                                                <span className="truncate pr-4">{item.label}</span>
+                                                                {isSelected && (
+                                                                    <span className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
+                                                                        <Check size={11} strokeWidth={3.5} className="text-white" />
+                                                                    </span>
+                                                                )}
+                                                            </li>
+                                                        );
+                                                    })}
+                                                </ul>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <input
+                                        type="text"
+                                        placeholder="Any specific focus? (Optional)"
+                                        value={extraInfo}
+                                        onChange={(e) => setExtraInfo(e.target.value)}
+                                        onKeyDown={handleQuizInfo}
+                                        className={`${fieldBase} w-full sm:flex-1 h-12 px-4 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all`}
+                                    />
+                                    <button
+                                        onClick={onSendQuiz}
+                                        disabled={loading}
+                                        className="w-full sm:w-auto shrink-0 h-12 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm active:scale-[0.98] transition-all whitespace-nowrap"
+                                    >
+                                        Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Upcoming tools (disabled) */}
                     {upcomingToolsByRole[roleKey].map(({ id, label, icon: Icon }) => (
                         <button
@@ -327,174 +495,6 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                         </button>
                     ))}
                 </div>
-
-                {/* Tool panel: opens under the tool cards */}
-                {showQuizOptions && (
-                    <div className="w-full mt-4 bg-white dark:bg-[#18181b] p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-5 text-left">
-
-                        <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
-                            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                                <Sparkles size={17} className="text-violet-600 dark:text-violet-400" />
-                                {copy.itemPanelTitle}
-                            </h3>
-                            <button
-                                onClick={() => setShowQuizOptions(false)}
-                                aria-label="Close"
-                                className="p-1.5 -mr-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-
-                        <div className="space-y-3">
-                            {/* Multi-select topics */}
-                            <div className="relative" ref={dropdownRef}>
-                                <div
-                                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                    className={`${fieldBase} min-h-[3rem] w-full px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-colors`}
-                                >
-                                    <div className="flex flex-wrap gap-2 flex-1">
-                                        {selectedValues.length === 0 && (
-                                            <span className="text-gray-400 dark:text-gray-500">Select topics to cover...</span>
-                                        )}
-                                        {selectedValues.map((val) => {
-                                            const item = topics.find((d) => d.value === val);
-                                            return (
-                                                <span
-                                                    key={val}
-                                                    className="flex items-center gap-1.5 bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 text-gray-800 dark:text-gray-200 px-2.5 py-1 rounded-lg text-sm font-medium"
-                                                >
-                                                    {item?.label}
-                                                    <button
-                                                        onClick={(e) => unSelect(val, e)}
-                                                        aria-label={`Remove ${item?.label ?? 'topic'}`}
-                                                        className="text-gray-400 hover:text-red-500 transition-colors focus:outline-none"
-                                                    >
-                                                        <X size={14} strokeWidth={3} />
-                                                    </button>
-                                                </span>
-                                            );
-                                        })}
-                                    </div>
-                                    <ChevronDown size={18} className={`text-gray-400 shrink-0 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
-                                </div>
-
-                                {isDropdownOpen && (
-                                    <div className={dropdownPanel}>
-                                        <div className="p-3 border-b border-black/5 dark:border-white/10 relative">
-                                            <Search size={16} className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400" />
-                                            <input
-                                                type="text"
-                                                placeholder="Search topics..."
-                                                value={searchTerm}
-                                                onChange={(e) => setSearchTerm(e.target.value)}
-                                                className={`${fieldBase} w-full pl-9 pr-4 py-2 outline-none focus:border-violet-500 transition-colors`}
-                                            />
-                                        </div>
-
-                                        {loadingTopics ? (
-                                            <div className="flex justify-center p-8">
-                                                <Loader2 size={24} className="animate-spin text-violet-600" />
-                                            </div>
-                                        ) : (
-                                            <ul className="max-h-64 overflow-y-auto py-1">
-                                                {filteredData.length > 0 ? (
-                                                    filteredData.map((item) => {
-                                                        const isSelected = selectedValues.includes(item.value);
-                                                        return (
-                                                            <li
-                                                                key={item.value}
-                                                                onClick={() => toggleSelection(item.value)}
-                                                                className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-sm transition-colors ${
-                                                                    isSelected 
-                                                                    ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium' 
-                                                                    : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
-                                                                }`}
-                                                            >
-                                                                <span className="truncate pr-4">{item.label}</span>
-                                                                {isSelected && (
-                                                                    <span className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
-                                                                        <Check size={11} strokeWidth={3.5} className="text-white" />
-                                                                    </span>
-                                                                )}
-                                                            </li>
-                                                        );
-                                                    })
-                                                ) : (
-                                                    <li className="px-4 py-6 text-gray-500 text-center text-sm">No topics found</li>
-                                                )}
-                                            </ul>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Options row: complexity + focus + submit */}
-                            <div className="flex flex-col sm:flex-row gap-3">
-
-                                {/* Complexity */}
-                                <div className="relative w-full sm:w-44 shrink-0" ref={complexityDropdownRef}>
-                                    <div
-                                        onClick={() => setIsComplexityDropdownOpen(!isComplexityDropdownOpen)}
-                                        className={`${fieldBase} h-12 w-full px-4 flex items-center justify-between cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-colors`}
-                                    >
-                                        <span className="whitespace-nowrap overflow-hidden text-ellipsis">
-                                            {complexityOptions.find(opt => opt.value === complexity)?.label || 'Select Complexity'}
-                                        </span>
-                                        <ChevronDown size={18} className={`text-gray-400 shrink-0 transition-transform ${isComplexityDropdownOpen ? 'rotate-180' : ''}`} />
-                                    </div>
-
-                                    {isComplexityDropdownOpen && (
-                                        <div className={dropdownPanel}>
-                                            <ul className="py-1">
-                                                {complexityOptions.map((item) => {
-                                                    const isSelected = complexity === item.value;
-                                                    return (
-                                                        <li
-                                                            key={item.value}
-                                                            onClick={() => {
-                                                                setComplexity(item.value);
-                                                                setIsComplexityDropdownOpen(false);
-                                                            }}
-                                                            className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-sm transition-colors ${
-                                                                isSelected 
-                                                                ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium' 
-                                                                : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
-                                                            }`}
-                                                        >
-                                                            <span className="truncate pr-4">{item.label}</span>
-                                                            {isSelected && (
-                                                                <span className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
-                                                                    <Check size={11} strokeWidth={3.5} className="text-white" />
-                                                                </span>
-                                                            )}
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ul>
-                                        </div>
-                                    )}
-                                </div>
-
-                                <input
-                                    type="text"
-                                    placeholder="Any specific focus? (Optional)"
-                                    value={extraInfo}
-                                    onChange={(e) => setExtraInfo(e.target.value)}
-                                    onKeyDown={handleQuizInfo}
-                                    className={`${fieldBase} w-full sm:flex-1 h-12 px-4 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all`}
-                                />
-                                <button
-                                    onClick={onSendQuiz}
-                                    disabled={loading}
-                                    className="w-full sm:w-auto shrink-0 h-12 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm active:scale-[0.98] transition-all whitespace-nowrap"
-                                >
-                                    Generate
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
             </div>
 
             {/* --- Chat Input (same look as the bar shown once the chat starts) --- */}
