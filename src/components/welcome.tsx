@@ -78,7 +78,7 @@ const copyByRole: Record<RoleKey, {
         introBefore: "I'm here to help you plan lessons and build questions and assessments in ",
         introAfter: ". Let's get your class ready.",
         itemButton: 'Generate Item',
-        itemDescription: 'Exam-style items aligned to basis of assessment,
+        itemDescription: 'Exam-style items aligned to basis of assessment',
         itemPanelTitle: 'Configure your items',
         placeholder: (subject) => subject ? `Ask SomaGen to help you teach ${subject}...` : 'Ask SomaGen to help you teach...',
         whyTitle: "Here's how SomaGen saves you time",
