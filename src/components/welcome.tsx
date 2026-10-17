@@ -66,7 +66,7 @@ const copyByRole: Record<RoleKey, {
     STUDENT: {
         introBefore: "I'm here to help you master any topic or answer questions in ",
         introAfter: ". Let's learn together.",
-        itemButton: 'Generate Item,
+        itemButton: 'Generate Item',
         itemPanelTitle: 'Configure your practice',
         placeholder: (subject) => subject ? `Ask SomaGen about ${subject}...` : 'Ask SomaGen anything...',
         whyTitle: "Here's why you should give it a try",
