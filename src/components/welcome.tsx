@@ -32,8 +32,8 @@ const complexityOptions = [
     { label: 'High Complexity', value: 'High' }
 ];
 
-// Upcoming tools shown as disabled "Soon" pills in the Tools section.
-// When one is ready, remove it from here and add a real button next to Generate Item.
+// Upcoming tools shown as disabled "Soon" cards in the Tools section.
+// When one is ready, remove it from here and add a real card next to Generate Item.
 const upcomingToolsByRole: Record<'STUDENT' | 'TEACHER' | 'DEFAULT', { id: string; label: string; icon: typeof BookOpen }[]> = {
     STUDENT: [
         { id: 'study-planner', label: 'Study Planner', icon: CalendarDays },
@@ -58,6 +58,7 @@ const copyByRole: Record<RoleKey, {
     introBefore: string;
     introAfter: string;
     itemButton: string;
+    itemDescription: string;
     itemPanelTitle: string;
     placeholder: (subject?: string | null) => string;
     whyTitle: string;
@@ -67,6 +68,7 @@ const copyByRole: Record<RoleKey, {
         introBefore: "I'm here to help you master any topic or answer questions in ",
         introAfter: ". Let's learn together.",
         itemButton: 'Generate Item',
+        itemDescription: 'Practice items on topics you choose',
         itemPanelTitle: 'Configure your practice',
         placeholder: (subject) => subject ? `Ask SomaGen about ${subject}...` : 'Ask SomaGen anything...',
         whyTitle: "Here's why you should give it a try",
@@ -76,6 +78,7 @@ const copyByRole: Record<RoleKey, {
         introBefore: "I'm here to help you plan lessons and build questions and assessments in ",
         introAfter: ". Let's get your class ready.",
         itemButton: 'Generate Item',
+        itemDescription: 'Exam-style items aligned to basis of assessment,
         itemPanelTitle: 'Configure your items',
         placeholder: (subject) => subject ? `Ask SomaGen to help you teach ${subject}...` : 'Ask SomaGen to help you teach...',
         whyTitle: "Here's how SomaGen saves you time",
@@ -85,6 +88,7 @@ const copyByRole: Record<RoleKey, {
         introBefore: "I'm here to help you learn, teach and answer questions in ",
         introAfter: ". Let's get started.",
         itemButton: 'Generate Item',
+        itemDescription: 'Practice items on topics you choose',
         itemPanelTitle: 'Configure your item',
         placeholder: (subject) => subject ? `Ask SomaGen about ${subject}...` : 'Ask SomaGen anything...',
         whyTitle: "Here's why you should give it a try",
@@ -120,6 +124,9 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
 
     const [searchTerm, setSearchTerm] = useState('');
     const [isAuthOpen, setIsAuthOpen] = useState(false);
+
+    // True when a guest tapped the tool card and we should open the tool after they sign in
+    const [pendingTool, setPendingTool] = useState(false);
 
     const level = userInfo?.level_of_education || 'O level';
 
@@ -160,6 +167,19 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         if (!input && textareaRef.current) textareaRef.current.style.height = "";
     }, [input]);
 
+    // After a new user signs in or signs up, open the tool they tapped
+    useEffect(() => {
+        if (user && pendingTool) {
+            setShowQuizOptions(true);
+            setPendingTool(false);
+        }
+    }, [user, pendingTool]);
+
+    // If the sign-in sheet is closed without signing in, forget the pending tap
+    useEffect(() => {
+        if (!isAuthOpen && !user) setPendingTool(false);
+    }, [isAuthOpen, user]);
+
     // Handlers
     const toggleSelection = (value: string) => {
         setSelectedValues((prev) =>
@@ -186,6 +206,16 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
             setIsAuthOpen(true);
             textareaRef.current?.blur();
         }
+    };
+
+    // Tool card: guests are asked to sign in or create an account first
+    const onToolClick = () => {
+        if (!user) {
+            setPendingTool(true);
+            setIsAuthOpen(true);
+            return;
+        }
+        setShowQuizOptions((v) => !v);
     };
 
     const onSend = () => {
@@ -253,65 +283,30 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                 </p>
             </div>
 
-            {/* --- Chat Input (same look as the bar shown once the chat starts) --- */}
-            <div className="w-full max-w-3xl">
-                <div className="relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.04)] focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none transition-[box-shadow,border-color] duration-200 pr-2.5 pl-4 py-2.5">
-                    <textarea
-                        ref={textareaRef}
-                        value={input}
-                        onChange={handleInput}
-                        onFocus={handleFocus}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter' && !e.shiftKey) {
-                                e.preventDefault();
-                                onSend();
-                            }
-                        }}
-                        placeholder={copy.placeholder(subject)}
-                        className="flex-1 bg-transparent min-h-[48px] max-h-[200px] py-3 outline-none text-[16px] leading-relaxed text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 resize-none overflow-y-auto no-scrollbar"
-                        rows={1}
-                    />
-
-                    <button
-                        disabled={!canSend}
-                        onClick={onSend}
-                        aria-label="Send message"
-                        className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 mb-0.5 ${
-                            canSend
-                                ? "bg-violet-600 hover:bg-violet-700 text-white active:scale-95"
-                                : "bg-violet-600/25 dark:bg-violet-500/25 text-white/80 cursor-not-allowed"
-                        }`}
-                    >
-                        {loading ? (
-                            <Square size={14} fill="currentColor" strokeWidth={3} className="animate-pulse" />
-                        ) : (
-                            <ArrowUp size={20} strokeWidth={2.5} />
-                        )}
-                    </button>
-                </div>
-            </div>
-
-            <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
-
-            {/* --- Tools --- */}
-            <div className="w-full max-w-3xl mt-8">
+            {/* --- Tools (large cards, shown before the chat input) --- */}
+            <div className="w-full max-w-3xl mb-6">
                 <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-3">
                     Tools
                 </h3>
 
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {/* Active tool: Generate Item / Practice Questions */}
                     <button
-                        onClick={() => setShowQuizOptions((v) => !v)}
+                        onClick={onToolClick}
                         aria-expanded={showQuizOptions}
-                        className={`flex items-center gap-2.5 w-full min-h-[3rem] px-3.5 py-2 rounded-xl border text-sm font-medium text-left active:scale-[0.98] transition-all ${
+                        className={`flex items-center gap-4 w-full p-4 sm:p-5 rounded-2xl border text-left active:scale-[0.98] transition-all ${
                             showQuizOptions
-                                ? 'bg-black/[0.05] dark:bg-white/10 border-black/20 dark:border-white/20 text-gray-900 dark:text-white'
-                                : 'bg-white dark:bg-[#18181b] border-black/10 dark:border-white/10 text-gray-700 dark:text-gray-200 hover:bg-black/[0.03] dark:hover:bg-white/5'
+                                ? 'bg-violet-50 dark:bg-violet-500/10 border-violet-400 dark:border-violet-500/50'
+                                : 'bg-white dark:bg-[#18181b] border-black/10 dark:border-white/10 hover:border-violet-400 dark:hover:border-violet-500/50 hover:shadow-md'
                         }`}
                     >
-                        <FileText size={16} strokeWidth={1.75} className="shrink-0 text-gray-500 dark:text-gray-400" />
-                        <span className="truncate">{copy.itemButton}</span>
+                        <span className="h-12 w-12 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0">
+                            <FileText size={24} strokeWidth={1.75} />
+                        </span>
+                        <span className="min-w-0">
+                            <span className="block text-base font-semibold text-gray-900 dark:text-white">{copy.itemButton}</span>
+                            <span className="block text-sm text-gray-500 dark:text-gray-400">{copy.itemDescription}</span>
+                        </span>
                     </button>
 
                     {/* Upcoming tools (disabled) */}
@@ -320,18 +315,20 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                             key={id}
                             disabled
                             aria-label={`${label} (coming soon)`}
-                            className="flex items-center gap-2.5 w-full min-h-[3rem] px-3.5 py-2 rounded-xl border border-dashed border-black/10 dark:border-white/10 text-sm font-medium text-left text-gray-400 dark:text-gray-500 cursor-not-allowed"
+                            className="flex items-center gap-4 w-full p-4 sm:p-5 rounded-2xl border border-dashed border-black/10 dark:border-white/10 text-left cursor-not-allowed opacity-70"
                         >
-                            <Icon size={16} strokeWidth={1.75} className="shrink-0" />
-                            <span className="truncate">{label}</span>
-                            <span className="ml-auto shrink-0 text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/10 text-gray-500 dark:text-gray-400">
-                                Soon
+                            <span className="h-12 w-12 rounded-xl bg-black/[0.05] dark:bg-white/10 text-gray-400 flex items-center justify-center shrink-0">
+                                <Icon size={24} strokeWidth={1.75} />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-base font-semibold text-gray-500 dark:text-gray-400">{label}</span>
+                                <span className="block text-sm text-gray-400 dark:text-gray-500">Coming soon</span>
                             </span>
                         </button>
                     ))}
                 </div>
 
-                {/* Tool panel: opens under the tools row */}
+                {/* Tool panel: opens under the tool cards */}
                 {showQuizOptions && (
                     <div className="w-full mt-4 bg-white dark:bg-[#18181b] p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-5 text-left">
 
@@ -499,6 +496,46 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                     </div>
                 )}
             </div>
+
+            {/* --- Chat Input (same look as the bar shown once the chat starts) --- */}
+            <div className="w-full max-w-3xl">
+                <div className="relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.04)] focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none transition-[box-shadow,border-color] duration-200 pr-2.5 pl-4 py-2.5">
+                    <textarea
+                        ref={textareaRef}
+                        value={input}
+                        onChange={handleInput}
+                        onFocus={handleFocus}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                onSend();
+                            }
+                        }}
+                        placeholder={copy.placeholder(subject)}
+                        className="flex-1 bg-transparent min-h-[48px] max-h-[200px] py-3 outline-none text-[16px] leading-relaxed text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 resize-none overflow-y-auto no-scrollbar"
+                        rows={1}
+                    />
+
+                    <button
+                        disabled={!canSend}
+                        onClick={onSend}
+                        aria-label="Send message"
+                        className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 mb-0.5 ${
+                            canSend
+                                ? "bg-violet-600 hover:bg-violet-700 text-white active:scale-95"
+                                : "bg-violet-600/25 dark:bg-violet-500/25 text-white/80 cursor-not-allowed"
+                        }`}
+                    >
+                        {loading ? (
+                            <Square size={14} fill="currentColor" strokeWidth={3} className="animate-pulse" />
+                        ) : (
+                            <ArrowUp size={20} strokeWidth={2.5} />
+                        )}
+                    </button>
+                </div>
+            </div>
+
+            <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
 
             {/* --- Extra information & FAQs (quiet, no card) --- */}
             <div className="w-full max-w-3xl mt-14 pt-8 border-t border-black/5 dark:border-white/10 text-left">
