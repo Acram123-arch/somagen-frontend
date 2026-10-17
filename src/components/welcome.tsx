@@ -497,8 +497,16 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                 </div>
             </div>
 
-            {/* --- Chat Input (same look as the bar shown once the chat starts) --- */}
-            <div className="w-full max-w-3xl">
+            {/* --- Ask a question (own section, separate from the tools) --- */}
+            <section aria-labelledby="ask-heading" className="w-full max-w-3xl pt-8 border-t border-black/5 dark:border-white/10">
+                <h3 id="ask-heading" className="text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-1.5">
+                    Ask a question
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                    Type a question or topic to chat with SomaGen. To get practice items, use Generate Item above.
+                </p>
+
+                {/* Chat input (same look as the bar shown once the chat starts) */}
                 <div className="relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.04)] focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none transition-[box-shadow,border-color] duration-200 pr-2.5 pl-4 py-2.5">
                     <textarea
                         ref={textareaRef}
@@ -533,7 +541,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                         )}
                     </button>
                 </div>
-            </div>
+            </section>
 
             <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
 
