@@ -116,7 +116,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const [showQuizOptions, setShowQuizOptions] = useState(false);
     const [selectedValues, setSelectedValues] = useState<string[]>([]);
     const [extraInfo, setExtraInfo] = useState("");
-    const [complexity, setComplexity] = useState("High"); 
+    const [complexity, setComplexity] = useState("Medium"); 
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
     // State for the custom complexity dropdown
