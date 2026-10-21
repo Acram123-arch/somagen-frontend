@@ -224,7 +224,7 @@ const data = [
         id: 0,
         frequency: 'WEEKLY',
         frequencyDetail: '7 days',
-        amount: 'UGX 3000',
+        amount: 'UGX 2000',
         duration:'7 days',
         queries: 20
     },
@@ -232,7 +232,7 @@ const data = [
         id: 1,
         frequency: 'MONTHLY',
         frequencyDetail: '1 month',
-        amount: 'UGX 10000',
+        amount: 'UGX 6000',
         duration:'30 days',
         queries: 80
     },
@@ -240,7 +240,7 @@ const data = [
         id: 2,
         frequency:'TERMLY',
         frequencyDetail: '3 months',
-        amount: 'UGX 25000',
+        amount: 'UGX 20000',
         duration:'90 days',
         queries: 200
     }
