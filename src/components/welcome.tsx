@@ -26,11 +26,11 @@ const SUPPORT_WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029VbCwVyT1CYoYI
 const TERMS_URL = "/terms";
 const PRIVACY_URL = "/privacy";
 
-const complexityOptions = [
-    { label: 'Low Complexity', value: 'Low' },
-    { label: 'Medium Complexity', value: 'Medium' },
-    //{ label: 'High Complexity', value: 'High' }
-];
+// const complexityOptions = [
+//     { label: 'Low Complexity', value: 'Low' },
+//     { label: 'Medium Complexity', value: 'Medium' },
+//     //{ label: 'High Complexity', value: 'High' }
+// ];
 
 // Upcoming tools shown as disabled "Soon" cards in the Tools section.
 // When one is ready, remove it from here and add a real card next to Generate Item.
@@ -116,11 +116,11 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const [showQuizOptions, setShowQuizOptions] = useState(false);
     const [selectedValues, setSelectedValues] = useState<string[]>([]);
     const [extraInfo, setExtraInfo] = useState("");
-    const [complexity, setComplexity] = useState("Medium"); 
+    // const [complexity, setComplexity] = useState("Medium");
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
     // State for the custom complexity dropdown
-    const [isComplexityDropdownOpen, setIsComplexityDropdownOpen] = useState(false);
+    // const [isComplexityDropdownOpen, setIsComplexityDropdownOpen] = useState(false);
 
     const [searchTerm, setSearchTerm] = useState('');
     const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -132,7 +132,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
 
     const dropdownRef = useRef<HTMLDivElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const complexityDropdownRef = useRef<HTMLDivElement>(null);
+    // const complexityDropdownRef = useRef<HTMLDivElement>(null);
 
     // fetch user information
     useEffect(() => {
@@ -147,15 +147,15 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         }
     }, [subject, level, fetchTopics]);
 
-    // Click outside handler for both dropdowns
+    // Click outside handler for the topics dropdown
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
                 setIsDropdownOpen(false);
             }
-            if (complexityDropdownRef.current && !complexityDropdownRef.current.contains(event.target as Node)) {
-                setIsComplexityDropdownOpen(false);
-            }
+            // if (complexityDropdownRef.current && !complexityDropdownRef.current.contains(event.target as Node)) {
+            //     setIsComplexityDropdownOpen(false);
+            // }
         };
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -239,7 +239,8 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
             return;
         }
 
-        let request = `Question in topics: [${selectedValues.join(", ")}] in subject: ${subject?.toLowerCase()}. Complexity: ${complexity}`;
+        let request = `Question in topics: [${selectedValues.join(", ")}] in subject: ${subject?.toLowerCase()}`;
+        // let request = `Question in topics: [${selectedValues.join(", ")}] in subject: ${subject?.toLowerCase()}. Complexity: ${complexity}`;
 
         if (extraInfo.trim()) {
             request += `. Focus on: ${extraInfo.trim()}`;
@@ -410,10 +411,10 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                     )}
                                 </div>
 
-                                {/* Options row: complexity + focus + submit */}
+                                {/* Options row: focus + submit (complexity dropdown is commented out) */}
                                 <div className="flex flex-col sm:flex-row gap-3">
 
-                                    {/* Complexity */}
+                                    {/*
                                     <div className="relative w-full sm:w-44 shrink-0" ref={complexityDropdownRef}>
                                         <div
                                             onClick={() => setIsComplexityDropdownOpen(!isComplexityDropdownOpen)}
@@ -456,6 +457,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                                             </div>
                                         )}
                                     </div>
+                                    */}
 
                                     <input
                                         type="text"
