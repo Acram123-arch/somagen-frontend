@@ -29,7 +29,7 @@ const PRIVACY_URL = "/privacy";
 const complexityOptions = [
     { label: 'Low Complexity', value: 'Low' },
     { label: 'Medium Complexity', value: 'Medium' },
-    { label: 'High Complexity', value: 'High' }
+    //{ label: 'High Complexity', value: 'High' }
 ];
 
 // Upcoming tools shown as disabled "Soon" cards in the Tools section.
