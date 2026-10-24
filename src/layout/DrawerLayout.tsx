@@ -11,11 +11,6 @@ const SUPPORT_EMAIL = "acramkagimu@gmail.com";
 const SUPPORT_EMAIL_SUBJECT = "SomaGen Support";
 const SUPPORT_WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029VbCwVyT1CYoYIi8usW1R";
 
-// A screen counts as "large" only if it is wide AND has a precise pointer (mouse/trackpad).
-// Phones in "desktop site" mode report a wide viewport but a coarse pointer, so they
-// keep the drawer layout.
-const LARGE_SCREEN_QUERY = '(min-width: 1024px) and (pointer: fine)';
-
 const supportLinks = [
     {
         label: "Chat on WhatsApp",
@@ -91,23 +86,9 @@ const DrawerLayout = (
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Large = wide screen with a mouse/trackpad. Everything else uses the drawer.
-    const [isLarge, setIsLarge] = useState(
-        () => typeof window !== 'undefined' && window.matchMedia(LARGE_SCREEN_QUERY).matches
-    );
-
     const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
-    const isPaid = ["ACTIVE", "COMPLETED"].includes(String(userInfo?.subscription_status ?? "").toUpperCase());
+     const isPaid = ["ACTIVE", "COMPLETED"].includes(String(userInfo?.subscription_status ?? "").toUpperCase());
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
-
-    // Track whether the screen is "large"
-    useEffect(() => {
-        const mql = window.matchMedia(LARGE_SCREEN_QUERY);
-        const onChange = () => setIsLarge(mql.matches);
-        onChange();
-        mql.addEventListener('change', onChange);
-        return () => mql.removeEventListener('change', onChange);
-    }, []);
 
     // Load the app font once (Google Fonts) and make nested `font-sans` elements
     // (e.g. the Profile dropdown) inherit it instead of the system stack.
@@ -180,15 +161,21 @@ const DrawerLayout = (
         };
     }, []);
 
-    // Close the drawer on route change
+    // Close mobile sidebar on route change
     useEffect(() => {
         setIsSideBarOpen(false);
     }, [location.pathname, setIsSideBarOpen]);
 
-    // Reset drawer state when switching to the large (fixed sidebar) layout
+    // Clean up sidebar state on desktop resize to prevent overlay bugs
     useEffect(() => {
-        if (isLarge) setIsSideBarOpen(false);
-    }, [isLarge, setIsSideBarOpen]);
+        const handleResize = () => {
+            if (window.innerWidth >= 768) {
+                setIsSideBarOpen(false);
+            }
+        }
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [setIsSideBarOpen]);
 
     const handleNewChat = () => {
         setIsSideBarOpen(false);
@@ -211,25 +198,19 @@ const DrawerLayout = (
             }}
         >
 
-            {/* Drawer overlay (small/medium screens only) */}
-            {!isLarge && (
-                <div
-                    className={`fixed inset-0 bg-black/40 z-40 transition-opacity duration-300 ${
-                        isSideBarOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
-                    }`}
-                    onClick={() => setIsSideBarOpen(false)}
-                    aria-hidden="true"
-                />
-            )}
+            {/* Mobile Sidebar Overlay */}
+            <div
+                className={`fixed inset-0 bg-black/40 z-40 md:hidden transition-opacity duration-300 ${
+                    isSideBarOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+                }`}
+                onClick={() => setIsSideBarOpen(false)}
+                aria-hidden="true"
+            />
 
-            {/* Sidebar: fixed on large screens, slide-out drawer everywhere else */}
+            {/* Sidebar (Desktop Persistent & Mobile Drawer) */}
             <aside
-                className={`flex flex-col w-72 bg-[#F7F6F2] dark:bg-[#121214] border-r border-black/5 dark:border-white/5 ${
-                    isLarge
-                        ? 'relative shrink-0'
-                        : `fixed inset-y-0 left-0 z-50 shadow-xl transform transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-                            isSideBarOpen ? 'translate-x-0' : '-translate-x-full'
-                          }`
+                className={`fixed inset-y-0 left-0 z-50 flex flex-col w-72 bg-[#F7F6F2] dark:bg-[#121214] border-r border-black/5 dark:border-white/5 transform transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] md:relative md:translate-x-0 shadow-xl md:shadow-none ${
+                    isSideBarOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
                 {/* Wordmark */}
@@ -241,16 +222,14 @@ const DrawerLayout = (
                         className="text-[26px] font-bold leading-none tracking-tight text-gray-900 dark:text-white">SomaGen</span>
                     </div>
 
-                    {/* Close button (drawer only) */}
-                    {!isLarge && (
-                        <button 
-                            className="p-2 -mr-2 rounded-lg text-gray-500 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-                            onClick={() => setIsSideBarOpen(false)}
-                            aria-label="Close menu"
-                        >
-                            <X size={20} />
-                        </button>
-                    )}
+                    {/* Close button for Mobile */}
+                    <button 
+                        className="md:hidden p-2 -mr-2 rounded-lg text-gray-500 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                        onClick={() => setIsSideBarOpen(false)}
+                        aria-label="Close menu"
+                    >
+                        <X size={20} />
+                    </button>
                 </div>
 
                 {/* Navigation */}
@@ -315,67 +294,61 @@ const DrawerLayout = (
                             </button>
                         </div>
 
-                        {!isLarge ? (
-                            /* Drawer: account card that opens the profile page */
-                            <div className="p-2">
-                                <button
-                                    onClick={() => navigate("/user")}
-                                    className={`flex items-center justify-start gap-3 w-full p-2 rounded-xl text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/5 ${isUserPage ? 'bg-black/[0.06] dark:bg-white/10' : ''}`}
-                                >
-                                    <div className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center text-xs font-semibold tracking-wide shrink-0">
-                                        {initials || '??'}
+                        {/* Mobile: account card that opens the profile page */}
+                        <div className="md:hidden p-2">
+                            <button
+                                onClick={() => navigate("/user")}
+                                className={`flex items-center justify-start gap-3 w-full p-2 rounded-xl text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/5 ${isUserPage ? 'bg-black/[0.06] dark:bg-white/10' : ''}`}
+                            >
+                                <div className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center text-xs font-semibold tracking-wide shrink-0">
+                                    {initials || '??'}
+                                </div>
+                                <div className="flex-1 min-w-0 text-left">
+                                    <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                        {userInfo?.first_name || 'User'} {userInfo?.last_name || ''}
                                     </div>
-                                    <div className="flex-1 min-w-0 text-left">
-                                        <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                                            {userInfo?.first_name || 'User'} {userInfo?.last_name || ''}
-                                        </div>
-                                        <div className="text-xs leading-tight text-gray-500 dark:text-gray-400 mt-0.5">View profile</div>
-                                    </div>
-                                    <ChevronRight size={16} className="text-gray-400 shrink-0" />
-                                </button>
-                            </div>
-                        ) : (
-                            /* Large screens: existing profile dropdown */
-                            <div className="p-3 pt-2">
-                                <Profile />
-                            </div>
-                        )}
+                                    <div className="text-xs leading-tight text-gray-500 dark:text-gray-400 mt-0.5">View profile</div>
+                                </div>
+                                <ChevronRight size={16} className="text-gray-400 shrink-0" />
+                            </button>
+                        </div>
+
+                        {/* Desktop: existing profile dropdown */}
+                        <div className="hidden md:block p-3 pt-2">
+                            <Profile />
+                        </div>
                     </div>
                 )}
 
-                {/* Keep clear of the phone's home bar (drawer only) */}
-                {!isLarge && (
-                    <div className="shrink-0" style={{ height: 'env(safe-area-inset-bottom, 0px)' }} />
-                )}
+                {/* Keep clear of the phone's home bar */}
+                <div className="md:hidden shrink-0" style={{ height: 'env(safe-area-inset-bottom, 0px)' }} />
             </aside>
 
             {/* Main Content Area */}
             <main className="flex-1 flex flex-col min-w-0 h-full relative bg-white dark:bg-[#09090b]">
 
-                {/* Top header with menu button (small/medium screens only) */}
-                {!isLarge && (
-                    <header className="flex items-center justify-between h-14 px-3 shrink-0 z-30 bg-white dark:bg-[#09090b]">
-                        <button
-                            className="p-2 text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors focus:outline-none"
-                            onClick={() => setIsSideBarOpen(true)}
-                            aria-label="Open menu"
-                        >
-                            <Menu size={22} />
-                        </button>
+                {/* Mobile Header (Hidden on Desktop) */}
+                <header className="md:hidden flex items-center justify-between h-14 px-3 shrink-0 z-30 bg-white dark:bg-[#09090b]">
+                    <button
+                        className="p-2 text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors focus:outline-none"
+                        onClick={() => setIsSideBarOpen(true)}
+                        aria-label="Open menu"
+                    >
+                        <Menu size={22} />
+                    </button>
 
-                        <span 
-                        //style={{ fontFamily: GEORGIA }} 
-                        className="flex-1 ml-1 text-left text-2xl font-bold tracking-tight text-gray-900 dark:text-white">SomaGen</span>
+                    <span 
+                    //style={{ fontFamily: GEORGIA }} 
+                    className="flex-1 ml-1 text-left text-2xl font-bold tracking-tight text-gray-900 dark:text-white">SomaGen</span>
 
-                        <button
-                            onClick={handleNewChat}
-                            className="p-2 text-gray-200 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors focus:outline-none bg-violet-600"
-                            aria-label="New chat"
-                        >
-                            <Plus size={16} strokeWidth={3} />
-                        </button>
-                    </header>
-                )}
+                    <button
+                        onClick={handleNewChat}
+                        className="p-2 text-gray-200 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors focus:outline-none bg-violet-600"
+                        aria-label="New chat"
+                    >
+                        <Plus size={16} strokeWidth={3} />
+                    </button>
+                </header>
 
                 {/* Render Routes/Children */}
                 <div className="flex-1 flex flex-col min-h-0 w-full overflow-hidden">
