@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useChatStore } from './state';
-import { Square, FileText, ArrowUp, Loader2, X, Search, Sparkles, ChevronDown, CircleDot, Check, BookOpen, Layers, CalendarDays } from 'lucide-react';
+// Square and ArrowUp removed: only the hidden "Ask a question" section used them.
+// Add them back to this import when you restore that section.
+import { FileText, Loader2, X, Search, Sparkles, ChevronDown, CircleDot, Check, BookOpen, Layers, CalendarDays } from 'lucide-react';
 import AuthGate from "../components/authSheet";
 import { useAuthStore, useTopicStore } from './state';
 import FAQ from './faqs';
@@ -54,6 +56,7 @@ type RoleKey = 'STUDENT' | 'TEACHER' | 'DEFAULT';
 // All role-specific wording lives here. DEFAULT is used when the role is unknown.
 // placeholder() falls back to a generic prompt when no subject is selected
 // (before, an empty subject produced "Ask SomaGen about undefined...").
+// Note: placeholder is only used by the hidden "Ask a question" section for now.
 const copyByRole: Record<RoleKey, {
     introBefore: string;
     introAfter: string;
@@ -101,7 +104,9 @@ const copyByRole: Record<RoleKey, {
 const fieldBase = "bg-[#FAF9F5] dark:bg-[#111] border border-black/10 dark:border-white/10 rounded-xl text-base sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500";
 const dropdownPanel = "absolute z-20 w-full mt-2 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 overflow-hidden";
 
-const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
+// `input` and `setInput` are still in Props (the parent passes them) but are not
+// destructured here while the "Ask a question" section is hidden.
+const Welcome = ({ sendMessage, loading }: Props) => {
     const { subject } = useChatStore();
     const { userInfo, fetchUser, user } = useAuthStore();
     const { topics, fetchTopics, loadingTopics } = useTopicStore();
@@ -131,7 +136,8 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
     const level = userInfo?.level_of_education || 'O level';
 
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    // Hidden with the "Ask a question" section:
+    // const textareaRef = useRef<HTMLTextAreaElement>(null);
     // const complexityDropdownRef = useRef<HTMLDivElement>(null);
 
     // fetch user information
@@ -161,11 +167,12 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    // Hidden with the "Ask a question" section:
     // Whenever the input is emptied (after sending, or from outside), drop the manual height
     // so the box returns to its normal size instead of staying tall.
-    useEffect(() => {
-        if (!input && textareaRef.current) textareaRef.current.style.height = "";
-    }, [input]);
+    // useEffect(() => {
+    //     if (!input && textareaRef.current) textareaRef.current.style.height = "";
+    // }, [input]);
 
     // After a new user signs in or signs up, open the tool they tapped
     useEffect(() => {
@@ -192,21 +199,22 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         setSelectedValues((prev) => prev.filter((item) => item !== value));
     };
 
-    const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        setInput(e.target.value);
-        const el = textareaRef.current;
-        if (el) {
-            el.style.height = "auto";
-            el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
-        }
-    };
+    // Hidden with the "Ask a question" section:
+    // const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    //     setInput(e.target.value);
+    //     const el = textareaRef.current;
+    //     if (el) {
+    //         el.style.height = "auto";
+    //         el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+    //     }
+    // };
 
-    const handleFocus = () => {
-        if (!user) {
-            setIsAuthOpen(true);
-            textareaRef.current?.blur();
-        }
-    };
+    // const handleFocus = () => {
+    //     if (!user) {
+    //         setIsAuthOpen(true);
+    //         textareaRef.current?.blur();
+    //     }
+    // };
 
     // Tool card: guests are asked to sign in or create an account first
     const onToolClick = () => {
@@ -218,12 +226,13 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         setShowQuizOptions((v) => !v);
     };
 
-    const onSend = () => {
-        if (!input.trim() || loading) return;
-        sendMessage();
-        // "" returns to the CSS min-height ("auto" briefly collapsed the box)
-        if (textareaRef.current) textareaRef.current.style.height = "";
-    };
+    // Hidden with the "Ask a question" section:
+    // const onSend = () => {
+    //     if (!input.trim() || loading) return;
+    //     sendMessage();
+    //     // "" returns to the CSS min-height ("auto" briefly collapsed the box)
+    //     if (textareaRef.current) textareaRef.current.style.height = "";
+    // };
 
     const onSendQuiz = () => {
         // Same gate as the chat box: guests get the sign-in sheet instead of sending
@@ -263,7 +272,8 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
         item.label.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const canSend = !!input.trim() && !loading;
+    // Hidden with the "Ask a question" section:
+    // const canSend = !!input.trim() && !loading;
 
     return (
         <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full pt-6 sm:pt-12 pb-8 transition-colors duration-300">
@@ -499,7 +509,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                 </div>
             </div>
 
-            {/* --- Ask a question (own section, separate from the tools) --- */}
+            {/* --- Ask a question (temporarily hidden) ---
             <section aria-labelledby="ask-heading" className="w-full max-w-3xl pt-8 border-t border-black/5 dark:border-white/10">
                 <h3 id="ask-heading" className="text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-1.5">
                     Ask a question
@@ -508,7 +518,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                     Type a question or topic to chat with SomaGen. To get practice items, use Generate Item above.
                 </p>
 
-                {/* Chat input (same look as the bar shown once the chat starts) */}
+                // Chat input (same look as the bar shown once the chat starts)
                 <div className="relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.04)] focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none transition-[box-shadow,border-color] duration-200 pr-2.5 pl-4 py-2.5">
                     <textarea
                         ref={textareaRef}
@@ -544,6 +554,7 @@ const Welcome = ({ input, setInput, sendMessage, loading }: Props) => {
                     </button>
                 </div>
             </section>
+            */}
 
             <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
 
