@@ -8,9 +8,11 @@ import {
     Clock,
     Sparkles,
     Trash2,
-    Loader2
+    Loader2,
+    UserCog
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
+import type { ElementType } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuthStore, useChatStore } from './state';
 import { useNavigate } from 'react-router-dom';
@@ -18,6 +20,89 @@ import api from '../services/api'; // adjust to wherever your axios file lives
 
 // Shared row styles for the popover (flat, compact, like Claude's account menu)
 const menuRow = "flex items-center justify-start gap-3 w-full h-9 px-3 rounded-lg text-sm text-left text-gray-800 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors";
+
+type Option<T extends string> = { value: T; label: string };
+
+// Values must match exactly what the backend stores / accepts
+const EDUCATION_OPTIONS: Option<string>[] = [
+    { value: 'O level', label: 'O Level' },
+    { value: 'A level', label: 'A Level' },
+];
+const ROLE_OPTIONS: Option<string>[] = [
+    { value: 'STUDENT', label: 'Student' },
+    { value: 'TEACHER', label: 'Teacher' },
+];
+
+// Sliding segmented toggle
+const SlidingToggle = <T extends string>({
+    options,
+    value,
+    onChange,
+    disabled,
+}: {
+    options: Option<T>[];
+    value?: T | null;
+    onChange: (v: T) => void;
+    disabled?: boolean;
+}) => {
+    const idx = options.findIndex((o) => o.value === value);
+    return (
+        <div
+            className={`relative grid p-0.5 rounded-full bg-black/[0.06] dark:bg-white/10 ${disabled ? 'opacity-60' : ''}`}
+            style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+        >
+            {idx >= 0 && (
+                <div
+                    className="absolute top-0.5 bottom-0.5 left-0.5 rounded-full bg-white dark:bg-[#3f3f46] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+                    style={{
+                        width: `calc((100% - 0.25rem) / ${options.length})`,
+                        transform: `translateX(${idx * 100}%)`,
+                    }}
+                />
+            )}
+            {options.map((o) => (
+                <button
+                    key={o.value}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => o.value !== value && onChange(o.value)}
+                    className={`relative z-10 px-3 py-1 text-xs font-medium rounded-full whitespace-nowrap text-center transition-all active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
+                        o.value === value
+                            ? 'text-gray-900 dark:text-white'
+                            : 'text-gray-500 dark:text-gray-400'
+                    }`}
+                >
+                    {o.label}
+                </button>
+            ))}
+        </div>
+    );
+};
+
+// A popover row: icon + label on top, sliding toggle underneath
+const ToggleRow = <T extends string>({
+    icon: Icon,
+    label,
+    options,
+    value,
+    onChange,
+    disabled,
+}: {
+    icon: ElementType;
+    label: string;
+    options: Option<T>[];
+    value?: T | null;
+    onChange: (v: T) => void;
+    disabled?: boolean;
+}) => (
+    <div className="px-3 py-1.5 text-left">
+        <div className="flex items-center justify-start gap-3 mb-1.5">
+            <Icon size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+            <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">{label}</div>
+        </div>
+        <SlidingToggle options={options} value={value} onChange={onChange} disabled={disabled} />
+    </div>
+);
 
 const Profile = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -30,9 +115,18 @@ const Profile = () => {
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const canDelete = deleteConfirmText.trim().toUpperCase() === 'DELETE';
 
+    // Profile update states (optimistic overrides)
+    const [eduOverride, setEduOverride] = useState<string | null>(null);
+    const [roleOverride, setRoleOverride] = useState<string | null>(null);
+    const [isSavingProfile, setIsSavingProfile] = useState(false);
+    const [profileError, setProfileError] = useState<string | null>(null);
+
     const { signOut, user, fetchUser, userInfo } = useAuthStore();
     const reset = useChatStore((state) => state.reset);
     const navigate = useNavigate();
+
+    const currentEducation = eduOverride ?? userInfo?.level_of_education ?? null;
+    const currentRole = roleOverride ?? (userInfo as any)?.role ?? 'STUDENT';
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -60,6 +154,24 @@ const Profile = () => {
         const unsubscribe = fetchUser();
         return () => unsubscribe();
     }, [fetchUser]);
+
+    const updateProfile = async (patch: { level_of_education?: string; role?: string }) => {
+        setProfileError(null);
+        setIsSavingProfile(true);
+        if (patch.level_of_education) setEduOverride(patch.level_of_education);
+        if (patch.role) setRoleOverride(patch.role);
+        try {
+            await api.patch('/update_education', patch); // add your router prefix if it has one
+        } catch (error) {
+            console.error('Error updating profile:', error);
+            // revert optimistic change
+            if (patch.level_of_education) setEduOverride(null);
+            if (patch.role) setRoleOverride(null);
+            setProfileError('Could not update profile. Please try again.');
+        } finally {
+            setIsSavingProfile(false);
+        }
+    };
 
     const handleLogOut = async () => {
         try {
@@ -173,7 +285,7 @@ const Profile = () => {
 
                     <div className="h-px bg-black/5 dark:bg-white/10 mx-1" />
 
-                    {/* Details (read-only) */}
+                    {/* Details */}
                     <div className="py-1.5 space-y-0.5">
                         <div className="flex items-center justify-start gap-3 px-3 py-1.5 text-left">
                             <Phone size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
@@ -183,13 +295,29 @@ const Profile = () => {
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-start gap-3 px-3 py-1.5 text-left">
-                            <GraduationCap size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
-                            <div className="min-w-0">
-                                <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Education</div>
-                                <div className="text-[13px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.level_of_education || 'N/A'}</div>
-                            </div>
-                        </div>
+                        {/* Education (editable) */}
+                        <ToggleRow
+                            icon={GraduationCap}
+                            label="Education"
+                            options={EDUCATION_OPTIONS}
+                            value={currentEducation}
+                            disabled={isSavingProfile}
+                            onChange={(v) => updateProfile({ level_of_education: v })}
+                        />
+
+                        {/* Role (editable) */}
+                        <ToggleRow
+                            icon={UserCog}
+                            label="Role"
+                            options={ROLE_OPTIONS}
+                            value={currentRole}
+                            disabled={isSavingProfile}
+                            onChange={(v) => updateProfile({ role: v })}
+                        />
+
+                        {profileError && (
+                            <p className="px-3 py-1 text-xs text-red-600 dark:text-red-400">{profileError}</p>
+                        )}
 
                         {/* Subscription expiry (only if active) */}
                         {isPro && (
