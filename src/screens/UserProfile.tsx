@@ -1,21 +1,20 @@
-import { 
-    GraduationCap, 
-    LogOut, 
-    Phone, 
-    Rocket, 
-    ChevronLeft, 
-    Loader2, 
+import {
+    GraduationCap,
+    LogOut,
+    Phone,
+    Rocket,
+    ChevronLeft,
+    Loader2,
     Calendar,
     Clock,
-    Sparkles
+    Sparkles,
+    Trash2
 } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import type { ElementType, ReactNode } from 'react';
-
-// Same serif as the assistant replies / greeting
-//const HEADLINE_FONT = '"Times New Roman", Times, serif';
+import api from '../utils/api'; // adjust to wherever your axios file lives
 
 // One row of the details card
 const DetailRow = ({
@@ -52,6 +51,13 @@ const UserProfile = () => {
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
 
+    // Delete account UI States
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [deleteConfirmText, setDeleteConfirmText] = useState('');
+    const canDelete = deleteConfirmText.trim().toUpperCase() === 'DELETE';
+
     useEffect(() => {
         const unsubscribe = fetchUser();
         return () => { unsubscribe() };
@@ -83,10 +89,28 @@ const UserProfile = () => {
         }
     };
 
+    const handleDeleteAccount = async () => {
+        if (!canDelete) return;
+        setIsDeleting(true);
+        setDeleteError(null);
+        try {
+            await api.delete('/delete_account'); // add your router prefix if it has one
+            try { await signOut(); } catch { /* auth user is already gone */ }
+            reset();
+            setShowDeleteConfirm(false);
+            navigate('/');
+        } catch (error) {
+            console.error('Error deleting account:', error);
+            setDeleteError('Could not delete account. Please try again.');
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
     // Safely extract initials to prevent crashes on load
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
 
-    // Subscription Logic 
+    // Subscription Logic
     const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
     const plan = isPro ? "Pro plan" : "Free plan";
 
@@ -115,7 +139,7 @@ const UserProfile = () => {
     const daysLeft = getRemainingDays(parsedDate);
 
     // Format expiry date for display
-    const formattedExpiryDate = parsedDate 
+    const formattedExpiryDate = parsedDate
         ? parsedDate.toLocaleDateString(undefined, {
             month: 'short',
             day: 'numeric',
@@ -128,7 +152,7 @@ const UserProfile = () => {
 
             {/* Header (flat, back button + title on the left) */}
             <div className="sticky top-0 z-20 flex items-center gap-1 px-3 h-14 shrink-0 bg-[#FAF9F5] dark:bg-[#09090b]">
-                <button 
+                <button
                     onClick={() => { navigate(-1) }}
                     aria-label="Go back"
                     className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus:outline-none"
@@ -146,10 +170,7 @@ const UserProfile = () => {
                         <span className="font-semibold text-white text-2xl tracking-wide">{initials || '??'}</span>
                     </div>
 
-                    <h2
-                        //style={{ fontFamily: HEADLINE_FONT }}
-                        className="text-3xl font-normal text-gray-900 dark:text-white tracking-tight"
-                    >
+                    <h2 className="text-3xl font-normal text-gray-900 dark:text-white tracking-tight">
                         {userInfo?.first_name} {userInfo?.last_name}
                     </h2>
 
@@ -192,7 +213,7 @@ const UserProfile = () => {
                                 last
                                 trailing={
                                     <span className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold ${
-                                        daysLeft <= 7 
+                                        daysLeft <= 7
                                         ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
                                         : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
                                     }`}>
@@ -205,29 +226,44 @@ const UserProfile = () => {
                     </div>
                 </div>
 
-                {/* Actions */}
-                <div className="space-y-3">
-                    <button 
-                        onClick={() => navigate('/subscription')}
-                        className={`w-full flex items-center justify-center gap-2.5 h-12 rounded-xl font-medium text-[15px] transition-all active:scale-[0.98] ${
-                            isPro 
-                            ? 'bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 text-gray-900 dark:text-white hover:bg-black/[0.03] dark:hover:bg-white/10' 
-                            : 'bg-violet-600 hover:bg-violet-700 text-white'
-                        }`}
-                    >
-                        {isPro
-                            ? <Sparkles size={18} className="text-violet-600 dark:text-violet-400" />
-                            : <Rocket size={18} />}
-                        {isPro ? 'Extend subscription' : 'Upgrade to Pro'}
-                    </button>
+                {/* User actions */}
+                <div className="space-y-2">
+                    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 px-1">
+                        User actions
+                    </h3>
 
-                    <button 
-                        onClick={() => setShowLogoutConfirm(true)}
-                        className="w-full flex items-center justify-center gap-2.5 h-12 bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 hover:bg-red-50 dark:hover:bg-red-500/10 text-red-600 dark:text-red-400 rounded-xl font-medium text-[15px] transition-all active:scale-[0.98]"
-                    >
-                        <LogOut size={18} strokeWidth={1.75} />
-                        Log out
-                    </button>
+                    <div className="space-y-3">
+                        <button
+                            onClick={() => navigate('/subscription')}
+                            className={`w-full flex items-center justify-center gap-2.5 h-12 rounded-xl font-medium text-[15px] transition-all active:scale-[0.98] ${
+                                isPro
+                                ? 'bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 text-gray-900 dark:text-white hover:bg-black/[0.03] dark:hover:bg-white/10'
+                                : 'bg-violet-600 hover:bg-violet-700 text-white'
+                            }`}
+                        >
+                            {isPro
+                                ? <Sparkles size={18} className="text-violet-600 dark:text-violet-400" />
+                                : <Rocket size={18} />}
+                            {isPro ? 'Extend subscription' : 'Upgrade to Pro'}
+                        </button>
+
+                        <button
+                            onClick={() => setShowLogoutConfirm(true)}
+                            className="w-full flex items-center justify-center gap-2.5 h-12 bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 hover:bg-red-50 dark:hover:bg-red-500/10 text-red-600 dark:text-red-400 rounded-xl font-medium text-[15px] transition-all active:scale-[0.98]"
+                        >
+                            <LogOut size={18} strokeWidth={1.75} />
+                            Log out
+                        </button>
+
+                        {/* Delete account (always last) */}
+                        <button
+                            onClick={() => { setDeleteError(null); setDeleteConfirmText(''); setShowDeleteConfirm(true); }}
+                            className="w-full flex items-center justify-center gap-2.5 h-12 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium text-[15px] transition-all active:scale-[0.98]"
+                        >
+                            <Trash2 size={18} strokeWidth={1.75} />
+                            Delete account
+                        </button>
+                    </div>
                 </div>
 
             </div>
@@ -238,11 +274,11 @@ const UserProfile = () => {
                     className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 animate-in fade-in duration-200"
                     onClick={() => { if (!isLoggingOut) setShowLogoutConfirm(false); }}
                 >
-                    <div 
+                    <div
                         role="dialog"
                         aria-modal="true"
                         className="bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl shadow-xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200 text-left"
-                        onClick={(e) => e.stopPropagation()} 
+                        onClick={(e) => e.stopPropagation()}
                     >
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Log out?</h3>
                         <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
@@ -269,6 +305,70 @@ const UserProfile = () => {
                                     </>
                                 ) : (
                                     'Log out'
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* --- DELETE ACCOUNT CONFIRMATION MODAL --- */}
+            {showDeleteConfirm && (
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 animate-in fade-in duration-200"
+                    onClick={() => { if (!isDeleting) setShowDeleteConfirm(false); }}
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className="bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl shadow-xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200 text-left"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Delete account?</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                            This permanently deletes your profile, chat history and subscription data. This can't be undone.
+                        </p>
+
+                        <label className="block mt-4 text-sm text-gray-600 dark:text-gray-400">
+                            Type <span className="font-semibold text-gray-900 dark:text-white">DELETE</span> to confirm
+                        </label>
+                        <input
+                            type="text"
+                            value={deleteConfirmText}
+                            onChange={(e) => setDeleteConfirmText(e.target.value)}
+                            disabled={isDeleting}
+                            autoCapitalize="characters"
+                            autoComplete="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            placeholder="DELETE"
+                            className="mt-2 w-full h-11 px-3 rounded-lg text-[15px] bg-white dark:bg-[#09090b] text-gray-900 dark:text-white border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50"
+                        />
+
+                        {deleteError && (
+                            <p className="mt-3 text-sm text-red-600 dark:text-red-400">{deleteError}</p>
+                        )}
+
+                        <div className="flex items-center justify-end gap-2 mt-6">
+                            <button
+                                disabled={isDeleting}
+                                onClick={() => setShowDeleteConfirm(false)}
+                                className="h-10 px-4 text-sm font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                disabled={isDeleting || !canDelete}
+                                onClick={handleDeleteAccount}
+                                className="flex items-center justify-center gap-2 h-10 px-4 text-sm font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed min-w-[96px]"
+                            >
+                                {isDeleting ? (
+                                    <>
+                                        <Loader2 size={16} className="animate-spin" />
+                                        Deleting
+                                    </>
+                                ) : (
+                                    'Delete'
                                 )}
                             </button>
                         </div>
