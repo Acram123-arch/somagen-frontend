@@ -39,47 +39,58 @@ const SlidingToggle = <T extends string>({
     value,
     onChange,
     disabled,
+    label,
 }: {
     options: Option<T>[];
     value?: T | null;
     onChange: (v: T) => void;
     disabled?: boolean;
+    label: string;
 }) => {
     const idx = options.findIndex((o) => o.value === value);
     return (
         <div
-            className={`relative grid p-0.5 rounded-full bg-black/[0.06] dark:bg-white/10 ${disabled ? 'opacity-60' : ''}`}
+            role="radiogroup"
+            aria-label={label}
+            className={`relative grid h-8 p-[3px] rounded-lg bg-black/[0.06] dark:bg-white/[0.08] transition-opacity ${disabled ? 'opacity-60' : ''}`}
             style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
         >
             {idx >= 0 && (
                 <div
-                    className="absolute top-0.5 bottom-0.5 left-0.5 rounded-full bg-white dark:bg-[#3f3f46] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+                    aria-hidden
+                    className="absolute top-[3px] bottom-[3px] left-[3px] rounded-md bg-white dark:bg-[#3f3f46] shadow-sm ring-1 ring-black/5 dark:ring-white/10 transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
                     style={{
-                        width: `calc((100% - 0.25rem) / ${options.length})`,
+                        width: `calc((100% - 6px) / ${options.length})`,
                         transform: `translateX(${idx * 100}%)`,
                     }}
                 />
             )}
-            {options.map((o) => (
-                <button
-                    key={o.value}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => o.value !== value && onChange(o.value)}
-                    className={`relative z-10 px-3 py-1 text-xs font-medium rounded-full whitespace-nowrap text-center transition-all active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
-                        o.value === value
-                            ? 'text-gray-900 dark:text-white'
-                            : 'text-gray-500 dark:text-gray-400'
-                    }`}
-                >
-                    {o.label}
-                </button>
-            ))}
+            {options.map((o) => {
+                const active = o.value === value;
+                return (
+                    <button
+                        key={o.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        disabled={disabled}
+                        onClick={() => !active && onChange(o.value)}
+                        className={`relative z-10 flex items-center justify-center rounded-md text-[13px] font-medium whitespace-nowrap transition-colors active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
+                            active
+                                ? 'text-gray-900 dark:text-white'
+                                : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
+                        }`}
+                    >
+                        {o.label}
+                    </button>
+                );
+            })}
         </div>
     );
 };
 
-// A popover row: icon + label on top, sliding toggle underneath
+// A popover row laid out like Phone / Active until: icon on the left,
+// label on top, toggle underneath (aligned with the label text)
 const ToggleRow = <T extends string>({
     icon: Icon,
     label,
@@ -95,12 +106,14 @@ const ToggleRow = <T extends string>({
     onChange: (v: T) => void;
     disabled?: boolean;
 }) => (
-    <div className="px-3 py-1.5 text-left">
-        <div className="flex items-center justify-start gap-3 mb-1.5">
-            <Icon size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+    <div className="flex items-start justify-start gap-3 px-3 py-1.5 text-left">
+        <Icon size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0 mt-px" />
+        <div className="flex-1 min-w-0">
             <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">{label}</div>
+            <div className="mt-2">
+                <SlidingToggle label={label} options={options} value={value} onChange={onChange} disabled={disabled} />
+            </div>
         </div>
-        <SlidingToggle options={options} value={value} onChange={onChange} disabled={disabled} />
     </div>
 );
 
