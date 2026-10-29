@@ -32,14 +32,14 @@ const data = [
     {
         image: MathsImg,
         subject: 'Mathematics',
-        label: 'Mathematics',
+        label: 'Mathematics P1',
         description: 'Step-by-step solutions from algebra to calculus, plus worksheets and revision sets.',
         id: 3
     },
     {
         image: Stats,
         subject: 'Mathematics_2',
-        label: 'Statistics',
+        label: 'Mathematics P2,
         description: 'From probability to hypothesis testing, with worked examples and practice problems.',
         id: 4
     }
