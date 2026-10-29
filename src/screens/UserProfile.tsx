@@ -14,7 +14,7 @@ import { useAuthStore, useChatStore } from '../components/state';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import type { ElementType, ReactNode } from 'react';
-import api from '../utils/api'; // adjust to wherever your axios file lives
+import api from '../services/api';
 
 // One row of the details card
 const DetailRow = ({
