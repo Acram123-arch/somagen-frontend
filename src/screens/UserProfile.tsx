@@ -4,6 +4,7 @@ import {
     Phone,
     Rocket,
     ChevronLeft,
+    ChevronRight,
     Loader2,
     Calendar,
     Clock,
@@ -14,7 +15,7 @@ import { useAuthStore, useChatStore } from '../components/state';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import type { ElementType, ReactNode } from 'react';
-import api from '../services/api';
+import api from '../services/api'; // adjust to wherever your axios file lives
 
 // One row of the details card
 const DetailRow = ({
@@ -40,6 +41,36 @@ const DetailRow = ({
         </div>
         {trailing}
     </div>
+);
+
+// One tappable row of the user actions card
+const ActionRow = ({
+    icon: Icon,
+    label,
+    onClick,
+    iconClass = 'text-gray-500 dark:text-gray-400',
+    labelClass = 'text-gray-900 dark:text-white',
+    hoverClass = 'hover:bg-black/[0.03] dark:hover:bg-white/10',
+    showChevron = true,
+    last = false,
+}: {
+    icon: ElementType;
+    label: string;
+    onClick: () => void;
+    iconClass?: string;
+    labelClass?: string;
+    hoverClass?: string;
+    showChevron?: boolean;
+    last?: boolean;
+}) => (
+    <button
+        onClick={onClick}
+        className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors focus:outline-none ${hoverClass} ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}
+    >
+        <Icon size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+        <span className={`flex-1 min-w-0 text-[15px] font-medium truncate ${labelClass}`}>{label}</span>
+        {showChevron && <ChevronRight size={18} className="text-gray-400 dark:text-gray-500 shrink-0" />}
+    </button>
 );
 
 const UserProfile = () => {
@@ -232,37 +263,31 @@ const UserProfile = () => {
                         User actions
                     </h3>
 
-                    <div className="space-y-3">
-                        <button
+                    <div className="bg-white dark:bg-[#18181b] rounded-xl border border-black/10 dark:border-white/10 overflow-hidden">
+                        <ActionRow
+                            icon={isPro ? Sparkles : Rocket}
+                            label={isPro ? 'Extend subscription' : 'Upgrade to Pro'}
+                            iconClass="text-violet-600 dark:text-violet-400"
                             onClick={() => navigate('/subscription')}
-                            className={`w-full flex items-center justify-center gap-2.5 h-12 rounded-xl font-medium text-[15px] transition-all active:scale-[0.98] ${
-                                isPro
-                                ? 'bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 text-gray-900 dark:text-white hover:bg-black/[0.03] dark:hover:bg-white/10'
-                                : 'bg-violet-600 hover:bg-violet-700 text-white'
-                            }`}
-                        >
-                            {isPro
-                                ? <Sparkles size={18} className="text-violet-600 dark:text-violet-400" />
-                                : <Rocket size={18} />}
-                            {isPro ? 'Extend subscription' : 'Upgrade to Pro'}
-                        </button>
+                        />
 
-                        <button
+                        <ActionRow
+                            icon={LogOut}
+                            label="Log out"
                             onClick={() => setShowLogoutConfirm(true)}
-                            className="w-full flex items-center justify-center gap-2.5 h-12 bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 hover:bg-red-50 dark:hover:bg-red-500/10 text-red-600 dark:text-red-400 rounded-xl font-medium text-[15px] transition-all active:scale-[0.98]"
-                        >
-                            <LogOut size={18} strokeWidth={1.75} />
-                            Log out
-                        </button>
+                        />
 
                         {/* Delete account (always last) */}
-                        <button
+                        <ActionRow
+                            icon={Trash2}
+                            label="Delete account"
+                            iconClass="text-red-600 dark:text-red-400"
+                            labelClass="text-red-600 dark:text-red-400"
+                            hoverClass="hover:bg-red-50 dark:hover:bg-red-500/10"
+                            showChevron={false}
+                            last
                             onClick={() => { setDeleteError(null); setDeleteConfirmText(''); setShowDeleteConfirm(true); }}
-                            className="w-full flex items-center justify-center gap-2.5 h-12 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium text-[15px] transition-all active:scale-[0.98]"
-                        >
-                            <Trash2 size={18} strokeWidth={1.75} />
-                            Delete account
-                        </button>
+                        />
                     </div>
                 </div>
 
