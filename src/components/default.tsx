@@ -39,7 +39,7 @@ const data = [
     {
         image: Stats,
         subject: 'Mathematics_2',
-        label: 'Mathematics P2,
+        label: 'Mathematics P2',
         description: 'From probability to hypothesis testing, with worked examples and practice problems.',
         id: 4
     }
