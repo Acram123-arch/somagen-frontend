@@ -1,16 +1,20 @@
-import { 
-    GraduationCap, 
-    LogOut, 
-    Phone, 
-    Rocket, 
-    ChevronsUpDown, 
-    Calendar, 
+import {
+    GraduationCap,
+    LogOut,
+    Phone,
+    Rocket,
+    ChevronsUpDown,
+    Calendar,
     Clock,
-    Sparkles 
+    Sparkles,
+    Trash2,
+    Loader2
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuthStore, useChatStore } from './state';
 import { useNavigate } from 'react-router-dom';
+import api from '../services/api'; // adjust to wherever your axios file lives
 
 // Shared row styles for the popover (flat, compact, like Claude's account menu)
 const menuRow = "flex items-center justify-start gap-3 w-full h-9 px-3 rounded-lg text-sm text-left text-gray-800 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors";
@@ -18,6 +22,13 @@ const menuRow = "flex items-center justify-start gap-3 w-full h-9 px-3 rounded-l
 const Profile = () => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
+
+    // Delete account UI states
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [deleteConfirmText, setDeleteConfirmText] = useState('');
+    const canDelete = deleteConfirmText.trim().toUpperCase() === 'DELETE';
 
     const { signOut, user, fetchUser, userInfo } = useAuthStore();
     const reset = useChatStore((state) => state.reset);
@@ -34,12 +45,16 @@ const Profile = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    // Close on Escape
+    // Close on Escape (popover, and delete modal when not mid-request)
     useEffect(() => {
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false); };
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== 'Escape') return;
+            setIsOpen(false);
+            if (!isDeleting) setShowDeleteConfirm(false);
+        };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
-    }, []);
+    }, [isDeleting]);
 
     useEffect(() => {
         const unsubscribe = fetchUser();
@@ -59,7 +74,33 @@ const Profile = () => {
         }
     };
 
-    if (!user) return null;
+    const openDeleteConfirm = () => {
+        setIsOpen(false);
+        setDeleteError(null);
+        setDeleteConfirmText('');
+        setShowDeleteConfirm(true);
+    };
+
+    const handleDeleteAccount = async () => {
+        if (!canDelete) return;
+        setIsDeleting(true);
+        setDeleteError(null);
+        try {
+            await api.delete('/delete_account'); // add your router prefix if it has one
+            try { await signOut(); } catch { /* auth user is already gone */ }
+            reset();
+            setShowDeleteConfirm(false);
+            navigate('/');
+        } catch (error) {
+            console.error('Error deleting account:', error);
+            setDeleteError('Could not delete account. Please try again.');
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
+    // Keep the modal mounted even while `user` briefly becomes null mid-deletion
+    if (!user && !showDeleteConfirm) return null;
 
     // Safely extract initials
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
@@ -95,7 +136,7 @@ const Profile = () => {
     const daysLeft = getRemainingDays(parsedDate);
 
     // Format expiry date for display
-    const formattedExpiryDate = parsedDate 
+    const formattedExpiryDate = parsedDate
         ? parsedDate.toLocaleDateString(undefined, {
             month: 'short',
             day: 'numeric',
@@ -119,7 +160,7 @@ const Profile = () => {
                             <span className="text-xs text-gray-500 dark:text-gray-400">{plan} plan</span>
                             {isPro && (
                                 <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
-                                    daysLeft <= 7 
+                                    daysLeft <= 7
                                     ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
                                     : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
                                 }`}>
@@ -183,6 +224,15 @@ const Profile = () => {
                             <LogOut size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
                             <span className='text-[18px] leading-none text-gray-500 dark:text-gray-400'>Log out</span>
                         </button>
+
+                        {/* Delete account (always last) */}
+                        <button
+                            onClick={openDeleteConfirm}
+                            className="flex items-center justify-start gap-3 w-full h-9 px-3 rounded-lg text-sm text-left hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                        >
+                            <Trash2 size={16} strokeWidth={1.75} className="text-red-600 dark:text-red-400 shrink-0" />
+                            <span className="text-[18px] leading-none text-red-600 dark:text-red-400">Delete account</span>
+                        </button>
                     </div>
                 </div>
             )}
@@ -191,8 +241,8 @@ const Profile = () => {
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={`w-full flex items-center justify-start gap-3 p-2 rounded-xl text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
-                    isOpen 
-                    ? 'bg-black/[0.06] dark:bg-white/10' 
+                    isOpen
+                    ? 'bg-black/[0.06] dark:bg-white/10'
                     : 'hover:bg-black/[0.04] dark:hover:bg-white/5'
                 }`}
                 aria-expanded={isOpen}
@@ -214,6 +264,72 @@ const Profile = () => {
 
                 <ChevronsUpDown size={16} className="text-gray-400 shrink-0" />
             </button>
+
+            {/* --- DELETE ACCOUNT CONFIRMATION MODAL (portaled so the sidebar can't clip it) --- */}
+            {showDeleteConfirm && createPortal(
+                <div
+                    className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/40 animate-in fade-in duration-200"
+                    onClick={() => { if (!isDeleting) setShowDeleteConfirm(false); }}
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className="bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl shadow-xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200 text-left"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Delete account?</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                            This permanently deletes your profile, chat history and subscription data. This can't be undone.
+                        </p>
+
+                        <label className="block mt-4 text-sm text-gray-600 dark:text-gray-400">
+                            Type <span className="font-semibold text-gray-900 dark:text-white">DELETE</span> to confirm
+                        </label>
+                        <input
+                            type="text"
+                            value={deleteConfirmText}
+                            onChange={(e) => setDeleteConfirmText(e.target.value)}
+                            disabled={isDeleting}
+                            autoFocus
+                            autoCapitalize="characters"
+                            autoComplete="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            placeholder="DELETE"
+                            className="mt-2 w-full h-11 px-3 rounded-lg text-[15px] bg-white dark:bg-[#09090b] text-gray-900 dark:text-white border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50"
+                        />
+
+                        {deleteError && (
+                            <p className="mt-3 text-sm text-red-600 dark:text-red-400">{deleteError}</p>
+                        )}
+
+                        <div className="flex items-center justify-end gap-2 mt-6">
+                            <button
+                                disabled={isDeleting}
+                                onClick={() => setShowDeleteConfirm(false)}
+                                className="h-10 px-4 text-sm font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                disabled={isDeleting || !canDelete}
+                                onClick={handleDeleteAccount}
+                                className="flex items-center justify-center gap-2 h-10 px-4 text-sm font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed min-w-[96px]"
+                            >
+                                {isDeleting ? (
+                                    <>
+                                        <Loader2 size={16} className="animate-spin" />
+                                        Deleting
+                                    </>
+                                ) : (
+                                    'Delete'
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>,
+                document.body
+            )}
         </div>
     );
 };
