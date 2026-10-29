@@ -9,13 +9,69 @@ import {
     Calendar,
     Clock,
     Sparkles,
-    Trash2
+    Trash2,
+    UserCog
 } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import type { ElementType, ReactNode } from 'react';
 import api from '../services/api'; // adjust to wherever your axios file lives
+
+type Option<T extends string> = { value: T; label: string };
+
+// Values must match exactly what the backend stores / accepts
+const EDUCATION_OPTIONS: Option<string>[] = [
+    { value: 'O level', label: 'O Level' },
+    { value: 'A level', label: 'A Level' },
+];
+const ROLE_OPTIONS: Option<string>[] = [
+    { value: 'STUDENT', label: 'Student' },
+    { value: 'TEACHER', label: 'Teacher' },
+];
+
+// Sliding segmented toggle
+const SlidingToggle = <T extends string>({
+    options,
+    value,
+    onChange,
+    disabled,
+}: {
+    options: Option<T>[];
+    value?: T | null;
+    onChange: (v: T) => void;
+    disabled?: boolean;
+}) => {
+    const idx = options.findIndex((o) => o.value === value);
+    return (
+        <div className={`relative flex p-1 rounded-lg bg-black/[0.06] dark:bg-white/10 ${disabled ? 'opacity-60' : ''}`}>
+            {idx >= 0 && (
+                <div
+                    className="absolute top-1 bottom-1 left-1 rounded-md bg-white dark:bg-[#3f3f46] shadow-sm transition-transform duration-200 ease-out"
+                    style={{
+                        width: `calc((100% - 0.5rem) / ${options.length})`,
+                        transform: `translateX(${idx * 100}%)`,
+                    }}
+                />
+            )}
+            {options.map((o) => (
+                <button
+                    key={o.value}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => o.value !== value && onChange(o.value)}
+                    className={`relative z-10 flex-1 py-1.5 text-[13px] font-medium rounded-md transition-colors focus:outline-none ${
+                        o.value === value
+                            ? 'text-gray-900 dark:text-white'
+                            : 'text-gray-500 dark:text-gray-400'
+                    }`}
+                >
+                    {o.label}
+                </button>
+            ))}
+        </div>
+    );
+};
 
 // One row of the details card
 const DetailRow = ({
@@ -40,6 +96,33 @@ const DetailRow = ({
             <p className={`text-[15px] font-medium truncate mt-0.5 ${valueClass}`}>{value}</p>
         </div>
         {trailing}
+    </div>
+);
+
+// One row of the details card with a sliding toggle
+const ToggleRow = <T extends string>({
+    icon: Icon,
+    label,
+    options,
+    value,
+    onChange,
+    disabled,
+    last = false,
+}: {
+    icon: ElementType;
+    label: string;
+    options: Option<T>[];
+    value?: T | null;
+    onChange: (v: T) => void;
+    disabled?: boolean;
+    last?: boolean;
+}) => (
+    <div className={`px-4 py-3.5 text-left ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}>
+        <div className="flex items-center gap-3 mb-2.5">
+            <Icon size={18} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+            <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
+        </div>
+        <SlidingToggle options={options} value={value} onChange={onChange} disabled={disabled} />
     </div>
 );
 
@@ -89,6 +172,15 @@ const UserProfile = () => {
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const canDelete = deleteConfirmText.trim().toUpperCase() === 'DELETE';
 
+    // Profile update states (optimistic overrides)
+    const [eduOverride, setEduOverride] = useState<string | null>(null);
+    const [roleOverride, setRoleOverride] = useState<string | null>(null);
+    const [isSavingProfile, setIsSavingProfile] = useState(false);
+    const [profileError, setProfileError] = useState<string | null>(null);
+
+    const currentEducation = eduOverride ?? userInfo?.level_of_education ?? null;
+    const currentRole = roleOverride ?? (userInfo as any)?.role ?? 'STUDENT';
+
     useEffect(() => {
         const unsubscribe = fetchUser();
         return () => { unsubscribe() };
@@ -105,6 +197,24 @@ const UserProfile = () => {
         window.addEventListener("resize", handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, [navigate]);
+
+    const updateProfile = async (patch: { level_of_education?: string; role?: string }) => {
+        setProfileError(null);
+        setIsSavingProfile(true);
+        if (patch.level_of_education) setEduOverride(patch.level_of_education);
+        if (patch.role) setRoleOverride(patch.role);
+        try {
+            await api.patch('/update_education', patch); // add your router prefix if it has one
+        } catch (error) {
+            console.error('Error updating profile:', error);
+            // revert optimistic change
+            if (patch.level_of_education) setEduOverride(null);
+            if (patch.role) setRoleOverride(null);
+            setProfileError('Could not update profile. Please try again.');
+        } finally {
+            setIsSavingProfile(false);
+        }
+    };
 
     const handleLogOut = async () => {
         setIsLoggingOut(true);
@@ -227,11 +337,23 @@ const UserProfile = () => {
                             value={userInfo?.phone_number || 'Not provided'}
                         />
 
-                        <DetailRow
+                        <ToggleRow
                             icon={GraduationCap}
                             label="Level of education"
-                            value={userInfo?.level_of_education || 'Not provided'}
+                            options={EDUCATION_OPTIONS}
+                            value={currentEducation}
+                            disabled={isSavingProfile}
+                            onChange={(v) => updateProfile({ level_of_education: v })}
+                        />
+
+                        <ToggleRow
+                            icon={UserCog}
+                            label="Role"
+                            options={ROLE_OPTIONS}
+                            value={currentRole}
+                            disabled={isSavingProfile}
                             last={!isPro}
+                            onChange={(v) => updateProfile({ role: v })}
                         />
 
                         {/* Subscription expiry (only if active) */}
@@ -255,6 +377,10 @@ const UserProfile = () => {
                             />
                         )}
                     </div>
+
+                    {profileError && (
+                        <p className="px-1 text-sm text-red-600 dark:text-red-400">{profileError}</p>
+                    )}
                 </div>
 
                 {/* User actions */}
