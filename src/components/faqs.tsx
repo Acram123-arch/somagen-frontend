@@ -102,7 +102,7 @@ export default function FAQ({ role }: { role?: string }) {
                             aria-controls={panelId}
                             className="flex items-center justify-between gap-4 w-full py-4 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
                         >
-                            <span className="text-[15px] sm:text-base font-medium text-gray-900 dark:text-gray-100">
+                            <span className="text-sm sm:text-base font-medium text-gray-900 dark:text-gray-100">
                                 {item.question}
                             </span>
                             <ChevronDown
@@ -121,7 +121,7 @@ export default function FAQ({ role }: { role?: string }) {
                             }`}
                         >
                             <div className="overflow-hidden">
-                                <p className="pb-4 pr-8 text-[15px] sm:text-base leading-relaxed text-gray-600 dark:text-gray-400">
+                                <p className="pb-4 pr-8 text-sm sm:text-base leading-relaxed text-gray-600 dark:text-gray-400">
                                     {item.answer}
                                 </p>
                             </div>
