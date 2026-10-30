@@ -26,12 +26,31 @@ const PAID_STATUSES = ["ACTIVE", "COMPLETED"];
 const PAGE_BG = "bg-[#FAF9F5] dark:bg-[#09090b]";
 
 // --- SEARCH TAB COMPONENT ---
-const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingSession, focusOnMountRef }: any) => {
+const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingSession, focusOnMountRef, onHeightChange }: any) => {
   const { user } = useAuthStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
 
   const showBar = !isEmpty && !isFetchingSession;
+
+  // Report the overlay's real height to the parent (and keep reporting as the textarea grows)
+  // so the scroll-to-bottom button and the list's bottom padding can follow it.
+  useEffect(() => {
+    const el = barRef.current;
+    if (!showBar || !el) {
+      onHeightChange?.(0);
+      return;
+    }
+    const update = () => onHeightChange?.(el.offsetHeight);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      onHeightChange?.(0);
+    };
+  }, [showBar, onHeightChange]);
 
   // Auto-resize textarea function
   const resize = () => {
@@ -85,7 +104,7 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingS
     // Transparent overlay pinned to the bottom of the screen. Messages scroll underneath it.
     // pointer-events-none lets scrolling/taps pass through the empty gaps around the card;
     // the card itself turns pointer events back on.
-    <div className="absolute bottom-0 inset-x-0 z-10 pointer-events-none pt-2 pb-4 md:pb-6 px-4 md:px-8 animate-in fade-in duration-200">
+    <div ref={barRef} className="absolute bottom-0 inset-x-0 z-10 pointer-events-none pt-2 pb-4 md:pb-6 px-4 md:px-8 animate-in fade-in duration-200">
       <div className="pointer-events-auto max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.08)] focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_6px_28px_rgba(0,0,0,0.12)] dark:shadow-none transition-[box-shadow,border-color] duration-200 pr-2.5 pl-4 py-2.5">
 
         {/* Input */}
@@ -143,6 +162,7 @@ export default function ChatScreen() {
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const [inputHeight, setInputHeight] = useState(0); // live height of the floating input overlay
   const isPaid = PAID_STATUSES.includes(String(userInfo?.subscription_status ?? "").toUpperCase());
 
   const { user } = useAuthStore();
@@ -329,8 +349,9 @@ export default function ChatScreen() {
         ref={scrollContainerRef}
         onScroll={handleScroll}
         className={`flex-1 overflow-y-auto overflow-x-hidden min-h-0 w-full px-4 md:px-8 custom-scrollbar ${
-          isCentered ? "flex items-center justify-center pb-4" : "pb-36"
+          isCentered ? "flex items-center justify-center pb-4" : ""
         }`}
+        style={isCentered ? undefined : { paddingBottom: inputHeight ? inputHeight + 24 : 144 }}
       >
         <div className="w-full max-w-3xl mx-auto flex pt-6 md:pt-10 h-full">
           {isFetchingSession ? (
@@ -457,7 +478,8 @@ export default function ChatScreen() {
         <button
           onClick={() => scrollToBottom("smooth")}
           aria-label="Scroll to bottom"
-          className="absolute bottom-[110px] md:bottom-[120px] left-1/2 -translate-x-1/2 bg-white dark:bg-[#18181b] text-gray-600 dark:text-gray-300 p-2 rounded-full shadow-md border border-black/10 dark:border-white/10 z-40 hover:bg-gray-50 dark:hover:bg-white/10 transition-all animate-in fade-in zoom-in-95 duration-200"
+          style={{ bottom: (inputHeight || 100) + 12 }}
+          className="absolute left-1/2 -translate-x-1/2 bg-white dark:bg-[#18181b] text-gray-600 dark:text-gray-300 p-2 rounded-full shadow-md border border-black/10 dark:border-white/10 z-40 hover:bg-gray-50 dark:hover:bg-white/10 transition-all animate-in fade-in zoom-in-95 duration-200"
         >
           <ArrowDown size={18} strokeWidth={2} />
         </button>
@@ -472,6 +494,7 @@ export default function ChatScreen() {
         isEmpty={isEmpty}
         isFetchingSession={isFetchingSession}
         focusOnMountRef={focusInputOnMount}
+        onHeightChange={setInputHeight}
       />
     </div>
   );
