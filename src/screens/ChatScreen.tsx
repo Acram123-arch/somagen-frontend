@@ -353,7 +353,7 @@ export default function ChatScreen() {
                   /* USER MESSAGE: soft rounded bubble, no gradient */
                   <div key={index} className="w-full flex justify-end animate-in fade-in duration-300">
                     <div className="bg-[#F0EEE6] dark:bg-white/10 text-gray-900 dark:text-gray-100 px-4 py-3 rounded-2xl max-w-[85%] md:max-w-[75%] text-left">
-                      <div className="text-[14px] sm:text-[16px] md:text-[18px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                      <div className="text-[13px] sm:text-[16px] md:text-[18px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                         {item.text}
                       </div>
                     </div>
@@ -365,7 +365,7 @@ export default function ChatScreen() {
                     {/* Content */}
                     <div
                       style={{ fontFamily: AI_FONT }}
-                      className="text-gray-900 dark:text-gray-100 leading-[1.7] text-[16px] sm:text-[19px] md:text-[21px] min-w-0 max-w-full break-words [overflow-wrap:anywhere]"
+                      className="text-gray-900 dark:text-gray-100 leading-[1.7] text-[15px] sm:text-[19px] md:text-[21px] min-w-0 max-w-full break-words [overflow-wrap:anywhere]"
                     >
                       <LLMResponseRenderer content={item.text} />
                     </div>
