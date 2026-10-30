@@ -81,7 +81,7 @@ const Subjects = () => {
     const banner = role === 'STUDENT' || role === 'TEACHER' ? bannerCopy[role] : bannerCopy.DEFAULT;
 
     return (
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain w-full bg-[#FAF9F5] dark:bg-[#262624] text-[#141413] dark:text-[#FAF9F5] transition-colors duration-200 font-sans antialiased pb-20">
+        <div className="h-full flex-1 min-h-0 overflow-y-auto overscroll-contain w-full bg-[#FAF9F5] dark:bg-[#262624] text-[#141413] dark:text-[#FAF9F5] transition-colors duration-200 font-sans antialiased pb-20">
 
             {/* Header */}
             <header className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4 flex items-center">
