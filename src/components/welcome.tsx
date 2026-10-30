@@ -284,7 +284,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                     <CircleDot size={32} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400 shrink-0" />
                     <h1
                         //style={{ fontFamily: HEADLINE_FONT }}
-                        className="text-4xl sm:text-5xl font-normal text-gray-900 dark:text-white tracking-tight"
+                        className="text-3xl sm:text-5xl font-normal text-gray-900 dark:text-white tracking-tight"
                     >
                         Hello, {userInfo?.last_name || 'Guest'}
                     </h1>
