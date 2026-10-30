@@ -89,7 +89,7 @@ const Subjects = () => {
                     <div className="w-9 h-9 bg-violet-600 rounded-xl flex items-center justify-center">
                         <CircleDot className="w-5 h-5 text-white" strokeWidth={3} aria-hidden="true" />
                     </div>
-                    <span className={` text-3xl tracking-tight font-semibold`}>
+                    <span className="text-2xl sm:text-3xl tracking-tight font-semibold">
                         SomaGen
                     </span>
                 </div>
@@ -99,10 +99,11 @@ const Subjects = () => {
 
                 {/* Greeting: centered, serif, no card chrome */}
                 <section className="text-center max-w-2xl mx-auto pt-10 pb-12 sm:pt-14 sm:pb-16">
-                    <h1 className={`text-4xl sm:text-5xl font-normal tracking-tight leading-tight`}>
+                    {/* "!" forces the size over any global h1 rule */}
+                    <h1 className="!text-3xl sm:!text-5xl font-normal tracking-tight leading-tight">
                         {banner.heading}
                     </h1>
-                    <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#73726C] dark:text-[#A8A69E]">
+                    <p className="mt-4 text-sm sm:text-lg leading-relaxed text-[#73726C] dark:text-[#A8A69E]">
                         {banner.body}
                     </p>
                 </section>
@@ -128,7 +129,7 @@ const Subjects = () => {
 
                             <div className="px-2 pt-4 pb-2 flex-1">
                                 <div className="flex items-center justify-between gap-3">
-                                    <h3 className={`text-xl font-semibold`}>
+                                    <h3 className="!text-lg sm:!text-xl font-semibold">
                                         {item.label}
                                     </h3>
                                     <ArrowUpRight
@@ -136,7 +137,7 @@ const Subjects = () => {
                                         aria-hidden="true"
                                     />
                                 </div>
-                                <p className="mt-1.5 text-sm text-[#73726C] dark:text-[#A8A69E] line-clamp-3 leading-relaxed">
+                                <p className="mt-1.5 text-xs sm:text-sm text-[#73726C] dark:text-[#A8A69E] line-clamp-3 leading-relaxed">
                                     {item.description}
                                 </p>
                             </div>
