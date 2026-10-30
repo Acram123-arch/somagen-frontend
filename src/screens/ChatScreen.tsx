@@ -22,7 +22,7 @@ const AI_FONT = '"Times New Roman", Times, serif';
 // ACTIVE is what the profile screens treat as Pro; COMPLETED is accepted too.
 const PAID_STATUSES = ["ACTIVE", "COMPLETED"];
 
-// Warm page background (light) used by the screen and the input fade
+// Warm page background (light) used by the screen
 const PAGE_BG = "bg-[#FAF9F5] dark:bg-[#09090b]";
 
 // --- SEARCH TAB COMPONENT ---
@@ -82,8 +82,11 @@ const SearchTab = ({ input, setInput, sendMessage, loading, isEmpty, isFetchingS
   if (!showBar) return null;
 
   return (
-    <div className="bg-gradient-to-t from-[#FAF9F5] via-[#FAF9F5] dark:from-[#09090b] dark:via-[#09090b] to-transparent pt-6 pb-4 md:pb-6 px-4 md:px-8 w-full shrink-0 z-10 animate-in fade-in duration-200">
-      <div className="max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.04)] focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none transition-[box-shadow,border-color] duration-200 pr-2.5 pl-4 py-2.5">
+    // Transparent overlay pinned to the bottom of the screen. Messages scroll underneath it.
+    // pointer-events-none lets scrolling/taps pass through the empty gaps around the card;
+    // the card itself turns pointer events back on.
+    <div className="absolute bottom-0 inset-x-0 z-10 pointer-events-none pt-2 pb-4 md:pb-6 px-4 md:px-8 animate-in fade-in duration-200">
+      <div className="pointer-events-auto max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.08)] focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_6px_28px_rgba(0,0,0,0.12)] dark:shadow-none transition-[box-shadow,border-color] duration-200 pr-2.5 pl-4 py-2.5">
 
         {/* Input */}
         <textarea
@@ -319,11 +322,15 @@ export default function ChatScreen() {
     // when the first message is sent.
     <div className={`flex flex-col h-full w-full ${PAGE_BG} text-gray-900 dark:text-gray-100 relative overflow-hidden`}>
 
-      {/* Chat Area Container */}
+      {/* Chat Area Container.
+          In chat mode it gets large bottom padding so the last message can scroll clear of the
+          floating input; messages are visible behind the transparent input area. */}
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className={`flex-1 overflow-y-auto overflow-x-hidden min-h-0 w-full px-4 md:px-8 pb-4 custom-scrollbar ${isCentered ? "flex items-center justify-center" : ""}`}
+        className={`flex-1 overflow-y-auto overflow-x-hidden min-h-0 w-full px-4 md:px-8 custom-scrollbar ${
+          isCentered ? "flex items-center justify-center pb-4" : "pb-36"
+        }`}
       >
         <div className="w-full max-w-3xl mx-auto flex pt-6 md:pt-10 h-full">
           {isFetchingSession ? (
@@ -445,18 +452,18 @@ export default function ChatScreen() {
         </div>
       </div>
 
-      {/* Scroll to Bottom Button */}
+      {/* Scroll to Bottom Button (sits just above the floating input) */}
       {showScrollBottom && !isEmpty && !isFetchingSession && (
         <button
           onClick={() => scrollToBottom("smooth")}
           aria-label="Scroll to bottom"
-          className="absolute bottom-[90px] md:bottom-[100px] left-1/2 -translate-x-1/2 bg-white dark:bg-[#18181b] text-gray-600 dark:text-gray-300 p-2 rounded-full shadow-md border border-black/10 dark:border-white/10 z-40 hover:bg-gray-50 dark:hover:bg-white/10 transition-all animate-in fade-in zoom-in-95 duration-200"
+          className="absolute bottom-[110px] md:bottom-[120px] left-1/2 -translate-x-1/2 bg-white dark:bg-[#18181b] text-gray-600 dark:text-gray-300 p-2 rounded-full shadow-md border border-black/10 dark:border-white/10 z-40 hover:bg-gray-50 dark:hover:bg-white/10 transition-all animate-in fade-in zoom-in-95 duration-200"
         >
           <ArrowDown size={18} strokeWidth={2} />
         </button>
       )}
 
-      {/* Input Tab */}
+      {/* Input Tab (transparent overlay) */}
       <SearchTab
         input={input}
         setInput={setInput}
