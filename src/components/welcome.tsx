@@ -282,21 +282,22 @@ const Welcome = ({ sendMessage, loading }: Props) => {
             <div className="w-full max-w-3xl flex flex-col items-center mb-8 text-center animate-in fade-in duration-500">
                 <div className="flex items-center justify-center gap-3 mb-3">
                     <CircleDot size={32} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400 shrink-0" />
+                    {/* "!" forces the size over any global h1 rule */}
                     <h1
                         //style={{ fontFamily: HEADLINE_FONT }}
-                        className="text-3xl sm:text-5xl font-normal text-gray-900 dark:text-white tracking-tight"
+                        className="!text-2xl sm:!text-5xl font-normal text-gray-900 dark:text-white tracking-tight"
                     >
                         Hello, {userInfo?.last_name || 'Guest'}
                     </h1>
                 </div>
-                <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-xl">
+                <p className="text-sm sm:text-lg text-gray-600 dark:text-gray-400 max-w-xl">
                     {copy.introBefore}{subject && <strong className="font-semibold text-gray-900 dark:text-gray-200">{subject}</strong>}{copy.introAfter}
                 </p>
             </div>
 
             {/* --- Tools (large cards, shown before the chat input) --- */}
             <div className="w-full max-w-3xl mb-6">
-                <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-3">
+                <h3 className="text-[11px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-3">
                     Tools
                 </h3>
 
@@ -315,8 +316,8 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                             <FileText size={24} strokeWidth={1.75} />
                         </span>
                         <span className="min-w-0">
-                            <span className="block text-base font-semibold text-gray-900 dark:text-white">{copy.itemButton}</span>
-                            <span className="block text-sm text-gray-500 dark:text-gray-400">{copy.itemDescription}</span>
+                            <span className="block text-sm sm:text-base font-semibold text-gray-900 dark:text-white">{copy.itemButton}</span>
+                            <span className="block text-xs sm:text-sm text-gray-500 dark:text-gray-400">{copy.itemDescription}</span>
                         </span>
                     </button>
 
@@ -325,7 +326,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                         <div className="col-span-full bg-white dark:bg-[#18181b] p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-5 text-left">
 
                             <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
-                                <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+                                <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
                                     <Sparkles size={17} className="text-violet-600 dark:text-violet-400" />
                                     {copy.itemPanelTitle}
                                 </h3>
@@ -354,7 +355,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                                                 return (
                                                     <span
                                                         key={val}
-                                                        className="flex items-center gap-1.5 bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 text-gray-800 dark:text-gray-200 px-2.5 py-1 rounded-lg text-sm font-medium"
+                                                        className="flex items-center gap-1.5 bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 text-gray-800 dark:text-gray-200 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium"
                                                     >
                                                         {item?.label}
                                                         <button
@@ -397,7 +398,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                                                                 <li
                                                                     key={item.value}
                                                                     onClick={() => toggleSelection(item.value)}
-                                                                    className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-sm transition-colors ${
+                                                                    className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-xs sm:text-sm transition-colors ${
                                                                         isSelected 
                                                                         ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium' 
                                                                         : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
@@ -413,7 +414,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                                                             );
                                                         })
                                                     ) : (
-                                                        <li className="px-4 py-6 text-gray-500 text-center text-sm">No topics found</li>
+                                                        <li className="px-4 py-6 text-gray-500 text-center text-xs sm:text-sm">No topics found</li>
                                                     )}
                                                 </ul>
                                             )}
@@ -448,7 +449,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                                                                     setComplexity(item.value);
                                                                     setIsComplexityDropdownOpen(false);
                                                                 }}
-                                                                className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-sm transition-colors ${
+                                                                className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-xs sm:text-sm transition-colors ${
                                                                     isSelected 
                                                                     ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium' 
                                                                     : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
@@ -480,7 +481,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                                     <button
                                         onClick={onSendQuiz}
                                         disabled={loading}
-                                        className="w-full sm:w-auto shrink-0 h-12 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm active:scale-[0.98] transition-all whitespace-nowrap"
+                                        className="w-full sm:w-auto shrink-0 h-12 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-xs sm:text-sm active:scale-[0.98] transition-all whitespace-nowrap"
                                     >
                                         Generate
                                     </button>
@@ -501,8 +502,8 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                                 <Icon size={24} strokeWidth={1.75} />
                             </span>
                             <span className="min-w-0 flex-1">
-                                <span className="block text-base font-semibold text-gray-500 dark:text-gray-400">{label}</span>
-                                <span className="block text-sm text-gray-400 dark:text-gray-500">Coming soon</span>
+                                <span className="block text-sm sm:text-base font-semibold text-gray-500 dark:text-gray-400">{label}</span>
+                                <span className="block text-xs sm:text-sm text-gray-400 dark:text-gray-500">Coming soon</span>
                             </span>
                         </button>
                     ))}
@@ -511,10 +512,10 @@ const Welcome = ({ sendMessage, loading }: Props) => {
 
             {/* --- Ask a question (temporarily hidden) ---
             <section aria-labelledby="ask-heading" className="w-full max-w-3xl pt-8 border-t border-black/5 dark:border-white/10">
-                <h3 id="ask-heading" className="text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-1.5">
+                <h3 id="ask-heading" className="text-[11px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-1.5">
                     Ask a question
                 </h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-3">
                     Type a question or topic to chat with SomaGen. To get practice items, use Generate Item above.
                 </p>
 
@@ -563,17 +564,17 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                 <div className="max-w-2xl space-y-3">
                     <h2
                         //style={{ fontFamily: HEADLINE_FONT }}
-                        className="text-2xl sm:text-3xl font-normal text-gray-900 dark:text-white tracking-tight"
+                        className="!text-xl sm:!text-3xl font-normal text-gray-900 dark:text-white tracking-tight"
                     >
                         {copy.whyTitle}
                     </h2>
-                    <p className="text-gray-600 dark:text-gray-400 text-[15px] sm:text-base leading-relaxed">
+                    <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base leading-relaxed">
                         {copy.whyBody}
                     </p>
                 </div>
 
                 <div className="w-full mt-10">
-                    <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-4">
+                    <h3 className="text-[11px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-4">
                         SomaGen FAQs - How it works & what you can do
                     </h3>
                     <div className="w-full max-w-2xl">
@@ -584,18 +585,18 @@ const Welcome = ({ sendMessage, loading }: Props) => {
 
             {/* --- Footer --- */}
             <footer className="w-full max-w-3xl mt-12 pt-6 border-t border-black/5 dark:border-white/10 text-left">
-                <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm">
                     <a href={TERMS_URL} className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline-offset-4 hover:underline transition-colors">Terms of use</a>
                     <a href={PRIVACY_URL} className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline-offset-4 hover:underline transition-colors">Privacy notice</a>
                     <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("SomaGen Support")}`} className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline-offset-4 hover:underline transition-colors">Contact support</a>
                     <a href={SUPPORT_WHATSAPP_CHANNEL} target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline-offset-4 hover:underline transition-colors">WhatsApp channel</a>
                 </nav>
 
-                <p className="mt-4 text-xs text-gray-500 dark:text-gray-400 leading-relaxed max-w-2xl">
+                <p className="mt-4 text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 leading-relaxed max-w-2xl">
                     SomaGen is an AI study assistant. Its answers can contain mistakes, so please check important information with your teacher or textbook.
                 </p>
 
-                <div className="mt-4 flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400">
+                <div className="mt-4 flex flex-col gap-1 text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
                     <span>Powered by <span className="font-semibold text-gray-700 dark:text-gray-300">{COMPANY_NAME}</span></span>
                     <span>&copy; {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved.</span>
                 </div>
