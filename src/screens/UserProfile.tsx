@@ -100,6 +100,7 @@ const DetailRow = ({
 );
 
 // One row of the details card with a sliding toggle
+// Icon on the left; label with the toggle directly below it, left-aligned to the label text
 const ToggleRow = <T extends string>({
     icon: Icon,
     label,
@@ -117,12 +118,12 @@ const ToggleRow = <T extends string>({
     disabled?: boolean;
     last?: boolean;
 }) => (
-    <div className={`px-4 py-3.5 text-left ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}>
-        <div className="flex items-center gap-3 mb-2.5">
-            <Icon size={18} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
-            <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
+    <div className={`flex items-start gap-3 px-4 py-3.5 text-left ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}>
+        <Icon size={18} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+        <div className="flex-1 min-w-0">
+            <p className="text-xs leading-[18px] text-gray-500 dark:text-gray-400 mb-2">{label}</p>
+            <SlidingToggle options={options} value={value} onChange={onChange} disabled={disabled} />
         </div>
-        <SlidingToggle options={options} value={value} onChange={onChange} disabled={disabled} />
     </div>
 );
 
