@@ -215,7 +215,6 @@ export default function ChatScreen() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const prevMessageCount = useRef(0);
   const focusInputOnMount = useRef(false);
-  const pinnedRef = useRef(true); // true while we should keep the view glued to the bottom
 
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [downloadingIndex, setDownloadingIndex] = useState<number | null>(null);
@@ -239,7 +238,6 @@ export default function ChatScreen() {
       const behavior: ScrollBehavior = prevMessageCount.current === 0 ? "auto" : "smooth";
       requestAnimationFrame(() => scrollToBottom(behavior));
     }
-    if (messages.length > prevMessageCount.current) pinnedRef.current = true;
     prevMessageCount.current = messages.length;
   }, [messages]);
 
@@ -247,19 +245,6 @@ export default function ChatScreen() {
   useEffect(() => {
     if (loading || isError) requestAnimationFrame(() => scrollToBottom("smooth"));
   }, [loading, isError]);
-
-  // The input overlay grows when the limit card appears (or the textarea expands). A smooth
-  // scroll that started before that has an outdated target and stops short, leaving the last
-  // reply's buttons behind the overlay. Jump straight to the new bottom (this also cancels the
-  // in-flight smooth scroll) if we're pinned.
-  useEffect(() => {
-    if (inputHeight === 0 || !pinnedRef.current) return;
-    const id = requestAnimationFrame(() => {
-      const el = scrollContainerRef.current;
-      if (el) el.scrollTop = el.scrollHeight;
-    });
-    return () => cancelAnimationFrame(id);
-  }, [inputHeight]);
 
   // HANDLE COPY
   const handleCopy = async (text: string, index: number) => {
@@ -297,16 +282,7 @@ export default function ChatScreen() {
     if (!scrollContainerRef.current) return;
     const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
     const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
-    if (isNearBottom) pinnedRef.current = true;
     setShowScrollBottom(!isNearBottom);
-  };
-
-  // Only a real user gesture (wheel/touch) unpins. Scroll events fired by our own smooth
-  // scrolling must not, or the pin is lost mid-animation.
-  const handleUserScroll = () => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-    pinnedRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 100;
   };
 
   useEffect(() => {
@@ -426,8 +402,6 @@ export default function ChatScreen() {
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        onWheel={handleUserScroll}
-        onTouchMove={handleUserScroll}
         className={`flex-1 overflow-y-auto overflow-x-hidden min-h-0 w-full px-4 md:px-8 custom-scrollbar ${
           isCentered ? "flex items-center justify-center pb-4" : ""
         }`}
@@ -580,4 +554,3 @@ export default function ChatScreen() {
     </div>
   );
 }
-//revert 
