@@ -215,6 +215,7 @@ export default function ChatScreen() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const prevMessageCount = useRef(0);
   const focusInputOnMount = useRef(false);
+  const nearBottomRef = useRef(true); // was the user at the bottom before the overlay changed size?
 
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [downloadingIndex, setDownloadingIndex] = useState<number | null>(null);
@@ -245,6 +246,15 @@ export default function ChatScreen() {
   useEffect(() => {
     if (loading || isError) requestAnimationFrame(() => scrollToBottom("smooth"));
   }, [loading, isError]);
+
+  // The input overlay grows when the limit card appears (or the textarea expands). The list's
+  // bottom padding grows with it, but the scroll position doesn't move, so the last message's
+  // action buttons end up hidden behind the overlay. Re-pin to the bottom if the user was there.
+  useEffect(() => {
+    if (inputHeight > 0 && nearBottomRef.current) {
+      requestAnimationFrame(() => scrollToBottom("auto"));
+    }
+  }, [inputHeight]);
 
   // HANDLE COPY
   const handleCopy = async (text: string, index: number) => {
@@ -282,6 +292,7 @@ export default function ChatScreen() {
     if (!scrollContainerRef.current) return;
     const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
     const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
+    nearBottomRef.current = isNearBottom;
     setShowScrollBottom(!isNearBottom);
   };
 
