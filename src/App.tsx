@@ -24,7 +24,10 @@ export default function AppNavigator() {
                 {!bootDone ? (
                     <SplashScreen onFinish={() => setBootDone(true)} duration={1500} />
                 ) : !subject ? (
-                    <Subjects />
+                    // Bounded height so Subjects can scroll internally instead of being clipped.
+                    <div className="h-screen">
+                        <Subjects />
+                    </div>
                 ) : (
                     <Routes>
                         <Route path="/subscription" element={<PaymentScreen />} />
