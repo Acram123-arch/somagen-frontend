@@ -48,14 +48,14 @@ const data = [
     {
         image: EconP1,
         subject: 'economics_p1',
-        label: 'Economics P1',
+        label: 'Economics 1',
         description: 'Master demand, supply and market structures, with worked examples and exam-style questions.',
         id: 5
     },
     {
         image: EconP2,
         subject: 'economics_p2',
-        label: 'Economics P2',
+        label: 'Economics 2',
         description: 'Explore national income, trade and policy, with data-response practice and clear explanations.',
         id: 6
     }
