@@ -90,7 +90,7 @@ const bannerCopy = {
 //   card bg        #FFFFFF / dark #30302E
 //   text           #141413 / dark #FAF9F5
 //   muted text     #73726C / dark #A8A69E
-//   badge          violet-900 on violet-100
+//   badge          #141413 on #F0EEE6, clay #D97757 on hover
 //const serif = "font-['Tiempos_Headline','Tiempos_Text',ui-serif,Georgia,Cambria,'Times_New_Roman',serif]";
 
 const Subjects = () => {
@@ -120,8 +120,8 @@ const Subjects = () => {
             <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* Greeting banner: card, left aligned */}
-                <section className="mt-6 mb-10 sm:mt-10 sm:mb-14">
-                    <div className="relative overflow-hidden rounded-[28px] bg-white dark:bg-[#30302E] border border-black/5 dark:border-white/10 shadow-sm px-6 py-8 sm:px-12 sm:py-14">
+                <section className="mt-4 mb-8 sm:mt-6 sm:mb-10">
+                    <div className="relative overflow-hidden rounded-[28px] bg-white dark:bg-[#30302E] border border-black/5 dark:border-white/10 shadow-sm px-6 py-6 sm:px-10 sm:py-8">
                         {/* Soft decorative glows */}
                         <div
                             aria-hidden="true"
@@ -133,13 +133,9 @@ const Subjects = () => {
                         />
 
                         <div className="relative max-w-2xl text-left">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-900 dark:text-violet-200 px-3 py-1 text-xs sm:text-sm font-medium">
-                                <CircleDot className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />
-                                {role === 'TEACHER' ? 'For teachers' : role === 'STUDENT' ? 'For students' : 'Learning & teaching'}
-                            </span>
 
                             {/* "!" forces the size over any global h1 rule */}
-                            <h1 className="mt-4 !text-3xl sm:!text-5xl font-normal tracking-tight leading-tight">
+                            <h1 className="!text-3xl sm:!text-5xl font-normal tracking-tight leading-tight">
                                 {banner.heading}
                             </h1>
 
@@ -170,7 +166,7 @@ const Subjects = () => {
                                 />
                                 <span
                                     aria-hidden="true"
-                                    className="absolute top-2 right-2 w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-violet-900 bg-violet-100/90 flex items-center justify-center text-violet-900 group-hover:bg-violet-900 group-hover:text-white transition-colors"
+                                    className="absolute top-2 right-2 w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-[#E8E6DC] bg-[#F0EEE6] shadow-sm flex items-center justify-center text-[#141413] group-hover:bg-[#D97757] group-hover:border-[#D97757] group-hover:text-white transition-colors"
                                 >
                                     <ArrowUpRight
                                         className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
