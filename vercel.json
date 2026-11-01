@@ -1,8 +1,13 @@
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/" }],
+  "headers": [
     {
-    "rewrites": [
-        {
-        "source": "/(.*)",
-        "destination": "/"
-        }
-    ]
+      "source": "/version.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+    },
+    {
+      "source": "/",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     }
+  ]
+}
