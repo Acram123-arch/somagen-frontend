@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useChatStore } from './state';
 // Square and ArrowUp removed: only the hidden "Ask a question" section used them.
 // Add them back to this import when you restore that section.
-import { FileText, Loader2, X, Search, Sparkles, ChevronDown, CircleDot, Check, BookOpen, Layers, CalendarDays } from 'lucide-react';
+import { FileText, Loader2, X, Search, Sparkles, ChevronDown, CircleDot, Check, BookOpen, Layers, CalendarDays, ClipboardList } from 'lucide-react';
 import AuthGate from "../components/authSheet";
 import { useAuthStore, useTopicStore } from './state';
 import FAQ from './faqs';
@@ -41,10 +41,12 @@ const upcomingToolsByRole: Record<'STUDENT' | 'TEACHER' | 'DEFAULT', { id: strin
         { id: 'study-planner', label: 'Study Planner', icon: CalendarDays },
     ],
     TEACHER: [
+        { id: 'lesson-plan', label: 'Lesson Plan', icon: ClipboardList },
         { id: 'generate-exam', label: 'Generate Exam', icon: BookOpen },
         { id: 'scheme', label: 'Scheme of Work', icon: Layers },
     ],
     DEFAULT: [
+        { id: 'lesson-plan', label: 'Lesson Plan', icon: ClipboardList },
         { id: 'generate-exam', label: 'Generate Exam', icon: BookOpen },
         { id: 'scheme', label: 'Scheme of Work', icon: Layers },
         { id: 'study-planner', label: 'Study Planner', icon: CalendarDays },
