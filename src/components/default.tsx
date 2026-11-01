@@ -119,30 +119,16 @@ const Subjects = () => {
 
             <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
-                {/* Greeting banner: card, left aligned */}
-                <section className="mt-4 mb-8 sm:mt-6 sm:mb-10">
-                    <div className="relative overflow-hidden rounded-[28px] bg-white dark:bg-[#30302E] border border-black/5 dark:border-white/10 shadow-sm px-6 py-6 sm:px-10 sm:py-8">
-                        {/* Soft decorative glows */}
-                        <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-violet-200/60 dark:bg-violet-500/15 blur-3xl"
-                        />
-                        <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -bottom-32 right-1/4 w-64 h-64 rounded-full bg-violet-100/70 dark:bg-violet-400/10 blur-3xl"
-                        />
-
-                        <div className="relative max-w-2xl text-left">
-
-                            {/* "!" forces the size over any global h1 rule */}
-                            <h1 className="!text-3xl sm:!text-5xl font-normal tracking-tight leading-tight">
-                                {banner.heading}
-                            </h1>
-
-                            <p className="mt-4 text-sm sm:text-lg leading-relaxed text-[#73726C] dark:text-[#A8A69E]">
-                                {banner.body}
-                            </p>
-                        </div>
+                {/* Greeting banner: flat Claude-style card, left aligned */}
+                <section className="mt-3 mb-6 sm:mt-4 sm:mb-8">
+                    <div className="rounded-2xl bg-[#F0EEE6] dark:bg-[#30302E] border border-[#E8E6DC] dark:border-white/10 px-5 py-5 sm:px-8 sm:py-7">
+                        {/* "!" forces size and spacing over any global h1/p rules */}
+                        <h1 className="!m-0 !text-[28px] sm:!text-4xl font-normal tracking-tight !leading-tight font-['Tiempos_Headline','Tiempos_Text',ui-serif,Georgia,Cambria,'Times_New_Roman',serif]">
+                            {banner.heading}
+                        </h1>
+                        <p className="!mt-2 !mb-0 max-w-2xl text-sm sm:text-base leading-relaxed text-[#73726C] dark:text-[#A8A69E]">
+                            {banner.body}
+                        </p>
                     </div>
                 </section>
 
