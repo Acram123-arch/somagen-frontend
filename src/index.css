@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -59,7 +61,7 @@ html, #root {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  height:100%;
+  height: 100%;
 }
 
 body {
@@ -108,4 +110,20 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+/* ---------- Update banner ---------- */
+@keyframes update-banner-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.update-banner-in {
+  text-align: left; /* #root centers text; undo it for the banner */
+  letter-spacing: normal;
+  animation: update-banner-in 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .update-banner-in { animation: none; }
 }
