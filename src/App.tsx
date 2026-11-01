@@ -24,8 +24,9 @@ export default function AppNavigator() {
                 {!bootDone ? (
                     <SplashScreen onFinish={() => setBootDone(true)} duration={1500} />
                 ) : !subject ? (
-                    // Bounded height so Subjects can scroll internally instead of being clipped.
-                    <div className="h-screen">
+                    // Pinned to the viewport so global CSS (#root padding, body flex, etc.)
+                    // can't offset the scroll container and push its bottom off-screen.
+                    <div className="fixed inset-0">
                         <Subjects />
                     </div>
                 ) : (
