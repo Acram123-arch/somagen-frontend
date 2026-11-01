@@ -77,7 +77,7 @@ const bannerCopy = {
     },
     TEACHER: {
         heading: 'Teach faster.',
-        body: 'Generate lesson notes, practice questions and assessments for your class in minutes. Pick a subject to begin.'
+        body: 'Generate lesson plans,schemes, practice questions and assessments for your class in minutes. Pick a subject to begin.'
     },
     DEFAULT: {
         heading: 'Learn smarter. Teach faster.',
