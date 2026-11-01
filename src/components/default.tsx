@@ -4,6 +4,8 @@ import Chem from '../assets/chemistry.png';
 import Bio from '../assets/biology.png';
 import MathsImg from '../assets/mathematics.png';
 import Stats from '../assets/statistics.png';
+import EconP1 from '../assets/econ_p1.png';
+import EconP2 from '../assets/econ_p2.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
 
 // `subject` is the value sent to the chat store; `label` is what the user sees.
@@ -42,6 +44,20 @@ const data = [
         label: 'Mathematics P2',
         description: 'From probability to hypothesis testing, with worked examples and practice problems.',
         id: 4
+    },
+    {
+        image: EconP1,
+        subject: 'economics_p1',
+        label: 'Economics P1',
+        description: 'Master demand, supply and market structures, with worked examples and exam-style questions.',
+        id: 5
+    },
+    {
+        image: EconP2,
+        subject: 'economics_p2',
+        label: 'Economics P2',
+        description: 'Explore national income, trade and policy, with data-response practice and clear explanations.',
+        id: 6
     }
 ];
 
@@ -64,7 +80,6 @@ const bannerCopy = {
 // Claude-style tokens (Tailwind arbitrary values):
 //   page bg        #FAF9F5 / dark #262624
 //   card bg        #FFFFFF / dark #30302E
-//   image well     #F0EEE6 / dark #262624
 //   border         #E8E6DC / dark #3E3E3B  (hover: #D1CFC5 / #55554F)
 //   text           #141413 / dark #FAF9F5
 //   muted text     #73726C / dark #A8A69E
@@ -108,8 +123,8 @@ const Subjects = () => {
                     </p>
                 </section>
 
-                {/* Subjects grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                {/* Subjects grid: 2 columns on mobile, 4 on large screens */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                     {data.map((item) => (
                         <button
                             key={item.id}
@@ -117,9 +132,9 @@ const Subjects = () => {
                                 setSubject(item.subject);
                                 reset();
                             }}
-                            className="group flex flex-col text-left bg-white dark:bg-[#30302E] rounded-2xl border border-[#E8E6DC] dark:border-[#3E3E3B] p-3 hover:border-[#D1CFC5] dark:hover:border-[#55554F] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757]/60"
+                            className="group flex flex-col text-left bg-white dark:bg-[#30302E] rounded-2xl border border-[#E8E6DC] dark:border-[#3E3E3B] p-2 sm:p-3 hover:border-[#D1CFC5] dark:hover:border-[#55554F] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757]/60"
                         >
-                            <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#F0EEE6] dark:bg-[#262624] flex items-center justify-center">
+                            <div className="w-full aspect-[4/3] rounded-xl overflow-hidden flex items-center justify-center">
                                 <img
                                     src={item.image}
                                     alt={item.label}
@@ -127,13 +142,13 @@ const Subjects = () => {
                                 />
                             </div>
 
-                            <div className="px-2 pt-4 pb-2 flex-1">
-                                <div className="flex items-center justify-between gap-3">
-                                    <h3 className="!text-lg sm:!text-xl font-semibold">
+                            <div className="px-1 sm:px-2 pt-3 sm:pt-4 pb-2 flex-1">
+                                <div className="flex items-center justify-between gap-2 sm:gap-3">
+                                    <h3 className="!text-base sm:!text-xl font-semibold">
                                         {item.label}
                                     </h3>
                                     <ArrowUpRight
-                                        className="w-4 h-4 text-[#73726C] dark:text-[#A8A69E] group-hover:text-[#C6613F] dark:group-hover:text-[#D97757] transition-colors"
+                                        className="w-4 h-4 shrink-0 text-[#73726C] dark:text-[#A8A69E] group-hover:text-[#C6613F] dark:group-hover:text-[#D97757] transition-colors"
                                         aria-hidden="true"
                                     />
                                 </div>
