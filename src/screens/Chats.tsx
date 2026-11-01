@@ -88,13 +88,14 @@ const Chats = () => {
 
                 {/* Title */}
                 <div className="mb-6">
+                    {/* "!" forces the size over any global h1 rule */}
                     <h1
                         //style={{ fontFamily: HEADLINE_FONT }}
-                        className="text-2xl md:text-4xl font-normal text-gray-900 dark:text-white tracking-tight"
+                        className="!text-xl md:!text-4xl font-normal text-gray-900 dark:text-white tracking-tight"
                     >
                         Chats
                     </h1>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5">
+                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1.5">
                         {isOnline && !isInitialLoading && sessions.length > 0
                             ? `${sessions.length} ${sessions.length === 1 ? 'conversation' : 'conversations'}`
                             : 'Access and manage your previous conversations.'}
@@ -119,7 +120,7 @@ const Chats = () => {
                             {/* Title */}
                             <div className="flex items-center gap-3 flex-1 min-w-0">
                                 <MessageSquare size={18} strokeWidth={1.75} className="text-gray-400 dark:text-gray-500 shrink-0" />
-                                <span className="text-gray-900 dark:text-gray-100 font-medium text-[15px] truncate">
+                                <span className="text-gray-900 dark:text-gray-100 font-medium text-sm sm:text-[15px] truncate">
                                     {item.title || "New Conversation"}
                                 </span>
                             </div>
@@ -153,7 +154,7 @@ const Chats = () => {
                                                 setSessionToDelete(item.id);
                                                 setActiveChatId(null);
                                             }}
-                                            className="w-full flex items-center justify-start gap-3 h-9 px-3 rounded-lg text-sm text-left text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                                            className="w-full flex items-center justify-start gap-3 h-9 px-3 rounded-lg text-xs sm:text-sm text-left text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
                                         >
                                             <Trash2 size={16} strokeWidth={1.75} />
                                             <span>Delete chat</span>
@@ -168,7 +169,7 @@ const Chats = () => {
                     {isOnline && isInitialLoading && (
                         <div className="flex flex-col items-center justify-center py-20 gap-3">
                             <Loader2 size={28} className="animate-spin text-violet-600 dark:text-violet-400" />
-                            <p className="text-gray-500 dark:text-gray-400 text-sm">Loading conversations...</p>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm">Loading conversations...</p>
                         </div>
                     )}
 
@@ -176,8 +177,8 @@ const Chats = () => {
                     {!isOnline && (
                         <div className="flex flex-col items-center justify-center py-20 gap-2 text-center px-4">
                             <WifiOff size={28} strokeWidth={1.75} className="text-gray-400 mb-1" />
-                            <h3 className="text-gray-900 dark:text-white font-semibold">You are offline</h3>
-                            <p className="text-gray-500 dark:text-gray-400 text-sm max-w-sm">Please check your internet connection to view or manage your conversations.</p>
+                            <h3 className="text-gray-900 dark:text-white font-semibold !text-sm sm:!text-base">You are offline</h3>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm max-w-sm">Please check your internet connection to view or manage your conversations.</p>
                         </div>
                     )}
 
@@ -185,8 +186,8 @@ const Chats = () => {
                     {isOnline && !isInitialLoading && sessions.length === 0 && (
                         <div className="flex flex-col items-center justify-center py-20 gap-2 text-center px-4">
                             <MessageSquare size={28} strokeWidth={1.75} className="text-gray-400 mb-1" />
-                            <h3 className="text-gray-900 dark:text-white font-semibold">No conversations yet</h3>
-                            <p className="text-gray-500 dark:text-gray-400 text-sm max-w-sm">Your saved chats will show up here. Start a new conversation!</p>
+                            <h3 className="text-gray-900 dark:text-white font-semibold !text-sm sm:!text-base">No conversations yet</h3>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm max-w-sm">Your saved chats will show up here. Start a new conversation!</p>
                         </div>
                     )}
                 </div>
@@ -204,8 +205,8 @@ const Chats = () => {
                         className="bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl shadow-xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200 text-left"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Delete chat?</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                        <h3 className="!text-base sm:!text-lg font-semibold text-gray-900 dark:text-white mb-2">Delete chat?</h3>
+                        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                             This conversation will be permanently deleted. You won't be able to recover it later.
                         </p>
 
@@ -213,14 +214,14 @@ const Chats = () => {
                             <button
                                 disabled={isDeleting}
                                 onClick={() => setSessionToDelete(null)}
-                                className="h-10 px-4 text-sm font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
+                                className="h-10 px-4 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
                             >
                                 Cancel
                             </button>
                             <button
                                 disabled={isDeleting}
                                 onClick={confirmDelete}
-                                className="flex items-center justify-center gap-2 h-10 px-4 text-sm font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-50 min-w-[96px]"
+                                className="flex items-center justify-center gap-2 h-10 px-4 text-xs sm:text-sm font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-50 min-w-[96px]"
                             >
                                 {isDeleting ? (
                                     <>
