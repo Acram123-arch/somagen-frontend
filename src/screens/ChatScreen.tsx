@@ -38,13 +38,10 @@ const SearchTab = ({
   isFetchingSession,
   focusOnMountRef,
   onHeightChange,
+  limitReached,
   onNewChat,
 }: any) => {
   const { user } = useAuthStore();
-  // Computed here so the input bar owns its own disabled state
-  const limitReached = useChatStore(
-    (s) => s.messages.filter((m) => m.role === "agent").length >= MAX_AI_MESSAGES
-  );
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -122,9 +119,9 @@ const SearchTab = ({
     // pointer-events-none lets scrolling/taps pass through the empty gaps around the card;
     // the card itself turns pointer events back on.
     <div ref={barRef} className="absolute bottom-0 inset-x-0 z-10 pointer-events-none pt-2 pb-4 md:pb-6 px-4 md:px-8 animate-in fade-in duration-200">
-      {/* Limit notice: sits right above the (now disabled) input */}
+      {/* Limit notice: replaces the input once the limit is reached */}
       {limitReached && (
-        <div className="pointer-events-auto max-w-3xl mx-auto mb-2 flex items-center justify-between gap-3 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-none px-4 py-3 animate-in fade-in slide-in-from-bottom-1 duration-200">
+        <div className="pointer-events-auto max-w-3xl mx-auto flex items-center justify-between gap-3 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-none px-4 py-3 animate-in fade-in slide-in-from-bottom-1 duration-200">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
               This conversation has reached its limit
@@ -142,45 +139,43 @@ const SearchTab = ({
         </div>
       )}
 
-      <div
-        className={`pointer-events-auto max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-none transition-[box-shadow,border-color,opacity] duration-200 pr-2.5 pl-4 py-2.5 ${
-          limitReached
-            ? "opacity-60"
-            : "focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_6px_28px_rgba(0,0,0,0.12)]"
-        }`}
-      >
-        {/* Input */}
-        <textarea
-          ref={textareaRef}
-          value={input}
-          onChange={handleInput}
-          onFocus={handleFocus}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              onSend();
-            }
-          }}
-          disabled={limitReached}
-          placeholder={limitReached ? "Start a new chat to continue" : "Reply to SomaGen..."}
-          className="flex-1 bg-transparent max-h-[200px] min-h-[40px] py-2.5 outline-none text-gray-900 dark:text-gray-100 resize-none custom-scrollbar text-[16px] leading-relaxed placeholder-gray-400 dark:placeholder-gray-500 disabled:cursor-not-allowed"
-          rows={1}
-        />
-
-        {/* Send Button */}
-        <button
-          disabled={!input.trim() || limitReached}
-          onClick={onSend}
-          aria-label="Send message"
-          className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 mb-0.5 ${
-            input.trim() && !limitReached
-              ? "bg-violet-600 hover:bg-violet-700 text-white active:scale-95"
-              : "bg-violet-600/25 dark:bg-violet-500/25 text-white/80 cursor-not-allowed"
-          }`}
+      {/* Input is hidden entirely once the limit is reached */}
+      {!limitReached && (
+        <div
+          className="pointer-events-auto max-w-3xl mx-auto relative flex items-end gap-2 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.08)] focus-within:border-black/20 dark:focus-within:border-white/20 focus-within:shadow-[0_6px_28px_rgba(0,0,0,0.12)] dark:shadow-none transition-[box-shadow,border-color] duration-200 pr-2.5 pl-4 py-2.5"
         >
-          {loading ? <Square size={14} fill="currentColor" strokeWidth={3} className="animate-pulse" /> : <ArrowUp size={20} strokeWidth={2.5} />}
-        </button>
-      </div>
+          {/* Input */}
+          <textarea
+            ref={textareaRef}
+            value={input}
+            onChange={handleInput}
+            onFocus={handleFocus}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                onSend();
+              }
+            }}
+            placeholder="Reply to SomaGen..."
+            className="flex-1 bg-transparent max-h-[200px] min-h-[40px] py-2.5 outline-none text-gray-900 dark:text-gray-100 resize-none custom-scrollbar text-[16px] leading-relaxed placeholder-gray-400 dark:placeholder-gray-500"
+            rows={1}
+          />
+
+          {/* Send Button */}
+          <button
+            disabled={!input.trim()}
+            onClick={onSend}
+            aria-label="Send message"
+            className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 mb-0.5 ${
+              input.trim()
+                ? "bg-violet-600 hover:bg-violet-700 text-white active:scale-95"
+                : "bg-violet-600/25 dark:bg-violet-500/25 text-white/80 cursor-not-allowed"
+            }`}
+          >
+            {loading ? <Square size={14} fill="currentColor" strokeWidth={3} className="animate-pulse" /> : <ArrowUp size={20} strokeWidth={2.5} />}
+          </button>
+        </div>
+      )}
 
       <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
     </div>
@@ -209,6 +204,10 @@ export default function ChatScreen() {
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [inputHeight, setInputHeight] = useState(0); // live height of the floating input overlay
   const isPaid = PAID_STATUSES.includes(String(userInfo?.subscription_status ?? "").toUpperCase());
+
+  // Once the conversation has MAX_AI_MESSAGES agent replies, the input is disabled and a "New chat" notice shows
+  const limitReached =
+    messages.filter((m) => m.role === "agent").length >= MAX_AI_MESSAGES;
 
   const { user } = useAuthStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -304,8 +303,8 @@ export default function ChatScreen() {
   // It's needed because setInput() is async: calling setInput(x) and then sendMessage()
   // would still send the OLD input from this render.
   const sendMessage = async (override?: string) => {
-    // Ignore double-sends while a request is already running
-    if (loading) return;
+    // Ignore double-sends while a request is already running, or once the chat is full
+    if (loading || limitReached) return;
 
     // typeof check: if this is ever wired straight to onClick, the click event
     // must not be mistaken for message text
@@ -539,7 +538,7 @@ export default function ChatScreen() {
         </button>
       )}
 
-      {/* Input Tab (transparent overlay). Owns the limit notice and disables itself at the cap. */}
+      {/* Input Tab (transparent overlay). Shows the limit notice and disables itself at the cap. */}
       <SearchTab
         input={input}
         setInput={setInput}
@@ -549,6 +548,7 @@ export default function ChatScreen() {
         isFetchingSession={isFetchingSession}
         focusOnMountRef={focusInputOnMount}
         onHeightChange={setInputHeight}
+        limitReached={limitReached}
         onNewChat={handleNewChat}
       />
     </div>
