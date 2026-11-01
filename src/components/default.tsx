@@ -119,15 +119,35 @@ const Subjects = () => {
 
             <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
-                {/* Greeting: centered, serif, no card chrome */}
-                <section className="text-center max-w-2xl mx-auto pt-10 pb-12 sm:pt-14 sm:pb-16">
-                    {/* "!" forces the size over any global h1 rule */}
-                    <h1 className="!text-3xl sm:!text-5xl font-normal tracking-tight leading-tight">
-                        {banner.heading}
-                    </h1>
-                    <p className="mt-4 text-sm sm:text-lg leading-relaxed text-[#73726C] dark:text-[#A8A69E]">
-                        {banner.body}
-                    </p>
+                {/* Greeting banner: card, left aligned */}
+                <section className="mt-6 mb-10 sm:mt-10 sm:mb-14">
+                    <div className="relative overflow-hidden rounded-[28px] bg-white dark:bg-[#30302E] border border-black/5 dark:border-white/10 shadow-sm px-6 py-8 sm:px-12 sm:py-14">
+                        {/* Soft decorative glows */}
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-violet-200/60 dark:bg-violet-500/15 blur-3xl"
+                        />
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -bottom-32 right-1/4 w-64 h-64 rounded-full bg-violet-100/70 dark:bg-violet-400/10 blur-3xl"
+                        />
+
+                        <div className="relative max-w-2xl text-left">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-900 dark:text-violet-200 px-3 py-1 text-xs sm:text-sm font-medium">
+                                <CircleDot className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />
+                                {role === 'TEACHER' ? 'For teachers' : role === 'STUDENT' ? 'For students' : 'Learning & teaching'}
+                            </span>
+
+                            {/* "!" forces the size over any global h1 rule */}
+                            <h1 className="mt-4 !text-3xl sm:!text-5xl font-normal tracking-tight leading-tight">
+                                {banner.heading}
+                            </h1>
+
+                            <p className="mt-4 text-sm sm:text-lg leading-relaxed text-[#73726C] dark:text-[#A8A69E]">
+                                {banner.body}
+                            </p>
+                        </div>
+                    </div>
                 </section>
 
                 {/* Subjects grid: 2 columns on mobile, 4 on large screens */}
