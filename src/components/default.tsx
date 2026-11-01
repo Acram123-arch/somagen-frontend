@@ -9,11 +9,13 @@ import EconP2 from '../assets/econ_p2.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
 
 // `subject` is the value sent to the chat store; `label` is what the user sees.
+// `short` is the one-line subtitle shown on mobile; `description` shows from `sm` up.
 const data = [
     {
         image: Phy,
         subject: 'Physics',
         label: 'Physics',
+        short: 'Motion, energy & electricity',
         description: 'Understand motion, energy and electricity, solve problems, and generate practice questions.',
         id: 0
     },
@@ -21,6 +23,7 @@ const data = [
         image: Chem,
         subject: 'Chemistry',
         label: 'Chemistry',
+        short: 'Reactions & structures',
         description: 'Work through reactions and molecular structures, check your answers, or prepare exam-style questions.',
         id: 1
     },
@@ -28,6 +31,7 @@ const data = [
         image: Bio,
         subject: 'Biology',
         label: 'Biology',
+        short: 'Ecosystems to anatomy',
         description: 'Explain key concepts, from ecosystems to anatomy, and test your knowledge.',
         id: 2
     },
@@ -35,6 +39,7 @@ const data = [
         image: MathsImg,
         subject: 'Mathematics',
         label: 'Mathematics P1',
+        short: 'Algebra to calculus',
         description: 'Step-by-step solutions from algebra to calculus, plus worksheets and revision sets.',
         id: 3
     },
@@ -42,6 +47,7 @@ const data = [
         image: Stats,
         subject: 'Mathematics_2',
         label: 'Mathematics P2',
+        short: 'Probability & statistics',
         description: 'From probability to hypothesis testing, with worked examples and practice problems.',
         id: 4
     },
@@ -49,6 +55,7 @@ const data = [
         image: EconP1,
         subject: 'economics_1',
         label: 'Economics P1',
+        short: 'Demand, supply & markets',
         description: 'Master demand, supply and market structures, with worked examples and exam-style questions.',
         id: 5
     },
@@ -56,6 +63,7 @@ const data = [
         image: EconP2,
         subject: 'economics_2',
         label: 'Economics P2',
+        short: 'Income, trade & policy',
         description: 'Explore national income, trade and policy, with data-response practice and clear explanations.',
         id: 6
     }
@@ -80,10 +88,9 @@ const bannerCopy = {
 // Claude-style tokens (Tailwind arbitrary values):
 //   page bg        #FAF9F5 / dark #262624
 //   card bg        #FFFFFF / dark #30302E
-//   border         #E8E6DC / dark #3E3E3B  (hover: #D1CFC5 / #55554F)
 //   text           #141413 / dark #FAF9F5
 //   muted text     #73726C / dark #A8A69E
-//   accent         #D97757 (hover/ring #C6613F)
+//   badge          violet-900 on violet-100
 //const serif = "font-['Tiempos_Headline','Tiempos_Text',ui-serif,Georgia,Cambria,'Times_New_Roman',serif]";
 
 const Subjects = () => {
@@ -132,27 +139,39 @@ const Subjects = () => {
                                 setSubject(item.subject);
                                 reset();
                             }}
-                            className="group flex flex-col text-left bg-white dark:bg-[#30302E] rounded-2xl border border-[#E8E6DC] dark:border-[#3E3E3B] p-2 sm:p-3 hover:border-[#D1CFC5] dark:hover:border-[#55554F] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757]/60"
+                            className="group relative flex flex-col text-left bg-white dark:bg-[#30302E] rounded-[28px] p-2 sm:p-3 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60"
                         >
-                            <div className="w-full aspect-[4/3] rounded-xl overflow-hidden flex items-center justify-center">
+                            {/* Image with arrow badge */}
+                            <div className="relative w-full aspect-[16/10] rounded-[20px] overflow-hidden">
                                 <img
                                     src={item.image}
                                     alt={item.label}
-                                    className="w-[88%] h-[88%] object-cover rounded-lg group-hover:scale-105 transition-transform duration-300"
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                 />
+                                <span
+                                    aria-hidden="true"
+                                    className="absolute top-2 right-2 w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-violet-900 bg-violet-100/90 flex items-center justify-center text-violet-900 group-hover:bg-violet-900 group-hover:text-white transition-colors"
+                                >
+                                    <ArrowUpRight
+                                        className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                                        strokeWidth={2.5}
+                                    />
+                                </span>
                             </div>
 
-                            <div className="px-1 sm:px-2 pt-3 sm:pt-4 pb-2 flex-1">
-                                <div className="flex items-center justify-between gap-2 sm:gap-3">
-                                    <h3 className="!text-base sm:!text-xl font-semibold">
-                                        {item.label}
-                                    </h3>
-                                    <ArrowUpRight
-                                        className="w-4 h-4 shrink-0 text-[#73726C] dark:text-[#A8A69E] group-hover:text-[#C6613F] dark:group-hover:text-[#D97757] transition-colors"
-                                        aria-hidden="true"
-                                    />
-                                </div>
-                                <p className="mt-1.5 text-xs sm:text-sm text-[#73726C] dark:text-[#A8A69E] line-clamp-3 leading-relaxed">
+                            {/* Text */}
+                            <div className="px-2 pt-3 pb-3 flex-1">
+                                <h3 className="!text-base sm:!text-xl font-bold leading-snug">
+                                    {item.label}
+                                </h3>
+
+                                {/* Mobile: one short line */}
+                                <p className="mt-1 text-xs text-[#73726C] dark:text-[#A8A69E] sm:hidden">
+                                    {item.short}
+                                </p>
+
+                                {/* Tablet/desktop: full description */}
+                                <p className="hidden sm:block mt-1.5 text-sm text-[#73726C] dark:text-[#A8A69E] line-clamp-3 leading-relaxed">
                                     {item.description}
                                 </p>
                             </div>
