@@ -11,7 +11,8 @@ import UserProfile from './screens/UserProfile';
 import PaymentScreen from './screens/subscriptions/SubscriptionPlan';
 import PaymentPage from './screens/subscriptions/PaymentScreen';
 import PaymentCallback from './components/PaymentCallback';
-import {TermsOfUse,PrivacyNotice} from './screens/pages/LegalPages'
+import { TermsOfUse, PrivacyNotice } from './screens/pages/LegalPages';
+import UpdateBanner from './components/UpdateBanner';
 
 export default function AppNavigator() {
     const { subject } = useChatStore();
@@ -20,25 +21,26 @@ export default function AppNavigator() {
     return (
         <div className='m-0 p-0 min-h-screen w-full overflow-hidden'>
             <BrowserRouter>
-                {/* Handle conditional UI inside the Router so the URL stays preserved */}
                 {!bootDone ? (
                     <SplashScreen onFinish={() => setBootDone(true)} duration={1500} />
                 ) : !subject ? (
-                    <Subjects /> 
+                    <Subjects />
                 ) : (
                     <Routes>
                         <Route path="/subscription" element={<PaymentScreen />} />
                         <Route path="/subscription/payment" element={<PaymentPage />} />
-                        <Route path='/subscription/payment/result' element={<PaymentCallback />} />
+                        <Route path="/subscription/payment/result" element={<PaymentCallback />} />
                         <Route element={<DrawerLayout />}>
                             <Route path="/" element={<ChatScreen />} />
                             <Route path="/chats" element={<Chats />} />
                             <Route path="/user" element={<UserProfile />} />
                         </Route>
-                        <Route path="/terms" element={<TermsOfUse/>}/>
-                        <Route path='/privacy' element={<PrivacyNotice/>} />
+                        <Route path="/terms" element={<TermsOfUse />} />
+                        <Route path="/privacy" element={<PrivacyNotice />} />
                     </Routes>
                 )}
+
+                {bootDone && <UpdateBanner />}
             </BrowserRouter>
         </div>
     );
