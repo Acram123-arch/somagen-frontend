@@ -328,7 +328,7 @@ const UserProfile = () => {
                 {/* Account details */}
                 <div className="space-y-2">
                     <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 px-1">
-                        Account details
+                        Account Details
                     </h3>
 
                     <div className="bg-white dark:bg-[#18181b] rounded-xl border border-black/10 dark:border-white/10 overflow-hidden">
@@ -387,7 +387,7 @@ const UserProfile = () => {
                 {/* User actions */}
                 <div className="space-y-2">
                     <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 px-1">
-                        User actions
+                        User Actions
                     </h3>
 
                     <div className="bg-white dark:bg-[#18181b] rounded-xl border border-black/10 dark:border-white/10 overflow-hidden">
