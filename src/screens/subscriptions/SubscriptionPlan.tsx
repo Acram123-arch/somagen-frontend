@@ -272,7 +272,7 @@ const PaymentScreen = () => {
         null;
 
     return ( 
-        <div className="overflow-x-hidden min-h-screen bg-[#FAF9F5] dark:bg-[#09090b] text-gray-900 dark:text-gray-100 relative pb-20 text-left">
+        <div className="fixed inset-0 overflow-y-auto overflow-x-hidden bg-[#FAF9F5] dark:bg-[#09090b] text-gray-900 dark:text-gray-100 pb-20 text-left">
 
             {/* Header (flat, thin border) */}
             <header className="sticky top-0 bg-[#FAF9F5]/95 dark:bg-[#09090b]/95 px-4 md:px-8 z-50 h-14 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
