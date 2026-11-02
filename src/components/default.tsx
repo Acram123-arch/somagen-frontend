@@ -178,7 +178,7 @@ const Subjects = () => {
                 </section>
 
                 {/* Section label for the filters and subject cards */}
-                <h2 id="select-subject" className="!mt-0 !mb-3 sm:!mb-4 !text-xl sm:!text-2xl font-semibold tracking-tight !leading-tight">
+                <h2 id="select-subject" className="!mt-0 !mb-3 !text-left sm:!mb-4 !text-xl sm:!text-2xl font-semibold tracking-tight !leading-tight">
                     Select subject
                 </h2>
 
