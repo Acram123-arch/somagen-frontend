@@ -187,7 +187,7 @@ const Subjects = () => {
                 <div
                     role="group"
                     aria-labelledby="select-subject"
-                    className="-mx-4 sm:-mx-6 lg:-mx-8 mb-5 sm:mb-6 flex gap-2.5 sm:gap-3 overflow-x-auto overscroll-x-contain px-4 sm:px-6 lg:px-8 py-1 snap-x [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                    className="-mx-4 sm:-mx-6 lg:-mx-8 mb-5 sm:mb-6 flex gap-2.5 sm:gap-3 overflow-x-auto overscroll-x-contain px-4 sm:px-6 lg:px-8 py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                 >
                     {filters.map((f) => {
                         const active = f.key === activeFilter;
@@ -197,7 +197,7 @@ const Subjects = () => {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setActiveFilter(f.key)}
-                                className={`shrink-0 snap-start whitespace-nowrap rounded-2xl px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-medium border-2 shadow-sm transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 ${
+                                className={`shrink-0  whitespace-nowrap rounded-2xl px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-medium border-2 shadow-sm transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 ${
                                     active
                                         ? 'bg-violet-50 dark:bg-[#30302E] border-violet-700 dark:border-violet-400 text-violet-900 dark:text-[#FAF9F5]'
                                         : 'bg-white dark:bg-[#30302E] border-[#D9D6C9] dark:border-[#3D3D3A] text-[#141413] dark:text-[#FAF9F5] hover:border-violet-400 dark:hover:border-violet-400/60'
