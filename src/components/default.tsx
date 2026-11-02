@@ -103,8 +103,10 @@ const filters = [
     { key: 'all', label: 'All', test: () => true },
     { key: 'a', label: 'A level', test: (s: (typeof data)[number]) => s.level === 'A level' },
     { key: 'o', label: 'O level', test: (s: (typeof data)[number]) => s.level === 'O level' },
-    { key: 'arts', label: 'Arts', test: (s: (typeof data)[number]) => s.category === 'Arts' },
-    { key: 'sciences', label: 'Sciences', test: (s: (typeof data)[number]) => s.category === 'Sciences' }
+    { key: 'a-sciences', label: 'A level Sciences', test: (s: (typeof data)[number]) => s.level === 'A level' && s.category === 'Sciences' },
+    { key: 'o-sciences', label: 'O level Sciences', test: (s: (typeof data)[number]) => s.level === 'O level' && s.category === 'Sciences' },
+    { key: 'a-arts', label: 'A level Arts', test: (s: (typeof data)[number]) => s.level === 'A level' && s.category === 'Arts' },
+    { key: 'o-arts', label: 'O level Arts', test: (s: (typeof data)[number]) => s.level === 'O level' && s.category === 'Arts' }
 ];
 
 // Banner copy by role. Falls back to the general version when the role is unknown.
@@ -190,10 +192,10 @@ const Subjects = () => {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setActiveFilter(f.key)}
-                                className={`shrink-0 snap-start whitespace-nowrap rounded-2xl px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-medium bg-white dark:bg-[#30302E] border-2 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 ${
+                                className={`shrink-0 snap-start whitespace-nowrap rounded-2xl px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-medium border-2 shadow-sm transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 ${
                                     active
-                                        ? 'border-violet-700 dark:border-violet-400 text-[#141413] dark:text-[#FAF9F5]'
-                                        : 'border-transparent text-[#141413] dark:text-[#FAF9F5] hover:border-[#E8E6DC] dark:hover:border-[#3D3D3A]'
+                                        ? 'bg-violet-50 dark:bg-[#30302E] border-violet-700 dark:border-violet-400 text-violet-900 dark:text-[#FAF9F5]'
+                                        : 'bg-white dark:bg-[#30302E] border-[#D9D6C9] dark:border-[#3D3D3A] text-[#141413] dark:text-[#FAF9F5] hover:border-violet-400 dark:hover:border-violet-400/60'
                                 }`}
                             >
                                 {f.label}
