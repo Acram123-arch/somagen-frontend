@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom"
 import { useEffect, useState } from 'react';
 import { Trash2, MoreVertical, Loader2, MessageSquare, WifiOff } from "lucide-react";
 import api from "../services/api";
-import { useChatStore } from "../components/state";
+import { useChatStore, useAuthStore } from "../components/state";
 
 // Same serif as the assistant replies / greeting
 //const HEADLINE_FONT = '"Times New Roman", Times, serif';
@@ -13,6 +13,7 @@ const Chats = () => {
     const sessions = useChatStore((state) => state.sessions);
     const setActiveSessionId = useChatStore((state) => state.setActiveSessionId);
     const reset = useChatStore((state) => state.reset);
+    const { userInfo } = useAuthStore();
     const navigate = useNavigate();
     const [activeChatId, setActiveChatId] = useState<string | null>(null);
     const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -20,6 +21,13 @@ const Chats = () => {
     // Modal State
     const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+
+    // Paid-only page: free users who type /chats in the URL are sent to the upgrade page.
+    // Only redirects once userInfo has loaded, so paid users aren't bounced while it's still null.
+    const isPaid = ["ACTIVE", "COMPLETED"].includes(String(userInfo?.subscription_status ?? "").trim().toUpperCase());
+    useEffect(() => {
+        if (userInfo && !isPaid) navigate("/subscription", { replace: true });
+    }, [userInfo, isPaid, navigate]);
 
     // Track online/offline status
     useEffect(() => {
