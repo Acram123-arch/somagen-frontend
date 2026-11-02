@@ -123,7 +123,7 @@ const SearchTab = ({
       {limitReached && (
         <div className="pointer-events-auto max-w-3xl mx-auto flex items-center justify-between gap-3 bg-white dark:bg-[#18181b] rounded-[20px] border border-black/10 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-none px-4 py-3 animate-in fade-in slide-in-from-bottom-1 duration-200">
           <div className="min-w-0">
-            <p className="font-serif text-[15px] leading-tight font-semibold text-gray-900 dark:text-gray-100">
+            <p className="font-serif text-[15px] leading-tight text-gray-900 dark:text-gray-100">
               This conversation has reached its limit
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-400">
