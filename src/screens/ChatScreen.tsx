@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy, CircleDot } from "lucide-react";
+import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy, CircleDot, Lock } from "lucide-react";
 import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
@@ -203,7 +203,7 @@ export default function ChatScreen() {
   const [isError, setIsError] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [inputHeight, setInputHeight] = useState(0); // live height of the floating input overlay
-  const isPaid = PAID_STATUSES.includes(String(userInfo?.subscription_status ?? "").toUpperCase());
+  const isPaid = PAID_STATUSES.includes(String(userInfo?.subscription_status ?? "").trim().toUpperCase());
 
   // Once the conversation has MAX_AI_MESSAGES agent replies, the input is disabled and a "New chat" notice shows
   const limitReached =
@@ -472,33 +472,32 @@ export default function ChatScreen() {
                         )}
                       </button>
 
-                      {/* Download as Word (paid plans only) */}
-                      {isPaid && (
-                        <button
-                          onClick={() => handleDownloadDocx(item.text, index)}
-                          disabled={downloadingIndex === index}
-                          aria-label="Download as DOCX"
-                          title="Download as Word"
-                          className={actionBtn}
-                        >
-                          {downloadingIndex === index ? (
-                            <>
-                              <Loader2 size={16} className="animate-spin text-violet-500" />
-                              <span className="text-violet-500">Exporting...</span>
-                            </>
-                          ) : downloadedIndex === index ? (
-                            <>
-                              <Check size={16} strokeWidth={2.5} className="text-emerald-600 dark:text-emerald-400" />
-                              <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
-                            </>
-                          ) : (
-                            <>
-                              <Download size={16} strokeWidth={1.75} />
-                              <span>Word</span>
-                            </>
-                          )}
-                        </button>
-                      )}
+                      {/* Download as Word: visible to everyone, locked for free plans */}
+                      <button
+                        onClick={() => (isPaid ? handleDownloadDocx(item.text, index) : navigate("/subscription"))}
+                        disabled={downloadingIndex === index}
+                        aria-label={isPaid ? "Download as DOCX" : "Upgrade to download as DOCX"}
+                        title={isPaid ? "Download as Word" : "Upgrade to download"}
+                        className={actionBtn}
+                      >
+                        {downloadingIndex === index ? (
+                          <>
+                            <Loader2 size={16} className="animate-spin text-violet-500" />
+                            <span className="text-violet-500">Exporting...</span>
+                          </>
+                        ) : downloadedIndex === index ? (
+                          <>
+                            <Check size={16} strokeWidth={2.5} className="text-emerald-600 dark:text-emerald-400" />
+                            <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
+                          </>
+                        ) : (
+                          <>
+                            <Download size={16} strokeWidth={1.75} />
+                            <span>Word</span>
+                            {!isPaid && <Lock size={12} className="text-gray-400" />}
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
                 );
