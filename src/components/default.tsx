@@ -177,11 +177,16 @@ const Subjects = () => {
                     </div>
                 </section>
 
+                {/* Section label for the filters and subject cards */}
+                <h2 id="select-subject" className="!mt-0 !mb-3 sm:!mb-4 !text-xl sm:!text-2xl font-semibold tracking-tight !leading-tight">
+                    Select subject
+                </h2>
+
                 {/* Filter chips: scroll sideways, scrollbar hidden. The negative margin + padding
                     lets the row bleed to the screen edge while the first chip lines up with the content. */}
                 <div
                     role="group"
-                    aria-label="Filter subjects"
+                    aria-labelledby="select-subject"
                     className="-mx-4 sm:-mx-6 lg:-mx-8 mb-5 sm:mb-6 flex gap-2.5 sm:gap-3 overflow-x-auto overscroll-x-contain px-4 sm:px-6 lg:px-8 py-1 snap-x [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                 >
                     {filters.map((f) => {
