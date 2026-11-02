@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { MessageSquare, Menu, CircleDot, X, Plus, ChevronDown, ChevronRight, MessageCircle, Mail, Megaphone, ExternalLink, Sparkles, Rocket } from 'lucide-react';
+import { MessageSquare, Menu, CircleDot, X, Plus, ChevronDown, ChevronRight, MessageCircle, Mail, Megaphone, ExternalLink, Sparkles, Rocket, Lock } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import Profile from '../components/profile';
 
@@ -86,8 +86,9 @@ const DrawerLayout = (
     const navigate = useNavigate();
     const location = useLocation();
 
-    const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
-     const isPaid = ["ACTIVE", "COMPLETED"].includes(String(userInfo?.subscription_status ?? "").toUpperCase());
+    // One source of truth so the "Pro plan" label and the paid features never disagree
+    const isPaid = ["ACTIVE", "COMPLETED"].includes(String(userInfo?.subscription_status ?? "").trim().toUpperCase());
+    const isPro = isPaid;
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
 
     // Load the app font once (Google Fonts) and make nested `font-sans` elements
@@ -246,13 +247,15 @@ const DrawerLayout = (
                             <span className='text-[14px] sm:text-[16px] md:text-[18px] leading-none text-gray-500 dark:text-gray-400'>New chat</span>
                         </button>
 
-                        {user && isPaid && (
+                        {/* Chats: visible to everyone, locked for free plans (sends them to /subscription) */}
+                        {user && (
                             <button
-                                onClick={() => navigate("/chats")}
+                                onClick={() => navigate(isPaid ? "/chats" : "/subscription")}
                                 className={`${rowBase} ${isChats ? rowActive : rowIdle}`}
                             >
                                 <MessageSquare size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-                                <span className='text-[14px] sm:text-[16px] md:text-[18px] leading-none text-gray-500 dark:text-gray-400'>Chats</span>
+                                <span className='flex-1 text-left text-[14px] sm:text-[16px] md:text-[18px] leading-none text-gray-500 dark:text-gray-400'>Chats</span>
+                                {!isPaid && <Lock size={13} className="text-gray-400 shrink-0" />}
                             </button>
                         )}
                     </div>
