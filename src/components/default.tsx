@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useChatStore, useAuthStore } from './state';
 import Phy from '../assets/physics.png';
 import Chem from '../assets/chemistry.png';
@@ -8,15 +9,30 @@ import EconP1 from '../assets/econ_p1.png';
 import EconP2 from '../assets/econ_p2.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
 
+type Level = 'A level' | 'O level';
+type Category = 'Sciences' | 'Arts';
+
 // `subject` is the value sent to the chat store; `label` is what the user sees.
 // `short` is the one-line subtitle shown on mobile; `description` shows from `sm` up.
-const data = [
+// `level` and `category` drive the filter chips.
+const data: {
+    image: string;
+    subject: string;
+    label: string;
+    short: string;
+    description: string;
+    level: Level;
+    category: Category;
+    id: number;
+}[] = [
     {
         image: Phy,
         subject: 'Physics',
         label: 'Physics',
         short: 'Motion, energy & electricity',
         description: 'Understand motion, energy and electricity, solve problems, and generate practice questions.',
+        level: 'A level',
+        category: 'Sciences',
         id: 0
     },
     {
@@ -25,6 +41,8 @@ const data = [
         label: 'Chemistry',
         short: 'Reactions & structures',
         description: 'Work through reactions and molecular structures, check your answers, or prepare exam-style questions.',
+        level: 'A level',
+        category: 'Sciences',
         id: 1
     },
     {
@@ -33,6 +51,8 @@ const data = [
         label: 'Biology',
         short: 'Ecosystems to anatomy',
         description: 'Explain key concepts, from ecosystems to anatomy, and test your knowledge.',
+        level: 'A level',
+        category: 'Sciences',
         id: 2
     },
     {
@@ -41,6 +61,8 @@ const data = [
         label: 'Mathematics P1',
         short: 'Algebra to calculus',
         description: 'Step-by-step solutions from algebra to calculus, plus worksheets and revision sets.',
+        level: 'A level',
+        category: 'Sciences',
         id: 3
     },
     {
@@ -49,6 +71,8 @@ const data = [
         label: 'Mathematics P2',
         short: 'Probability & statistics',
         description: 'From probability to hypothesis testing, with worked examples and practice problems.',
+        level: 'A level',
+        category: 'Sciences',
         id: 4
     },
     {
@@ -57,6 +81,8 @@ const data = [
         label: 'Economics P1',
         short: 'Demand, supply & markets',
         description: 'Master demand, supply and market structures, with worked examples and exam-style questions.',
+        level: 'A level',
+        category: 'Arts',
         id: 5
     },
     {
@@ -65,8 +91,20 @@ const data = [
         label: 'Economics P2',
         short: 'Income, trade & policy',
         description: 'Explore national income, trade and policy, with data-response practice and clear explanations.',
+        level: 'A level',
+        category: 'Arts',
         id: 6
     }
+    // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
+];
+
+// Filter chips. `test` decides which subjects each chip keeps.
+const filters = [
+    { key: 'all', label: 'All', test: () => true },
+    { key: 'a', label: 'A level', test: (s: (typeof data)[number]) => s.level === 'A level' },
+    { key: 'o', label: 'O level', test: (s: (typeof data)[number]) => s.level === 'O level' },
+    { key: 'arts', label: 'Arts', test: (s: (typeof data)[number]) => s.category === 'Arts' },
+    { key: 'sciences', label: 'Sciences', test: (s: (typeof data)[number]) => s.category === 'Sciences' }
 ];
 
 // Banner copy by role. Falls back to the general version when the role is unknown.
@@ -93,16 +131,19 @@ const bannerCopy = {
 //   border         #E8E6DC / dark #3D3D3A
 //   accent         #C6613F (hover #B5532F)
 //   headings       font-serif
-//const serif = "font-['Tiempos_Headline','Tiempos_Text',ui-serif,Georgia,Cambria,'Times_New_Roman',serif]";
 
 const Subjects = () => {
     const setSubject = useChatStore((state) => state.setSubject);
     const reset = useChatStore((state) => state.reset);
+    const [activeFilter, setActiveFilter] = useState('all');
 
     // `role` is saved on the user's profile at signup. Cast so this compiles even if
     // your UserData type doesn't list it yet (better: add `role` to UserData).
     const role = useAuthStore((state) => (state.userInfo as { role?: string } | null)?.role);
     const banner = role === 'STUDENT' || role === 'TEACHER' ? bannerCopy[role] : bannerCopy.DEFAULT;
+
+    const currentFilter = filters.find((f) => f.key === activeFilter) ?? filters[0];
+    const visibleSubjects = data.filter(currentFilter.test);
 
     return (
         <div className="h-full flex-1 min-h-0 overflow-y-auto overscroll-contain w-full bg-[#FAF9F5] dark:bg-[#262624] text-[#141413] dark:text-[#FAF9F5] transition-colors duration-200 font-sans antialiased pb-20">
@@ -134,54 +175,87 @@ const Subjects = () => {
                     </div>
                 </section>
 
-                {/* Subjects grid: 2 columns on mobile, 4 on large screens */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-                    {data.map((item) => (
-                        <button
-                            key={item.id}
-                            onClick={() => {
-                                setSubject(item.subject);
-                                reset();
-                            }}
-                            className="group relative flex flex-col text-left bg-white dark:bg-[#30302E] rounded-[28px] p-2 sm:p-3 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60"
-                        >
-                            {/* Image with arrow badge */}
-                            <div className="relative w-full aspect-[16/10] rounded-[20px] overflow-hidden">
-                                <img
-                                    src={item.image}
-                                    alt={item.label}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                />
-                                <span
-                                    aria-hidden="true"
-                                    className="absolute top-2 right-2 w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-[#E8E6DC] bg-[#F0EEE6] shadow-sm flex items-center justify-center text-[#141413] group-hover:bg-[#D97757] group-hover:border-[#D97757] group-hover:text-white transition-colors"
-                                >
-                                    <ArrowUpRight
-                                        className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                                        strokeWidth={2.5}
-                                    />
-                                </span>
-                            </div>
-
-                            {/* Text */}
-                            <div className="px-2 pt-3 pb-3 flex-1">
-                                <h3 className="!text-base sm:!text-xl font-bold leading-snug">
-                                    {item.label}
-                                </h3>
-
-                                {/* Mobile: one short line */}
-                                <p className="mt-1 text-xs text-[#73726C] dark:text-[#A8A69E] sm:hidden">
-                                    {item.short}
-                                </p>
-
-                                {/* Tablet/desktop: full description */}
-                                <p className="hidden sm:block mt-1.5 text-sm text-[#73726C] dark:text-[#A8A69E] line-clamp-3 leading-relaxed">
-                                    {item.description}
-                                </p>
-                            </div>
-                        </button>
-                    ))}
+                {/* Filter chips: scroll sideways, scrollbar hidden. The negative margin + padding
+                    lets the row bleed to the screen edge while the first chip lines up with the content. */}
+                <div
+                    role="group"
+                    aria-label="Filter subjects"
+                    className="-mx-4 sm:-mx-6 lg:-mx-8 mb-5 sm:mb-6 flex gap-2.5 sm:gap-3 overflow-x-auto overscroll-x-contain px-4 sm:px-6 lg:px-8 py-1 snap-x [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                >
+                    {filters.map((f) => {
+                        const active = f.key === activeFilter;
+                        return (
+                            <button
+                                key={f.key}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => setActiveFilter(f.key)}
+                                className={`shrink-0 snap-start whitespace-nowrap rounded-2xl px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-medium bg-white dark:bg-[#30302E] border-2 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 ${
+                                    active
+                                        ? 'border-violet-700 dark:border-violet-400 text-[#141413] dark:text-[#FAF9F5]'
+                                        : 'border-transparent text-[#141413] dark:text-[#FAF9F5] hover:border-[#E8E6DC] dark:hover:border-[#3D3D3A]'
+                                }`}
+                            >
+                                {f.label}
+                            </button>
+                        );
+                    })}
                 </div>
+
+                {/* Subjects grid: 2 columns on mobile, 4 on large screens */}
+                {visibleSubjects.length > 0 ? (
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                        {visibleSubjects.map((item) => (
+                            <button
+                                key={item.id}
+                                onClick={() => {
+                                    setSubject(item.subject);
+                                    reset();
+                                }}
+                                className="group relative flex flex-col text-left bg-white dark:bg-[#30302E] rounded-[28px] p-2 sm:p-3 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60"
+                            >
+                                {/* Image with arrow badge */}
+                                <div className="relative w-full aspect-[16/10] rounded-[20px] overflow-hidden">
+                                    <img
+                                        src={item.image}
+                                        alt={item.label}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                    />
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute top-2 right-2 w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-[#E8E6DC] bg-[#F0EEE6] shadow-sm flex items-center justify-center text-[#141413] group-hover:bg-[#D97757] group-hover:border-[#D97757] group-hover:text-white transition-colors"
+                                    >
+                                        <ArrowUpRight
+                                            className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                                            strokeWidth={2.5}
+                                        />
+                                    </span>
+                                </div>
+
+                                {/* Text */}
+                                <div className="px-2 pt-3 pb-3 flex-1">
+                                    <h3 className="!text-base sm:!text-xl font-bold leading-snug">
+                                        {item.label}
+                                    </h3>
+
+                                    {/* Mobile: one short line */}
+                                    <p className="mt-1 text-xs text-[#73726C] dark:text-[#A8A69E] sm:hidden">
+                                        {item.short}
+                                    </p>
+
+                                    {/* Tablet/desktop: full description */}
+                                    <p className="hidden sm:block mt-1.5 text-sm text-[#73726C] dark:text-[#A8A69E] line-clamp-3 leading-relaxed">
+                                        {item.description}
+                                    </p>
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="rounded-2xl bg-white dark:bg-[#30302E] border border-[#E8E6DC] dark:border-[#3D3D3A] px-5 py-8 text-center text-sm sm:text-base text-[#73726C] dark:text-[#B0AEA5]">
+                        No {currentFilter.label} subjects yet. Try another filter.
+                    </div>
+                )}
             </main>
         </div>
     );
