@@ -126,13 +126,12 @@ const bannerCopy = {
 } as const;
 
 // Design tokens (Tailwind arbitrary values):
-//   page bg        #FAF9F5 / dark #262624   (unchanged)
-//   banner bg      #FFFFFF / dark #30302E   (unchanged)
+//   page bg        #F1EEFA / dark #262624
+//   banner bg      #FFFFFF / dark #30302E
 //   text           #141413 / dark #FAF9F5
 //   muted text     #73726C / dark #B0AEA5
-//   border         #E8E6DC / dark #3D3D3A   (banner only)
-//   card bg        #F1EEFA / dark #302E38   (hover #E9E4F7 / dark #3A3745)
-//   chip bg        #EEEAF9 / dark #34323D   (hover #E3DDF5 / dark #3E3B4A)
+//   card bg        #FFFFFF / dark #302E38   (hover #FBFAFF / dark #3A3745)
+//   chip bg        #FFFFFF / dark #34323D   (hover #F8F6FD / dark #3E3B4A)
 //   accent         violet-600 (dark: violet-500)
 //   headings       font-serif
 
@@ -150,7 +149,7 @@ const Subjects = () => {
     const visibleSubjects = data.filter(currentFilter.test);
 
     return (
-        <div className="h-full flex-1 min-h-0 overflow-y-auto overscroll-contain w-full bg-[#FAF9F5] dark:bg-[#262624] text-[#141413] dark:text-[#FAF9F5] transition-colors duration-200 font-sans antialiased pb-20">
+        <div className="h-full flex-1 min-h-0 overflow-y-auto overscroll-contain w-full bg-[#F1EEFA] dark:bg-[#262624] text-[#141413] dark:text-[#FAF9F5] transition-colors duration-200 font-sans antialiased pb-20">
 
             {/* Header */}
             <header className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4 flex items-center">
@@ -168,7 +167,7 @@ const Subjects = () => {
 
                 {/* Greeting banner: flat Claude-style card, left aligned */}
                 <section className="mt-3 mb-6 sm:mt-4 sm:mb-8">
-                    <div className="rounded-2xl bg-white dark:bg-[#30302E] border border-[#E8E6DC] dark:border-[#3D3D3A] shadow-[0_8px_30px_rgba(20,20,19,0.06)] px-5 py-5 sm:px-8 sm:py-7">
+                    <div className="rounded-2xl bg-white dark:bg-[#30302E] px-5 py-5 sm:px-8 sm:py-7">
                         {/* "!" forces size and spacing over any global h1/p rules */}
                         <h1 className="!m-0 !text-[28px] sm:!text-4xl font-normal tracking-tight !leading-tight font-['Tiempos_Headline','Tiempos_Text',ui-serif,Georgia,Cambria,'Times_New_Roman',serif]">
                             {banner.heading}
@@ -202,7 +201,7 @@ const Subjects = () => {
                                 className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 sm:px-5 sm:py-2 text-sm sm:text-base font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 ${
                                     active
                                         ? 'bg-violet-600 dark:bg-violet-500 text-white'
-                                        : 'bg-[#EEEAF9] dark:bg-[#34323D] text-[#141413] dark:text-[#FAF9F5] hover:bg-[#E3DDF5] dark:hover:bg-[#3E3B4A]'
+                                        : 'bg-white dark:bg-[#34323D] text-[#141413] dark:text-[#FAF9F5] hover:bg-[#F8F6FD] dark:hover:bg-[#3E3B4A]'
                                 }`}
                             >
                                 {f.label}
@@ -221,7 +220,7 @@ const Subjects = () => {
                                     setSubject(item.subject);
                                     reset();
                                 }}
-                                className="group relative flex flex-col text-left bg-[#F1EEFA] dark:bg-[#302E38] hover:bg-[#E9E4F7] dark:hover:bg-[#3A3745] rounded-xl sm:rounded-[28px] p-1.5 sm:p-3 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60"
+                                className="group relative flex flex-col text-left bg-white dark:bg-[#302E38] hover:bg-[#FBFAFF] dark:hover:bg-[#3A3745] rounded-xl sm:rounded-[28px] p-1.5 sm:p-3 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60"
                             >
                                 {/* Image with arrow badge */}
                                 <div className="relative w-full aspect-[16/10] rounded-lg sm:rounded-[20px] overflow-hidden">
@@ -261,7 +260,7 @@ const Subjects = () => {
                         ))}
                     </div>
                 ) : (
-                    <div className="rounded-xl sm:rounded-2xl bg-[#F1EEFA] dark:bg-[#302E38] px-5 py-8 text-center text-sm sm:text-base text-[#73726C] dark:text-[#B0AEA5]">
+                    <div className="rounded-xl sm:rounded-2xl bg-white dark:bg-[#302E38] px-5 py-8 text-center text-sm sm:text-base text-[#73726C] dark:text-[#B0AEA5]">
                         No {currentFilter.label} subjects yet. Try another filter.
                     </div>
                 )}
