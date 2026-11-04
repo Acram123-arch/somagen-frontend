@@ -7,6 +7,7 @@ import MathsImg from '../assets/mathematics.png';
 import Stats from '../assets/statistics.png';
 import EconP1 from '../assets/econ_p1.png';
 import EconP2 from '../assets/econ_p2.png';
+import PE from '../assets/pe.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
 
 type Level = 'A level' | 'O level';
@@ -94,6 +95,16 @@ const data: {
         level: 'A level',
         category: 'Arts',
         id: 6
+    },
+        {
+        image: PE,
+        subject: 'physical_education_1',
+        label: 'Physical Education P1',
+        short: 'Fitness, anatomy & skills',
+        description: 'Explore fitness, the human body in movement and sports skills, with exam-style questions and clear explanations.',
+        level: 'O level',
+        category: 'Sciences',
+        id: 7
     }
     // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
 ];
