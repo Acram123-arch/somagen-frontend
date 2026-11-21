@@ -8,6 +8,7 @@ import Stats from '../assets/statistics.png';
 import EconP1 from '../assets/econ_p1.png';
 import EconP2 from '../assets/econ_p2.png';
 import PE from '../assets/pe.png';
+import HistP1 from '../assets/AdvHist1.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
 
 type Level = 'A level' | 'O level';
@@ -105,6 +106,16 @@ const data: {
         level: 'O level',
         category: 'Sciences',
         id: 7
+    },
+       {
+        image: HistP1,
+        subject: 'advanced_history_p1',
+        label: 'Advanced History 1',
+        short: 'Sources, causes & change',
+        description: 'Analyse key events, causes and consequences, and evaluate sources, with essay practice and clear explanations.',
+        level: 'A level',
+        category: 'Arts',
+        id: 8
     }
     // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
 ];
