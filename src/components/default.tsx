@@ -8,7 +8,7 @@ import Stats from '../assets/statistics.png';
 import EconP1 from '../assets/econ_p1.png';
 import EconP2 from '../assets/econ_p2.png';
 import PE from '../assets/pe.png';
-import HistP1 from '../assets/AdvHist1.png';
+import HistP1 from '../assets/advHist1.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
 
 type Level = 'A level' | 'O level';
