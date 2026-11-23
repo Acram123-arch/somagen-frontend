@@ -237,6 +237,10 @@ const Welcome = ({ sendMessage, loading }: Props) => {
     // };
 
     const onSendQuiz = () => {
+        // Drop focus from the "Any specific focus?" field (or the Generate button) so the
+        // mobile keyboard closes and stays closed when the chat screen appears.
+        (document.activeElement as HTMLElement | null)?.blur();
+
         // Same gate as the chat box: guests get the sign-in sheet instead of sending
         if (!user) {
             setIsAuthOpen(true);
