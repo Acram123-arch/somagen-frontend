@@ -103,6 +103,7 @@ const SearchTab = ({
   // so the keyboard closes, the viewport grows back, and the bar jumps. Hand focus straight
   // to this textarea in a layout effect (still inside the tap gesture) so the keyboard
   // stays open and the viewport never resizes.
+  // The flag is only set for messages typed in a textarea; quiz sends leave it false.
   useLayoutEffect(() => {
     if (showBar && focusOnMountRef?.current) {
       focusOnMountRef.current = false;
@@ -316,7 +317,10 @@ export default function ChatScreen() {
       return;
     }
 
-    focusInputOnMount.current = true; // keep the mobile keyboard open across the Welcome -> chat swap
+    // Only hand focus to the chat input when the message was typed in a textarea, to keep
+    // the mobile keyboard open across the Welcome -> chat swap. Quiz sends (override string)
+    // should not open the keyboard.
+    focusInputOnMount.current = typeof override !== "string";
     const userMessage: Message = { role: "user", text };
     addMessage(userMessage);
     setLoading(true);
