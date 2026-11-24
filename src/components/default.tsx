@@ -9,6 +9,7 @@ import EconP1 from '../assets/econ_p1.png';
 import EconP2 from '../assets/econ_p2.png';
 import PE from '../assets/pe.png';
 import HistP1 from '../assets/advHist1.png';
+import HistP2 from '../assets/AdvHist2.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
 
 type Level = 'A level' | 'O level';
@@ -97,7 +98,7 @@ const data: {
         category: 'Arts',
         id: 6
     },
-        {
+    {
         image: PE,
         subject: 'physical_education_1',
         label: 'Physical Education P1',
@@ -107,15 +108,25 @@ const data: {
         category: 'Sciences',
         id: 7
     },
-       {
+    {
         image: HistP1,
         subject: 'advanced_history_p1',
-        label: 'Advanced History 1',
+        label: 'Advanced History P1',
         short: 'Sources, causes & change',
         description: 'Analyse key events, causes and consequences, and evaluate sources, with essay practice and clear explanations.',
         level: 'A level',
         category: 'Arts',
         id: 8
+    },
+    {
+        image: HistP2,
+        subject: 'advanced_history_p2',
+        label: 'Advanced History P2',
+        short: 'European states & power',
+        description: 'Explore European history, from revolutions and nation-building to war and diplomacy, with essay practice and clear explanations.',
+        level: 'A level',
+        category: 'Arts',
+        id: 9
     }
     // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
 ];
