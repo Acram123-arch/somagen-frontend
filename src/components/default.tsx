@@ -11,7 +11,7 @@ import PE from '../assets/pe.png';
 import HistP1 from '../assets/advHist1.png';
 import HistP2 from '../assets/advHist2.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
-import Ophy from '../assets/ophy.png';
+// import Ophy from '../assets/ophy.png';
 
 type Level = 'A level' | 'O level';
 type Category = 'Sciences' | 'Arts';
