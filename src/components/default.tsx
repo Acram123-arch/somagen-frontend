@@ -11,6 +11,7 @@ import PE from '../assets/pe.png';
 import HistP1 from '../assets/advHist1.png';
 import HistP2 from '../assets/advHist2.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
+import Ophy from '../assets/ophy.png';
 
 type Level = 'A level' | 'O level';
 type Category = 'Sciences' | 'Arts';
@@ -127,7 +128,17 @@ const data: {
         level: 'A level',
         category: 'Arts',
         id: 9
-    }
+    },
+    {
+        image: Ophy,
+        subject: 'olevel_physics',
+        label: 'Ordinary Physics',
+        short: 'Forces, waves & electricity',
+        description: 'Build a solid foundation in forces, energy, waves and electricity, with worked examples and exam-style questions.',
+        level: 'O level',
+        category: 'Sciences',
+        id: 10
+    },
     // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
 ];
 
