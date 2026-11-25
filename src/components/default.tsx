@@ -129,7 +129,7 @@ const data: {
         category: 'Arts',
         id: 9
     },
-    {
+   /*{
         image: Ophy,
         subject: 'olevel_physics',
         label: 'Ordinary Physics',
@@ -138,7 +138,7 @@ const data: {
         level: 'O level',
         category: 'Sciences',
         id: 10
-    },
+    },*/
     // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
 ];
 
