@@ -11,7 +11,7 @@ import PE from '../assets/pe.png';
 import HistP1 from '../assets/advHist1.png';
 import HistP2 from '../assets/advHist2.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
-// import Ophy from '../assets/ophy.png';
+import Ophy from '../assets/ophy.png';
 
 type Level = 'A level' | 'O level';
 type Category = 'Sciences' | 'Arts';
@@ -129,7 +129,7 @@ const data: {
         category: 'Arts',
         id: 9
     },
-   /*{
+    {
         image: Ophy,
         subject: 'olevel_physics',
         label: 'Ordinary Physics',
@@ -138,7 +138,7 @@ const data: {
         level: 'O level',
         category: 'Sciences',
         id: 10
-    },*/
+    },
     // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
 ];
 
