@@ -4,6 +4,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import DrawerLayout from './layout/DrawerLayout';
 import ChatScreen from './screens/ChatScreen';
 import Chats from './screens/Chats';
+import Library from './screens/Library';
+import BookReader from './screens/BookReader';
 import SplashScreen from './screens/Splash';
 import { useChatStore } from './components/state';
 import Subjects from './components/default';
@@ -37,6 +39,8 @@ export default function AppNavigator() {
                         <Route element={<DrawerLayout />}>
                             <Route path="/" element={<ChatScreen />} />
                             <Route path="/chats" element={<Chats />} />
+                            <Route path="/library" element={<Library />} />
+                            <Route path="/library/:bookId" element={<BookReader />} />
                             <Route path="/user" element={<UserProfile />} />
                         </Route>
                         <Route path="/terms" element={<TermsOfUse />} />
