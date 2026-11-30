@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { BookOpen, Search } from 'lucide-react';
-import { db } from '../firebase'; // <-- adjust to where your firebase.ts lives
+import { db } from '../utils/firebase'; // <-- adjust to where your firebase.ts lives
 
 export type Book = {
     id: string;
