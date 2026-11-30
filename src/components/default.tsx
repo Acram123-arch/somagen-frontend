@@ -32,7 +32,7 @@ const data: {
     {
         image: Phy,
         subject: 'Physics',
-        label: 'Physics',
+        label: 'Advanced Physics',
         short: 'Motion, energy & electricity',
         description: 'Understand motion, energy and electricity, solve problems, and generate practice questions.',
         level: 'A level',
@@ -42,7 +42,7 @@ const data: {
     {
         image: Chem,
         subject: 'Chemistry',
-        label: 'Chemistry',
+        label: 'Advanced Chemistry',
         short: 'Reactions & structures',
         description: 'Work through reactions and molecular structures, check your answers, or prepare exam-style questions.',
         level: 'A level',
@@ -52,7 +52,7 @@ const data: {
     {
         image: Bio,
         subject: 'Biology',
-        label: 'Biology',
+        label: 'Advanced Biology',
         short: 'Ecosystems to anatomy',
         description: 'Explain key concepts, from ecosystems to anatomy, and test your knowledge.',
         level: 'A level',
@@ -62,7 +62,7 @@ const data: {
     {
         image: MathsImg,
         subject: 'Mathematics',
-        label: 'Mathematics P1',
+        label: 'Advanced Mathematics P1',
         short: 'Algebra to calculus',
         description: 'Step-by-step solutions from algebra to calculus, plus worksheets and revision sets.',
         level: 'A level',
@@ -72,7 +72,7 @@ const data: {
     {
         image: Stats,
         subject: 'Mathematics_2',
-        label: 'Mathematics P2',
+        label: 'Advanced Mathematics P2',
         short: 'Probability & statistics',
         description: 'From probability to hypothesis testing, with worked examples and practice problems.',
         level: 'A level',
