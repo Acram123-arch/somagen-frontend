@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { MessageSquare, Menu, CircleDot, X, Plus, ChevronDown, ChevronRight, MessageCircle, Mail, Megaphone, ExternalLink, Sparkles, Rocket, Lock } from 'lucide-react';
+import { MessageSquare, Menu, CircleDot, X, Plus, ChevronDown, ChevronRight, MessageCircle, Mail, Megaphone, ExternalLink, Sparkles, Rocket, Lock, BookOpen } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import Profile from '../components/profile';
 
@@ -85,6 +85,7 @@ const DrawerLayout = (
 
     const navigate = useNavigate();
     const location = useLocation();
+    const isLibrary = location.pathname.startsWith('/library');
 
     // One source of truth so the "Pro plan" label and the paid features never disagree
     const isPaid = ["ACTIVE", "COMPLETED"].includes(String(userInfo?.subscription_status ?? "").trim().toUpperCase());
