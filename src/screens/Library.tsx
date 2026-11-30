@@ -26,27 +26,29 @@ const chipOff =
     'border-black/10 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5';
 
 const Chip = ({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) => (
-    <button onClick={onClick} aria-pressed={active} className={`${chipBase} ${active ? chipOn : chipOff}`}>
+    <button type="button" onClick={onClick} aria-pressed={active} className={`${chipBase} ${active ? chipOn : chipOff}`}>
         {label}
     </button>
 );
 
 const BookCard = ({ book, onOpen }: { book: Book; onOpen: () => void }) => (
-    <button onClick={onOpen} className="group text-left focus:outline-none">
+    <button type="button" onClick={onOpen} className="group min-w-0 text-left focus:outline-none">
         <div className="aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#F7F6F2] dark:bg-[#121214] border border-black/5 dark:border-white/10 shadow-sm group-hover:shadow-md group-focus-visible:ring-2 ring-violet-500 transition-shadow">
             {book.coverUrl ? (
                 <img src={book.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
             ) : (
-                <div className="h-full w-full flex flex-col justify-between p-4 bg-gradient-to-br from-violet-100 to-blue-100 dark:from-violet-950 dark:to-blue-950">
-                    <BookOpen size={20} className="text-violet-600 dark:text-violet-300" />
-                    <span className="text-[15px] font-semibold leading-snug text-gray-900 dark:text-white line-clamp-4">
+                <div className="h-full w-full min-h-0 flex flex-col justify-between gap-3 p-3.5 sm:p-4 bg-gradient-to-br from-violet-100 to-blue-100 dark:from-violet-950 dark:to-blue-950">
+                    <BookOpen size={20} className="shrink-0 text-violet-600 dark:text-violet-300" />
+                    <span className="min-h-0 text-[14px] sm:text-[15px] font-semibold leading-snug text-gray-900 dark:text-white line-clamp-3 break-words">
                         {book.title}
                     </span>
                 </div>
             )}
         </div>
-        <div className="mt-2.5 px-0.5">
-            <div className="text-[14px] font-medium leading-snug text-gray-900 dark:text-white line-clamp-2">{book.title}</div>
+        <div className="mt-2.5 min-w-0 px-0.5">
+            <div className="text-[14px] font-medium leading-snug text-gray-900 dark:text-white line-clamp-2 break-words">
+                {book.title}
+            </div>
             <div className="mt-0.5 text-[12.5px] text-gray-500 dark:text-gray-400 truncate">
                 {[book.subject, book.level].filter(Boolean).join(' · ')}
             </div>
@@ -105,7 +107,7 @@ const Library = () => {
                 </div>
 
                 {/* Filters: scroll sideways on phones, wrap on larger screens */}
-                <div className="mt-4 flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto sm:overflow-visible -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
+                <div className="mt-4 flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto sm:overflow-visible -mx-4 px-4 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {LEVELS.map((l) => (
                         <Chip key={l} label={l === 'All' ? 'All levels' : l} active={level === l} onClick={() => setLevel(l)} />
                     ))}
