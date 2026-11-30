@@ -9,8 +9,10 @@ import {
     ChevronLeft,
     ChevronRight,
     ChevronUp,
+    FileText,
     Minus,
     Plus,
+    Rows2,
     Search,
     X,
 } from 'lucide-react';
@@ -20,8 +22,12 @@ import type { Book } from './Library';
 // Vite-friendly worker setup (pdfjs-dist is installed with react-pdf)
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
 
+type ScrollMode = 'scroll' | 'single';
+
 const iconBtn =
     'h-9 w-9 inline-flex items-center justify-center rounded-lg text-gray-700 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent transition-colors focus:outline-none focus-visible:ring-2 ring-violet-500';
+
+const MODE_STORAGE_KEY = 'reader-scroll-mode';
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -37,6 +43,13 @@ const BookReader = () => {
     const [pageInput, setPageInput] = useState('1');
     const [zoom, setZoom] = useState(1);
     const [boxWidth, setBoxWidth] = useState(0);
+    const [scrollMode, setScrollMode] = useState<ScrollMode>(() => {
+        try {
+            return localStorage.getItem(MODE_STORAGE_KEY) === 'single' ? 'single' : 'scroll';
+        } catch {
+            return 'scroll';
+        }
+    });
 
     // Search state
     const [searchOpen, setSearchOpen] = useState(false);
@@ -51,6 +64,13 @@ const BookReader = () => {
     const initialScrollDoneRef = useRef(false);
     const searchRunIdRef = useRef(0);
     const storageKey = `reader-page:${bookId}`;
+
+    // Persist scroll vs. single-page preference
+    useEffect(() => {
+        try {
+            localStorage.setItem(MODE_STORAGE_KEY, scrollMode);
+        } catch { /* storage unavailable */ }
+    }, [scrollMode]);
 
     // Load book metadata
     useEffect(() => {
@@ -94,14 +114,14 @@ const BookReader = () => {
         return () => ro.disconnect();
     }, [book]);
 
-    // Track which page is currently centered in the viewport as the user scrolls
+    // Track visible page while scrolling in continuous scroll mode
     useEffect(() => {
+        if (scrollMode !== 'scroll') return;
         const container = boxRef.current;
         if (!container || numPages === 0) return;
 
         const observer = new IntersectionObserver(
             (entries) => {
-                // Avoid overwriting saved page before initial scroll finishes
                 if (!initialScrollDoneRef.current) return;
 
                 let bestPage = -1;
@@ -130,7 +150,24 @@ const BookReader = () => {
         });
 
         return () => observer.disconnect();
-    }, [numPages]);
+    }, [numPages, scrollMode]);
+
+    // When switching back into continuous scroll mode, jump to the active page
+    const handleToggleMode = useCallback(() => {
+        setScrollMode((prev) => {
+            const next: ScrollMode = prev === 'scroll' ? 'single' : 'scroll';
+            if (next === 'scroll') {
+                initialScrollDoneRef.current = false;
+                requestAnimationFrame(() => {
+                    pageRefs.current[page]?.scrollIntoView({ block: 'start' });
+                    initialScrollDoneRef.current = true;
+                });
+            } else {
+                boxRef.current?.scrollTo({ top: 0 });
+            }
+            return next;
+        });
+    }, [page]);
 
     const goToPage = useCallback(
         (target: number, smooth = false) => {
@@ -139,15 +176,16 @@ const BookReader = () => {
             setPage(clamped);
             setPageInput(String(clamped));
 
-            const targetEl = pageRefs.current[clamped];
-            if (targetEl) {
-                targetEl.scrollIntoView({
+            if (scrollMode === 'scroll') {
+                pageRefs.current[clamped]?.scrollIntoView({
                     behavior: smooth ? 'smooth' : 'auto',
                     block: 'start',
                 });
+            } else {
+                boxRef.current?.scrollTo({ top: 0 });
             }
         },
-        [numPages],
+        [numPages, scrollMode],
     );
 
     const go = useCallback(
@@ -256,6 +294,7 @@ const BookReader = () => {
     }, [go]);
 
     const pageWidth = Math.max(220, Math.min(boxWidth - 24, 900)) * zoom;
+    const isScroll = scrollMode === 'scroll';
 
     return (
         <div className="h-full flex flex-col min-h-0">
@@ -267,6 +306,16 @@ const BookReader = () => {
                 <div className="flex-1 min-w-0 px-1">
                     <div className="truncate text-[14px] font-medium text-gray-900 dark:text-white">{book?.title ?? ''}</div>
                 </div>
+
+                <button
+                    type="button"
+                    onClick={handleToggleMode}
+                    className={iconBtn}
+                    aria-label={isScroll ? 'Switch to single page view' : 'Switch to continuous scroll'}
+                    title={isScroll ? 'Continuous scroll (click for single page)' : 'Single page (click for continuous scroll)'}
+                >
+                    {isScroll ? <Rows2 size={17} /> : <FileText size={17} />}
+                </button>
 
                 <button
                     type="button"
@@ -408,13 +457,16 @@ const BookReader = () => {
                                 setPage(target);
                                 setPageInput(String(target));
 
-                                // Wait for page wrappers to mount, then restore scroll position
-                                requestAnimationFrame(() => {
-                                    if (target > 1) {
-                                        pageRefs.current[target]?.scrollIntoView({ block: 'start' });
-                                    }
+                                if (isScroll) {
+                                    requestAnimationFrame(() => {
+                                        if (target > 1) {
+                                            pageRefs.current[target]?.scrollIntoView({ block: 'start' });
+                                        }
+                                        initialScrollDoneRef.current = true;
+                                    });
+                                } else {
                                     initialScrollDoneRef.current = true;
-                                });
+                                }
                             }}
                             onLoadError={(e) => {
                                 console.error(e);
@@ -423,28 +475,39 @@ const BookReader = () => {
                             loading={<p className="p-6 text-[14px] text-gray-500 dark:text-gray-400">Loading pages…</p>}
                             className="flex flex-col items-center gap-4"
                         >
-                            {Array.from({ length: numPages }, (_, index) => {
-                                const pageNumber = index + 1;
-                                return (
-                                    <div
-                                        key={pageNumber}
-                                        ref={(el) => {
-                                            pageRefs.current[pageNumber] = el;
-                                        }}
-                                        data-page-number={pageNumber}
-                                        className="scroll-mt-4"
-                                    >
-                                        <Page
-                                            pageNumber={pageNumber}
-                                            width={pageWidth}
-                                            renderTextLayer={true}
-                                            customTextRenderer={customTextRenderer}
-                                            renderAnnotationLayer={false}
-                                            className="shadow-md bg-white"
-                                        />
-                                    </div>
-                                );
-                            })}
+                            {isScroll ? (
+                                Array.from({ length: numPages }, (_, index) => {
+                                    const pageNumber = index + 1;
+                                    return (
+                                        <div
+                                            key={pageNumber}
+                                            ref={(el) => {
+                                                pageRefs.current[pageNumber] = el;
+                                            }}
+                                            data-page-number={pageNumber}
+                                            className="scroll-mt-4"
+                                        >
+                                            <Page
+                                                pageNumber={pageNumber}
+                                                width={pageWidth}
+                                                renderTextLayer={true}
+                                                customTextRenderer={customTextRenderer}
+                                                renderAnnotationLayer={false}
+                                                className="shadow-md bg-white"
+                                            />
+                                        </div>
+                                    );
+                                })
+                            ) : (
+                                <Page
+                                    pageNumber={page}
+                                    width={pageWidth}
+                                    renderTextLayer={true}
+                                    customTextRenderer={customTextRenderer}
+                                    renderAnnotationLayer={false}
+                                    className="shadow-md bg-white"
+                                />
+                            )}
                         </Document>
                     </div>
                 )}
