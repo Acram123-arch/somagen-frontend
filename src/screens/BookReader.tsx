@@ -47,6 +47,8 @@ const BookReader = () => {
     const [isSearching, setIsSearching] = useState(false);
 
     const boxRef = useRef<HTMLDivElement>(null);
+    const pageRefs = useRef<Record<number, HTMLDivElement | null>>({});
+    const initialScrollDoneRef = useRef(false);
     const searchRunIdRef = useRef(0);
     const storageKey = `reader-page:${bookId}`;
 
@@ -67,6 +69,7 @@ const BookReader = () => {
 
     // Resume where the reader stopped
     useEffect(() => {
+        initialScrollDoneRef.current = false;
         try {
             const saved = Number(localStorage.getItem(storageKey));
             if (saved > 0) {
@@ -91,20 +94,65 @@ const BookReader = () => {
         return () => ro.disconnect();
     }, [book]);
 
+    // Track which page is currently centered in the viewport as the user scrolls
+    useEffect(() => {
+        const container = boxRef.current;
+        if (!container || numPages === 0) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                // Avoid overwriting saved page before initial scroll finishes
+                if (!initialScrollDoneRef.current) return;
+
+                let bestPage = -1;
+                let maxRatio = 0;
+
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting && entry.intersectionRatio > maxRatio) {
+                        maxRatio = entry.intersectionRatio;
+                        bestPage = Number(entry.target.getAttribute('data-page-number'));
+                    }
+                });
+
+                if (bestPage > 0) {
+                    setPage(bestPage);
+                }
+            },
+            {
+                root: container,
+                rootMargin: '-20% 0px -20% 0px',
+                threshold: [0.1, 0.25, 0.5, 0.75],
+            },
+        );
+
+        Object.values(pageRefs.current).forEach((el) => {
+            if (el) observer.observe(el);
+        });
+
+        return () => observer.disconnect();
+    }, [numPages]);
+
     const goToPage = useCallback(
-        (target: number) => {
+        (target: number, smooth = false) => {
             const maxPage = numPages || 1;
             const clamped = Math.min(Math.max(1, Math.round(target)), maxPage);
             setPage(clamped);
             setPageInput(String(clamped));
-            boxRef.current?.scrollTo({ top: 0 });
+
+            const targetEl = pageRefs.current[clamped];
+            if (targetEl) {
+                targetEl.scrollIntoView({
+                    behavior: smooth ? 'smooth' : 'auto',
+                    block: 'start',
+                });
+            }
         },
         [numPages],
     );
 
     const go = useCallback(
         (delta: number) => {
-            goToPage(page + delta);
+            goToPage(page + delta, true);
         },
         [goToPage, page],
     );
@@ -148,7 +196,7 @@ const BookReader = () => {
                 setMatchingPages(found);
                 if (found.length > 0) {
                     setMatchIndex(0);
-                    goToPage(found[0]);
+                    goToPage(found[0], true);
                 } else {
                     setMatchIndex(-1);
                 }
@@ -168,7 +216,7 @@ const BookReader = () => {
             if (matchingPages.length === 0) return;
             const nextIdx = (matchIndex + delta + matchingPages.length) % matchingPages.length;
             setMatchIndex(nextIdx);
-            goToPage(matchingPages[nextIdx]);
+            goToPage(matchingPages[nextIdx], true);
         },
         [goToPage, matchIndex, matchingPages],
     );
@@ -182,7 +230,7 @@ const BookReader = () => {
         setIsSearching(false);
     }, []);
 
-    // Highlight matching text on the currently rendered page
+    // Highlight matching text on rendered pages
     const customTextRenderer = useCallback(
         ({ str }: { str: string }) => {
             const term = activeTerm.trim();
@@ -250,7 +298,7 @@ const BookReader = () => {
                     onSubmit={(e) => {
                         e.preventDefault();
                         const parsed = Number(pageInput);
-                        if (!Number.isNaN(parsed)) goToPage(parsed);
+                        if (!Number.isNaN(parsed)) goToPage(parsed, true);
                     }}
                     className="inline-flex items-center gap-1 text-[13px] tabular-nums text-gray-600 dark:text-gray-300"
                 >
@@ -350,16 +398,22 @@ const BookReader = () => {
                 ) : !book ? (
                     <p className="p-6 text-[14px] text-gray-500 dark:text-gray-400">Opening book…</p>
                 ) : (
-                    <div className="flex justify-center py-3 px-3" style={{ minWidth: 'fit-content' }}>
+                    <div className="flex flex-col items-center py-4 px-3" style={{ minWidth: 'fit-content' }}>
                         <Document
                             file={book.pdfUrl}
                             onLoadSuccess={(loadedPdf) => {
                                 setPdfDoc(loadedPdf);
                                 setNumPages(loadedPdf.numPages);
-                                setPage((p) => {
-                                    const clamped = Math.min(p, loadedPdf.numPages);
-                                    setPageInput(String(clamped));
-                                    return clamped;
+                                const target = Math.min(page, loadedPdf.numPages);
+                                setPage(target);
+                                setPageInput(String(target));
+
+                                // Wait for page wrappers to mount, then restore scroll position
+                                requestAnimationFrame(() => {
+                                    if (target > 1) {
+                                        pageRefs.current[target]?.scrollIntoView({ block: 'start' });
+                                    }
+                                    initialScrollDoneRef.current = true;
                                 });
                             }}
                             onLoadError={(e) => {
@@ -367,15 +421,30 @@ const BookReader = () => {
                                 setError("Couldn't load the PDF. Ask support to check the file link.");
                             }}
                             loading={<p className="p-6 text-[14px] text-gray-500 dark:text-gray-400">Loading pages…</p>}
+                            className="flex flex-col items-center gap-4"
                         >
-                            <Page
-                                pageNumber={page}
-                                width={pageWidth}
-                                renderTextLayer={true}
-                                customTextRenderer={customTextRenderer}
-                                renderAnnotationLayer={false}
-                                className="shadow-md bg-white"
-                            />
+                            {Array.from({ length: numPages }, (_, index) => {
+                                const pageNumber = index + 1;
+                                return (
+                                    <div
+                                        key={pageNumber}
+                                        ref={(el) => {
+                                            pageRefs.current[pageNumber] = el;
+                                        }}
+                                        data-page-number={pageNumber}
+                                        className="scroll-mt-4"
+                                    >
+                                        <Page
+                                            pageNumber={pageNumber}
+                                            width={pageWidth}
+                                            renderTextLayer={true}
+                                            customTextRenderer={customTextRenderer}
+                                            renderAnnotationLayer={false}
+                                            className="shadow-md bg-white"
+                                        />
+                                    </div>
+                                );
+                            })}
                         </Document>
                     </div>
                 )}
