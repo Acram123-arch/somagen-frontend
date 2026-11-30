@@ -258,6 +258,10 @@ const DrawerLayout = (
                                 {!isPaid && <Lock size={13} className="text-gray-400 shrink-0" />}
                             </button>
                         )}
+                      <button onClick={() => navigate('/library')} className={`${rowBase} ${isLibrary ? rowActive : rowIdle}`}>
+    <BookOpen size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+    <span className='flex-1 text-left text-[14px] sm:text-[16px] md:text-[18px] leading-none text-gray-500 dark:text-gray-400'>Library</span>
+</button>
                     </div>
 
                     {/* Support */}
