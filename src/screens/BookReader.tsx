@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { ArrowLeft, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
-import { db } from '../firebase'; // <-- adjust to where your firebase.ts lives
+import { db } from '../utils/firebase'; // <-- adjust to where your firebase.ts lives
 import type { Book } from './Library';
 
 // Vite-friendly worker setup (pdfjs-dist is installed with react-pdf)
