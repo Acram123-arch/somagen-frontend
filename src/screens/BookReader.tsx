@@ -14,7 +14,7 @@ import {
     Search,
     X,
 } from 'lucide-react';
-import { db } from '../firebase'; // <-- adjust to where your firebase.ts lives
+import { db } from '../utils/firebase'; // <-- adjust to where your firebase.ts lives
 import type { Book } from './Library';
 
 // Vite-friendly worker setup (pdfjs-dist is installed with react-pdf)
