@@ -190,6 +190,9 @@ const DrawerLayout = (
     const isChats = location.pathname === '/chats';
     const isUserPage = location.pathname === '/user';
 
+    // Mobile header label: shows the current screen name, falls back to the brand
+    const headerTitle = isLibrary ? 'Library' : isChats ? 'Chats' : 'SomaGen';
+
     return (
         <div
             className="drawer-shell fixed left-0 w-full flex text-left bg-white dark:bg-[#09090b] text-gray-900 dark:text-gray-100 overflow-hidden antialiased"
@@ -347,7 +350,7 @@ const DrawerLayout = (
 
                     <span 
                     //style={{ fontFamily: GEORGIA }} 
-                    className="flex-1 ml-1 text-left text-2xl font-bold tracking-tight text-gray-900 dark:text-white">SomaGen</span>
+                    className="flex-1 ml-1 text-left text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{headerTitle}</span>
 
                     <button
                         onClick={handleNewChat}
