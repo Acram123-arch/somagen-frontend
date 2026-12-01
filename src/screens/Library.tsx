@@ -92,8 +92,7 @@ const Library = () => {
     return (
         <div className="h-full overflow-y-auto">
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-2 md:pt-8 pb-10">
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Library</h1>
-                <p className="mt-1 text-[14px] text-gray-500 dark:text-gray-400">Pick a book and read it right here.</p>
+                <p className="text-[14px] text-gray-500 dark:text-gray-400">Pick a book and read it right here.</p>
 
                 {/* Search */}
                 <div className="relative mt-5 max-w-md">
