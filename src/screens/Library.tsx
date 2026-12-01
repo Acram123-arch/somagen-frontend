@@ -15,7 +15,7 @@ export type Book = {
     pdfUrl: string;
 };
 
-const LEVELS = ['All', 'O Level', 'A Level'] as const;
+const LEVELS = ['All', 'O level', 'A level'] as const;
 const CATEGORIES = ['All', 'Sciences', 'Arts'] as const;
 
 const chipBase =
