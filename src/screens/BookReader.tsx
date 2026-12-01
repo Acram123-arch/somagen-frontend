@@ -27,7 +27,8 @@ type ScrollMode = 'scroll' | 'single';
 const iconBtn =
     'h-9 w-9 inline-flex items-center justify-center rounded-lg text-gray-700 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent transition-colors focus:outline-none focus-visible:ring-2 ring-violet-500';
 
-const MODE_STORAGE_KEY = 'reader-scroll-mode';
+// New key (v2) so users with an old saved preference also get single page as the default
+const MODE_STORAGE_KEY = 'reader-scroll-mode-v2';
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -43,11 +44,12 @@ const BookReader = () => {
     const [pageInput, setPageInput] = useState('1');
     const [zoom, setZoom] = useState(1);
     const [boxWidth, setBoxWidth] = useState(0);
+    // Single page is the default; vertical scroll is the alternative
     const [scrollMode, setScrollMode] = useState<ScrollMode>(() => {
         try {
-            return localStorage.getItem(MODE_STORAGE_KEY) === 'single' ? 'single' : 'scroll';
+            return localStorage.getItem(MODE_STORAGE_KEY) === 'scroll' ? 'scroll' : 'single';
         } catch {
-            return 'scroll';
+            return 'single';
         }
     });
 
