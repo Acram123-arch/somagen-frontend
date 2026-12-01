@@ -9,7 +9,7 @@ export type Book = {
     title: string;
     author?: string;
     subject?: string;
-    level: 'O Level' | 'A Level';
+    level: 'O level' | 'A level';
     category: 'Sciences' | 'Arts';
     coverUrl?: string;
     pdfUrl: string;
