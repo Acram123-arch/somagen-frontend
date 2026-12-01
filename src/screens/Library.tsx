@@ -32,12 +32,21 @@ const Chip = ({ label, active, onClick }: { label: string; active: boolean; onCl
 );
 
 const BookCard = ({ book, onOpen }: { book: Book; onOpen: () => void }) => (
-    <button type="button" onClick={onOpen} className="group min-w-0 text-left focus:outline-none">
-        <div className="aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#F7F6F2] dark:bg-[#121214] border border-black/5 dark:border-white/10 shadow-sm group-hover:shadow-md group-focus-visible:ring-2 ring-violet-500 transition-shadow">
+    <button
+        type="button"
+        onClick={onOpen}
+        className="group flex h-full min-w-0 flex-col text-left focus:outline-none"
+    >
+        <div className="relative aspect-[3/4] w-full shrink-0 overflow-hidden rounded-xl bg-[#F7F6F2] dark:bg-[#121214] border border-black/5 dark:border-white/10 shadow-sm group-hover:shadow-md group-focus-visible:ring-2 ring-violet-500 transition-shadow">
             {book.coverUrl ? (
-                <img src={book.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <img
+                    src={book.coverUrl}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover"
+                />
             ) : (
-                <div className="h-full w-full min-h-0 flex flex-col justify-between gap-3 p-3.5 sm:p-4 bg-gradient-to-br from-violet-100 to-blue-100 dark:from-violet-950 dark:to-blue-950">
+                <div className="absolute inset-0 flex flex-col justify-between gap-3 p-3.5 sm:p-4 bg-gradient-to-br from-violet-100 to-blue-100 dark:from-violet-950 dark:to-blue-950">
                     <BookOpen size={20} className="shrink-0 text-violet-600 dark:text-violet-300" />
                     <span className="min-h-0 text-[14px] sm:text-[15px] font-semibold leading-snug text-gray-900 dark:text-white line-clamp-3 break-words">
                         {book.title}
@@ -46,7 +55,7 @@ const BookCard = ({ book, onOpen }: { book: Book; onOpen: () => void }) => (
             )}
         </div>
         <div className="mt-2.5 min-w-0 px-0.5">
-            <div className="text-[14px] font-medium leading-snug text-gray-900 dark:text-white line-clamp-2 break-words">
+            <div className="h-[2.75em] text-[14px] font-medium leading-snug text-gray-900 dark:text-white line-clamp-2 break-words">
                 {book.title}
             </div>
             <div className="mt-0.5 text-[12.5px] text-gray-500 dark:text-gray-400 truncate">
