@@ -4,9 +4,6 @@ import { Trash2, MoreVertical, Loader2, MessageSquare, WifiOff } from "lucide-re
 import api from "../services/api";
 import { useChatStore, useAuthStore } from "../components/state";
 
-// Same serif as the assistant replies / greeting
-//const HEADLINE_FONT = '"Times New Roman", Times, serif';
-
 const Chats = () => {
     const fetchAllSessions = useChatStore((state) => state.fetchAllSessions);
     const isInitialLoading = useChatStore((state) => state.isInitialLoading);
@@ -94,16 +91,9 @@ const Chats = () => {
 
             <div className="max-w-4xl mx-auto flex flex-col">
 
-                {/* Title */}
+                {/* Subtitle */}
                 <div className="mb-6">
-                    {/* "!" forces the size over any global h1 rule */}
-                    <h1
-                        //style={{ fontFamily: HEADLINE_FONT }}
-                        className="!text-xl md:!text-4xl font-normal text-gray-900 dark:text-white tracking-tight"
-                    >
-                        Chats
-                    </h1>
-                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1.5">
+                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
                         {isOnline && !isInitialLoading && sessions.length > 0
                             ? `${sessions.length} ${sessions.length === 1 ? 'conversation' : 'conversations'}`
                             : 'Access and manage your previous conversations.'}
