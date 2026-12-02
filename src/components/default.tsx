@@ -12,6 +12,7 @@ import HistP1 from '../assets/advHist1.png';
 import HistP2 from '../assets/advHist2.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
 import Ophy from '../assets/ophy.png';
+import OrdMtc from '../assets/ordMtc.png';
 
 type Level = 'A level' | 'O level';
 type Category = 'Sciences' | 'Arts';
@@ -139,6 +140,16 @@ const data: {
         category: 'Sciences',
         id: 10
     },
+    {
+    image: OrdMtc,
+    subject: 'ordinary_mathematics',
+    label: 'Ordinary Mathematics',
+    short: 'Algebra, geometry & statistics',
+    description: 'Build core skills in algebra, geometry, trigonometry and statistics, with step-by-step solutions and exam-style questions.',
+    level: 'O level',
+    category: 'Sciences',
+    id: 11
+},
     // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
 ];
 
