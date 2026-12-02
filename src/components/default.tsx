@@ -286,7 +286,7 @@ const Subjects = () => {
 
                                 {/* Text */}
                                 <div className="px-1.5 pt-2 pb-2 sm:px-2 sm:pt-3 sm:pb-3 flex-1">
-                                    <h3 className="!text-base sm:!text-xl font-bold leading-snug">
+                                    <h3 className="!text-sm sm:!text-xl font-bold leading-snug">
                                         {item.label}
                                     </h3>
 
