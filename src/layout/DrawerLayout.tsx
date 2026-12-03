@@ -80,6 +80,10 @@ const DrawerLayout = (
     ) => {
     const { setSubject } = useChatStore();
     const setSessionId = useChatStore((state) => state.setSessionId);
+    // Used to show the open chat's title in the mobile header
+    const sessions = useChatStore((state) => state.sessions);
+    const sessionId = useChatStore((state) => state.sessionId);
+    const messages = useChatStore((state) => state.messages);
 
     const { user, userInfo, fetchUser, isSideBarOpen, setIsSideBarOpen } = useAuthStore();
 
@@ -190,8 +194,19 @@ const DrawerLayout = (
     const isChats = location.pathname === '/chats';
     const isUserPage = location.pathname === '/user';
 
-    // Mobile header label: shows the current screen name, falls back to the brand
-    const headerTitle = isLibrary ? 'Library' : isChats ? 'Chats' : 'SomaGen';
+    // Title of the open chat: saved session title, else the first user message
+    const activeSessionTitle = sessionId
+        ? sessions?.find((s: any) => s.id === sessionId)?.title
+        : undefined;
+    const firstUserText = messages?.find((m: any) => m.role === 'user')?.text;
+    const chatTitle =
+        isHome && messages?.length > 0
+            ? String(activeSessionTitle || firstUserText || '').trim()
+            : '';
+
+    // Mobile header label: current screen name, or the open chat's title, else the brand
+    const headerTitle = isLibrary ? 'Library' : isChats ? 'Chats' : chatTitle || 'SomaGen';
+    const showingChatTitle = !!chatTitle && !isLibrary && !isChats;
 
     return (
         <div
@@ -262,10 +277,10 @@ const DrawerLayout = (
                                 {!isPaid && <Lock size={13} className="text-gray-400 shrink-0" />}
                             </button>
                         )}
-                      <button onClick={() => navigate('/library')} className={`${rowBase} ${isLibrary ? rowActive : rowIdle}`}>
-    <BookOpen size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-    <span className='flex-1 text-left text-[14px] sm:text-[16px] md:text-[18px] leading-none text-gray-500 dark:text-gray-400'>Library</span>
-</button>
+                        <button onClick={() => navigate('/library')} className={`${rowBase} ${isLibrary ? rowActive : rowIdle}`}>
+                            <BookOpen size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+                            <span className='flex-1 text-left text-[14px] sm:text-[16px] md:text-[18px] leading-none text-gray-500 dark:text-gray-400'>Library</span>
+                        </button>
                     </div>
 
                     {/* Support */}
@@ -348,13 +363,19 @@ const DrawerLayout = (
                         <Menu size={22} />
                     </button>
 
-                    <span 
-                    //style={{ fontFamily: GEORGIA }} 
-                    className="flex-1 ml-1 text-left text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{headerTitle}</span>
+                    {/* Screen name, or the open chat's title (truncated so it never pushes the + button off) */}
+                    <span
+                        title={headerTitle}
+                        className={`flex-1 min-w-0 mx-1 text-left font-bold tracking-tight text-gray-900 dark:text-white truncate ${
+                            showingChatTitle ? 'text-lg' : 'text-2xl'
+                        }`}
+                    >
+                        {headerTitle}
+                    </span>
 
                     <button
                         onClick={handleNewChat}
-                        className="p-2 text-gray-200 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors focus:outline-none bg-violet-600"
+                        className="p-2 text-gray-200 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors focus:outline-none bg-violet-600 shrink-0"
                         aria-label="New chat"
                     >
                         <Plus size={16} strokeWidth={3} />
