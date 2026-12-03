@@ -366,8 +366,8 @@ const DrawerLayout = (
                     {/* Screen name, or the open chat's title (truncated so it never pushes the + button off) */}
                     <span
                         title={headerTitle}
-                        className={`flex-1 min-w-0 mx-1 text-left font-bold tracking-tight text-gray-900 dark:text-white truncate ${
-                            showingChatTitle ? 'text-lg' : 'text-2xl'
+                        className={`flex-1 min-w-0 mx-1 text-left tracking-tight text-gray-900 dark:text-white truncate ${
+                            showingChatTitle ? 'text-base font-semibold' : 'text-2xl font-bold'
                         }`}
                     >
                         {headerTitle}
