@@ -95,7 +95,7 @@ export const useChatStore = create<ChatState>()(
             setSessionId: (id: string) => set({ sessionId: id }),
             setMessages: (lis: EventMessage[]) => set({ messages: lis }),
             addMessage: (newMessage: EventMessage) => set((state) => ({ messages: [...state.messages, newMessage] })),
-            
+
             setActiveSessionId: (id: string) => set({
                 sessionId: id,
                 messages: [],
@@ -109,14 +109,14 @@ export const useChatStore = create<ChatState>()(
                         set({ isInitialLoading: false });
                         return () => {}; // No user, return empty unsubscribe function
                     }
-                    
+
                     // UPDATED: Query the new chat_sessions collection
                     const q = query(
                         collection(db, 'chat_sessions'),
                         where("uid", "==", user.uid),
                         orderBy("created_at", "desc") // Sort newest chats first
                     );
-                    
+
                     const unsubscribe = onSnapshot(q,
                         (snapshot) => {
                             // Extract id, title, and timestamp
@@ -125,7 +125,7 @@ export const useChatStore = create<ChatState>()(
                                 title: doc.data().title || "New Conversation",
                                 created_at: doc.data().created_at
                             }));
-                            
+
                             set({ sessions: sessionsData, isInitialLoading: false, chatError: false });
                         },
                         (error) => {
@@ -147,7 +147,7 @@ export const useChatStore = create<ChatState>()(
                     set({ isInitialLoading: true });
                     // Keep this pointing to your ADK's actual session collection to fetch the raw messages
                     const docSnap = await getDoc(doc(db, "cbc_tutor_sessions", sessionId));
-                    
+
                     if (docSnap.exists()) {
                         const data = docSnap.data();
                         const eventsData: FirestoreEvent[] = data?.events || [];
@@ -354,7 +354,7 @@ export const useAuthStore = create<AuthState>()(
             try{
                 const docRef = doc(db,"users",user.uid)
                 const docSnap = await getDoc(docRef);
-                
+
                 if (docSnap.exists()){
                     set({
                         userInfo:docSnap.data() as UserData,
@@ -441,6 +441,8 @@ interface Topic{
 interface TopicStore{
     topics:Topic[];
     loadingTopics:boolean;
+    // Levels the subject exists at when nothing matched the user's level, e.g. ["A level"]
+    otherLevels:string[];
 
     setTopics:(topics:Topic[])=>void;
     setLoadingTopics:(loading:boolean)=>void;
@@ -452,13 +454,15 @@ export const useTopicStore = create<TopicStore>((set)=>(
     {
         topics:[],
         loadingTopics:false,
+        otherLevels:[],
 
         setTopics:(topics)=>set({topics}),
         setLoadingTopics:(loadingTopics)=>set({loadingTopics}),
 
         fetchTopics:async (subject, level:string) =>{
             try{
-                set({loadingTopics:true});
+                // Clear old results so the previous subject's topics never show for this one
+                set({loadingTopics:true, topics:[], otherLevels:[]});
                 const subjectsRef = collection(db, "subjects");
 
                 const q = query(
@@ -468,7 +472,12 @@ export const useTopicStore = create<TopicStore>((set)=>(
                 )
                 const snapShot = await getDocs(q);
                 if (snapShot.empty){
-                    set({topics:[]});
+                    // Nothing at the user's level: does the subject exist at another level?
+                    const anyLevel = await getDocs(query(subjectsRef, where("name","==",subject)));
+                    const levels = anyLevel.docs
+                        .map((d)=>String(d.data().level ?? "").trim())
+                        .filter(Boolean);
+                    set({topics:[], otherLevels:levels});
                     return;
                 }
                 const subjectDoc = snapShot.docs[0];
@@ -482,7 +491,7 @@ export const useTopicStore = create<TopicStore>((set)=>(
                 set({topics})
             }catch (error) {
                 console.error("fetchTopics error:",error)
-                set({topics:[]})
+                set({topics:[], otherLevels:[]})
             }finally{
                 set({loadingTopics:false})
             }
