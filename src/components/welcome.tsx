@@ -111,7 +111,7 @@ const dropdownPanel = "absolute z-20 w-full mt-2 bg-white dark:bg-[#1c1c1f] bord
 const Welcome = ({ sendMessage, loading }: Props) => {
     const { subject } = useChatStore();
     const { userInfo, fetchUser, user } = useAuthStore();
-    const { topics, fetchTopics, loadingTopics } = useTopicStore();
+    const { topics, fetchTopics, loadingTopics, otherLevels } = useTopicStore();
 
     // Role is saved on the profile at signup. Cast so this compiles even if your
     // UserData type doesn't list it yet (better: add `role` to UserData).
@@ -136,6 +136,10 @@ const Welcome = ({ sendMessage, loading }: Props) => {
     const [pendingTool, setPendingTool] = useState(false);
 
     const level = userInfo?.level_of_education || 'O level';
+
+    // Signed in, subject exists, but only at a level other than the user's.
+    // Other empty cases (no search match, no topics, query failed) keep "No topics found".
+    const levelMismatch = !!user && !loadingTopics && topics.length === 0 && otherLevels.length > 0;
 
     const dropdownRef = useRef<HTMLDivElement>(null);
     // Hidden with the "Ask a question" section:
@@ -419,6 +423,14 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                                                                 </li>
                                                             );
                                                         })
+                                                    ) : levelMismatch ? (
+                                                        <li className="px-4 py-6 text-center text-xs sm:text-sm text-gray-600 dark:text-gray-300">
+                                                            This subject is offered at {otherLevels.join(' / ')}, but your profile is set to {level}. To see
+                                                            its topics, change your level of education in your{' '}
+                                                            <a href="/user" className="font-semibold text-violet-600 dark:text-violet-400 underline underline-offset-2">
+                                                                profile
+                                                            </a>.
+                                                        </li>
                                                     ) : (
                                                         <li className="px-4 py-6 text-gray-500 text-center text-xs sm:text-sm">No topics found</li>
                                                     )}
