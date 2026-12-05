@@ -13,6 +13,8 @@ import HistP2 from '../assets/advHist2.png';
 import { ArrowUpRight, CircleDot } from 'lucide-react';
 import Ophy from '../assets/ophy.png';
 import OrdMtc from '../assets/ordMtc.png';
+import EntP1 from '../assets/entP1.png';
+
 
 type Level = 'A level' | 'O level';
 type Category = 'Sciences' | 'Arts';
@@ -149,7 +151,17 @@ const data: {
     level: 'O level',
     category: 'Sciences',
     id: 11
-},
+    },
+    {
+        image: EntP1,
+        subject: 'entrepreneurship_p1',
+        label: 'Entrepreneurship P1',
+        short: 'Ideas, startups & enterprise',
+        description: 'Explore business ideas, enterprise planning and start-up management, with case studies, exam-style questions and clear explanations.',
+        level: 'A level',
+        category: 'Arts',
+        id: 12
+    },
     // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
 ];
 
