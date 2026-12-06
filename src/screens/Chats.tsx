@@ -125,7 +125,9 @@ const Chats = () => {
                     </p>
                 </div>
 
-                <div className="flex flex-col gap-2 pb-20">
+                <div className="flex flex-col pb-20">
+                    {sessions.length > 0 && (
+                    <div className="flex flex-col rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-white/5">
                     {sessions.map((item) => (
                         <div
                             key={item.id}
@@ -138,7 +140,7 @@ const Chats = () => {
                                     handleOpenChat(item.id);
                                 }
                             }}
-                            className="relative flex flex-row justify-between items-center gap-3 pl-4 pr-2 py-3 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-white/5 hover:border-black/20 dark:hover:bg-white/10 cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
+                            className="relative flex flex-row justify-between items-center gap-3 pl-4 pr-2 py-3 first:rounded-t-xl last:rounded-b-xl hover:bg-black/[0.03] dark:hover:bg-white/10 cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500/40"
                         >
                             {/* Title + time */}
                             <div className="flex flex-col flex-1 min-w-0">
@@ -189,6 +191,8 @@ const Chats = () => {
                             </div>
                         </div>
                     ))}
+                    </div>
+                    )}
 
                     {/* Loading State */}
                     {isOnline && isInitialLoading && (
