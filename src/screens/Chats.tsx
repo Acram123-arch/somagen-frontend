@@ -4,6 +4,31 @@ import { Trash2, MoreVertical, Loader2, MessageSquare, WifiOff } from "lucide-re
 import api from "../services/api";
 import { useChatStore, useAuthStore } from "../components/state";
 
+// Firestore Timestamp | Date | number | null -> "5 minutes ago", "Yesterday", "12 Mar 2026"
+const formatChatTime = (ts: any): string => {
+    if (!ts) return "Just now"; // serverTimestamp is null until the write is confirmed
+    const date: Date =
+        typeof ts.toDate === "function" ? ts.toDate()
+        : ts.seconds ? new Date(ts.seconds * 1000)
+        : new Date(ts);
+    if (isNaN(date.getTime())) return "";
+
+    const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+    if (diffSec < 60) return "Just now";
+    const mins = Math.floor(diffSec / 60);
+    if (mins < 60) return `${mins} ${mins === 1 ? "minute" : "minutes"} ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs} ${hrs === 1 ? "hour" : "hours"} ago`;
+    const days = Math.floor(hrs / 24);
+    if (days === 1) return "Yesterday";
+    if (days < 7) return `${days} days ago`;
+    return date.toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: date.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined,
+    });
+};
+
 const Chats = () => {
     const fetchAllSessions = useChatStore((state) => state.fetchAllSessions);
     const isInitialLoading = useChatStore((state) => state.isInitialLoading);
@@ -115,11 +140,13 @@ const Chats = () => {
                             }}
                             className="relative flex flex-row justify-between items-center gap-3 pl-4 pr-2 py-3 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-white/5 hover:border-black/20 dark:hover:bg-white/10 cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
                         >
-                            {/* Title */}
-                            <div className="flex items-center gap-3 flex-1 min-w-0">
-                                <MessageSquare size={18} strokeWidth={1.75} className="text-gray-400 dark:text-gray-500 shrink-0" />
+                            {/* Title + time */}
+                            <div className="flex flex-col flex-1 min-w-0">
                                 <span className="text-gray-900 dark:text-gray-100 font-medium text-sm sm:text-[15px] truncate">
                                     {item.title || "New Conversation"}
+                                </span>
+                                <span className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                    {formatChatTime(item.created_at)}
                                 </span>
                             </div>
 
