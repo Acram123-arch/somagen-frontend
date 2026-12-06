@@ -14,6 +14,8 @@ import { ArrowUpRight, CircleDot } from 'lucide-react';
 import Ophy from '../assets/ophy.png';
 import OrdMtc from '../assets/ordMtc.png';
 import EntP1 from '../assets/entP1.png';
+import EntP2 from '../assets/entP2.png';
+import OrdBio from '../assets/ordBio.png';
 
 
 type Level = 'A level' | 'O level';
@@ -143,14 +145,14 @@ const data: {
         id: 10
     },
     {
-    image: OrdMtc,
-    subject: 'ordinary_mathematics',
-    label: 'Ordinary Mathematics',
-    short: 'Algebra, geometry & statistics',
-    description: 'Build core skills in algebra, geometry, trigonometry and statistics, with step-by-step solutions and exam-style questions.',
-    level: 'O level',
-    category: 'Sciences',
-    id: 11
+        image: OrdMtc,
+        subject: 'ordinary_mathematics',
+        label: 'Ordinary Mathematics',
+        short: 'Algebra, geometry & statistics',
+        description: 'Build core skills in algebra, geometry, trigonometry and statistics, with step-by-step solutions and exam-style questions.',
+        level: 'O level',
+        category: 'Sciences',
+        id: 11
     },
     {
         image: EntP1,
@@ -161,6 +163,26 @@ const data: {
         level: 'A level',
         category: 'Arts',
         id: 12
+    },
+    {
+        image: OrdBio,
+        subject: 'ordinary_biology',
+        label: 'Ordinary Biology',
+        short: 'Cells, organisms & ecosystems',
+        description: 'Build a solid foundation in cells, living organisms, human body systems and ecosystems, with clear explanations and exam-style questions.',
+        level: 'O level',
+        category: 'Sciences',
+        id: 13
+    },
+    {
+        image: EntP2,
+        subject: 'entrepreneurship_p2',
+        label: 'Entrepreneurship P2',
+        short: 'Ideas, startups & enterprise',
+        description: 'Explore business ideas, enterprise planning and start-up management, with case studies, exam-style questions and clear explanations.',
+        level: 'A level',
+        category: 'Arts',
+        id: 14
     },
     // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
 ];
