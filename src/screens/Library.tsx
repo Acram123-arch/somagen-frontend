@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { BookOpen, Search } from 'lucide-react';
 import { db } from '../utils/firebase'; // <-- adjust to where your firebase.ts lives
+import AuthGate from '../components/authSheet';
+import { useAuthStore } from '../components/state';
 
 export type Book = {
     id: string;
@@ -67,12 +69,20 @@ const BookCard = ({ book, onOpen }: { book: Book; onOpen: () => void }) => (
 
 const Library = () => {
     const navigate = useNavigate();
+    const { user, fetchUser } = useAuthStore();
+    const [isAuthOpen, setIsAuthOpen] = useState(false);
     const [books, setBooks] = useState<Book[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [level, setLevel] = useState<(typeof LEVELS)[number]>('All');
     const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All');
     const [search, setSearch] = useState('');
+
+    // Same pattern as ChatScreen. Remove if you already call fetchUser higher up.
+    useEffect(() => {
+        const unsubscribe = fetchUser();
+        return () => unsubscribe();
+    }, [fetchUser]);
 
     useEffect(() => {
         (async () => {
@@ -87,6 +97,15 @@ const Library = () => {
             }
         })();
     }, []);
+
+    // Guests see the sign-in gate instead of opening the book
+    const openBook = (id: string) => {
+        if (!user) {
+            setIsAuthOpen(true);
+            return;
+        }
+        navigate(`/library/${id}`);
+    };
 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
@@ -142,12 +161,14 @@ const Library = () => {
                     ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-7">
                             {filtered.map((b) => (
-                                <BookCard key={b.id} book={b} onOpen={() => navigate(`/library/${b.id}`)} />
+                                <BookCard key={b.id} book={b} onOpen={() => openBook(b.id)} />
                             ))}
                         </div>
                     )}
                 </div>
             </div>
+
+            <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
         </div>
     );
 };
