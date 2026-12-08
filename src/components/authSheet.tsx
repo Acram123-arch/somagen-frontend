@@ -80,7 +80,7 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                     </h2>
 
                     <p className="mt-3 text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
-                        Track what you learned, test what you know, and master difficult concepts faster. Sign in to sync across devices.
+                        Save what you create, read books in the e-library, and pick up where you left off. Sign in to sync across all your devices.
                     </p>
 
                     {/* Actions */}
