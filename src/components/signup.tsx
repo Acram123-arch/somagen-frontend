@@ -297,6 +297,9 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                                                 className={`${inputBase} pl-16 tracking-wide ${showValidationErrors && isPhoneInvalid ? borderErr : borderOk}`}
                                             />
                                         </div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+                                            Use your own number that can receive SMS. We'll send a verification code to it if you ever need to reset your password.
+                                        </p>
                                     </div>
 
                                     {/* Role: Student or Teacher */}
