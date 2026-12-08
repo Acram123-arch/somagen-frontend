@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
-import { BookOpen, Search } from 'lucide-react';
+import { BookOpen, Lock, Search } from 'lucide-react';
 import { db } from '../utils/firebase'; // <-- adjust to where your firebase.ts lives
 import AuthGate from '../components/authSheet';
 import { useAuthStore } from '../components/state';
@@ -15,6 +15,23 @@ export type Book = {
     category: 'Sciences' | 'Arts';
     coverUrl?: string;
     pdfUrl: string;
+};
+
+// Turns a Firebase error code into a message the reader can act on
+const libraryErrorMessage = (code?: string) => {
+    switch (code) {
+        case 'permission-denied':
+            return "The library isn't available right now. Please try again later or contact support.";
+        case 'unavailable':
+        case 'deadline-exceeded':
+            return "Can't reach the server. Check your internet connection and try again.";
+        case 'failed-precondition':
+            return 'The library is being set up. Please try again in a few minutes.';
+        case 'resource-exhausted':
+            return 'The library is very busy right now. Please try again shortly.';
+        default:
+            return "Something went wrong while loading the library. Please try again.";
+    }
 };
 
 const LEVELS = ['All', 'O level', 'A level'] as const;
@@ -69,43 +86,51 @@ const BookCard = ({ book, onOpen }: { book: Book; onOpen: () => void }) => (
 
 const Library = () => {
     const navigate = useNavigate();
-    const { user, fetchUser } = useAuthStore();
-    const [isAuthOpen, setIsAuthOpen] = useState(false);
     const [books, setBooks] = useState<Book[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [needsSignIn, setNeedsSignIn] = useState(false);
+    const [isAuthOpen, setIsAuthOpen] = useState(false);
+    const { user, fetchUser } = useAuthStore();
     const [level, setLevel] = useState<(typeof LEVELS)[number]>('All');
     const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All');
     const [search, setSearch] = useState('');
 
-    // Same pattern as ChatScreen. Remove if you already call fetchUser higher up.
+    // Keep auth state fresh. Remove if you already call fetchUser higher up.
     useEffect(() => {
         const unsubscribe = fetchUser();
         return () => unsubscribe();
     }, [fetchUser]);
 
+    // Load books; reload when the user signs in or out
+    const uid = user?.uid;
     useEffect(() => {
+        let cancelled = false;
         (async () => {
+            setLoading(true);
+            setError('');
+            setNeedsSignIn(false);
             try {
                 const snap = await getDocs(query(collection(db, 'books'), orderBy('title')));
+                if (cancelled) return;
                 setBooks(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Book, 'id'>) })));
-            } catch (e) {
+            } catch (e: any) {
+                if (cancelled) return;
                 console.error(e);
-                setError("Couldn't load the library. Check your connection and try again.");
+                if (e?.code === 'permission-denied') {
+                    // Rules require login to read the library: ask the guest to sign in
+                    setNeedsSignIn(true);
+                } else {
+                    setError(libraryErrorMessage(e?.code));
+                }
             } finally {
-                setLoading(false);
+                if (!cancelled) setLoading(false);
             }
         })();
-    }, []);
-
-    // Guests see the sign-in gate instead of opening the book
-    const openBook = (id: string) => {
-        if (!user) {
-            setIsAuthOpen(true);
-            return;
-        }
-        navigate(`/library/${id}`);
-    };
+        return () => {
+            cancelled = true;
+        };
+    }, [uid]);
 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
@@ -152,6 +177,21 @@ const Library = () => {
                                 <div key={i} className="aspect-[3/4] rounded-xl bg-black/[0.05] dark:bg-white/5 animate-pulse" />
                             ))}
                         </div>
+                    ) : needsSignIn ? (
+                        <div className="flex flex-col items-center gap-3 py-16 text-center">
+                            <Lock size={28} className="text-violet-600 dark:text-violet-400" />
+                            <p className="text-[15px] font-medium text-gray-900 dark:text-white">Sign in to browse the library</p>
+                            <p className="max-w-xs text-[14px] text-gray-500 dark:text-gray-400">
+                                Create a free account or sign in to see and read all the books.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => setIsAuthOpen(true)}
+                                className="h-10 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[14px] font-medium transition-colors"
+                            >
+                                Sign in
+                            </button>
+                        </div>
                     ) : error ? (
                         <p className="text-[14px] text-red-600 dark:text-red-400">{error}</p>
                     ) : filtered.length === 0 ? (
@@ -161,7 +201,7 @@ const Library = () => {
                     ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-7">
                             {filtered.map((b) => (
-                                <BookCard key={b.id} book={b} onOpen={() => openBook(b.id)} />
+                                <BookCard key={b.id} book={b} onOpen={() => navigate(`/library/${b.id}`)} />
                             ))}
                         </div>
                     )}
