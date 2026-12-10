@@ -19,7 +19,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api'; // adjust to wherever your axios file lives
 
 // Shared row styles for the popover (flat, compact, like Claude's account menu)
-const menuRow = "flex items-center justify-start gap-3 w-full h-9 px-3 rounded-lg text-sm text-left text-gray-800 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors";
+const menuRow = "flex items-center justify-start gap-3 lg:gap-2.5 w-full h-9 lg:h-8 px-3 rounded-lg text-sm text-left text-gray-800 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors";
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -52,7 +52,7 @@ const SlidingToggle = <T extends string>({
         <div
             role="radiogroup"
             aria-label={label}
-            className={`relative grid h-8 p-[3px] rounded-lg bg-black/[0.06] dark:bg-white/[0.08] transition-opacity ${disabled ? 'opacity-60' : ''}`}
+            className={`relative grid h-8 lg:h-7 p-[3px] rounded-lg bg-black/[0.06] dark:bg-white/[0.08] transition-opacity ${disabled ? 'opacity-60' : ''}`}
             style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
         >
             {idx >= 0 && (
@@ -75,7 +75,7 @@ const SlidingToggle = <T extends string>({
                         aria-checked={active}
                         disabled={disabled}
                         onClick={() => !active && onChange(o.value)}
-                        className={`relative z-10 flex items-center justify-center rounded-md text-[13px] font-medium whitespace-nowrap transition-colors active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
+                        className={`relative z-10 flex items-center justify-center rounded-md text-[13px] lg:text-[12px] font-medium whitespace-nowrap transition-colors active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
                             active
                                 ? 'text-gray-900 dark:text-white'
                                 : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
@@ -106,11 +106,11 @@ const ToggleRow = <T extends string>({
     onChange: (v: T) => void;
     disabled?: boolean;
 }) => (
-    <div className="flex items-start justify-start gap-3 px-3 py-1.5 text-left">
-        <Icon size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0 mt-px" />
+    <div className="flex items-start justify-start gap-3 lg:gap-2.5 px-3 py-1.5 lg:py-1 text-left">
+        <Icon size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-gray-500 dark:text-gray-400 shrink-0 mt-px" />
         <div className="flex-1 min-w-0">
-            <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">{label}</div>
-            <div className="mt-2">
+            <div className="text-[18px] lg:text-[13px] leading-none text-gray-500 dark:text-gray-400">{label}</div>
+            <div className="mt-2 lg:mt-1.5">
                 <SlidingToggle label={label} options={options} value={value} onChange={onChange} disabled={disabled} />
             </div>
         </div>
@@ -274,15 +274,15 @@ const Profile = () => {
 
             {/* Popover (pops UP) */}
             {isOpen && (
-                <div className="absolute bottom-full left-0 mb-2 w-full min-w-[260px] bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 z-[100] p-1.5 animate-in fade-in slide-in-from-bottom-1 duration-150">
+                <div className="absolute bottom-full left-0 mb-2 w-full min-w-[260px] lg:w-[300px] bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 z-[100] p-1.5 animate-in fade-in slide-in-from-bottom-1 duration-150">
 
                     {/* Account summary (muted, like the email line in Claude) */}
                     <div className="px-3 pt-2 pb-2.5">
-                        <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                        <div className="text-sm lg:text-[13px] font-medium text-gray-900 dark:text-white truncate">
                             {userInfo?.first_name} {userInfo?.last_name}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-xs text-gray-500 dark:text-gray-400">{plan} plan</span>
+                            <span className="text-xs lg:text-[11px] text-gray-500 dark:text-gray-400">{plan} plan</span>
                             {isPro && (
                                 <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
                                     daysLeft <= 7
@@ -300,11 +300,11 @@ const Profile = () => {
 
                     {/* Details */}
                     <div className="py-1.5 space-y-0.5">
-                        <div className="flex items-center justify-start gap-3 px-3 py-1.5 text-left">
-                            <Phone size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                        <div className="flex items-center justify-start gap-3 lg:gap-2.5 px-3 py-1.5 lg:py-1 text-left">
+                            <Phone size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
                             <div className="min-w-0">
-                                <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Phone</div>
-                                <div className="text-[13px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.phone_number || 'N/A'}</div>
+                                <div className="text-[18px] lg:text-[13px] leading-none text-gray-500 dark:text-gray-400">Phone</div>
+                                <div className="text-[13px] lg:text-[12px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.phone_number || 'N/A'}</div>
                             </div>
                         </div>
 
@@ -329,16 +329,16 @@ const Profile = () => {
                         />
 
                         {profileError && (
-                            <p className="px-3 py-1 text-xs text-red-600 dark:text-red-400">{profileError}</p>
+                            <p className="px-3 py-1 text-xs lg:text-[11px] text-red-600 dark:text-red-400">{profileError}</p>
                         )}
 
                         {/* Subscription expiry (only if active) */}
                         {isPro && (
-                            <div className="flex items-center justify-start gap-3 px-3 py-1.5 text-left">
-                                <Calendar size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                            <div className="flex items-center justify-start gap-3 lg:gap-2.5 px-3 py-1.5 lg:py-1 text-left">
+                                <Calendar size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
                                 <div className="min-w-0">
-                                    <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Active until</div>
-                                    <div className="text-[13px] text-gray-800 dark:text-gray-200 truncate mt-1">{formattedExpiryDate}</div>
+                                    <div className="text-[18px] lg:text-[13px] leading-none text-gray-500 dark:text-gray-400">Active until</div>
+                                    <div className="text-[13px] lg:text-[12px] text-gray-800 dark:text-gray-200 truncate mt-1">{formattedExpiryDate}</div>
                                 </div>
                             </div>
                         )}
@@ -353,26 +353,26 @@ const Profile = () => {
                             className={menuRow}
                         >
                             {isPro
-                                ? <Sparkles size={16} strokeWidth={1.75} className="text-violet-600 dark:text-violet-400 shrink-0" />
-                                : <Rocket size={16} strokeWidth={1.75} className="text-violet-600 dark:text-violet-400 shrink-0" />}
-                            <span className="text-[18px] leading-none text-gray-500 dark:text-gray-400">{isPro ? 'Extend subscription' : 'Upgrade to Pro'}</span>
+                                ? <Sparkles size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-violet-600 dark:text-violet-400 shrink-0" />
+                                : <Rocket size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-violet-600 dark:text-violet-400 shrink-0" />}
+                            <span className="text-[18px] lg:text-[13px] leading-none text-gray-500 dark:text-gray-400">{isPro ? 'Extend subscription' : 'Upgrade to Pro'}</span>
                         </button>
 
                         <button
                             onClick={handleLogOut}
                             className={menuRow}
                         >
-                            <LogOut size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
-                            <span className='text-[18px] leading-none text-gray-500 dark:text-gray-400'>Log out</span>
+                            <LogOut size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
+                            <span className='text-[18px] lg:text-[13px] leading-none text-gray-500 dark:text-gray-400'>Log out</span>
                         </button>
 
                         {/* Delete account (always last) */}
                         <button
                             onClick={openDeleteConfirm}
-                            className="flex items-center justify-start gap-3 w-full h-9 px-3 rounded-lg text-sm text-left hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                            className="flex items-center justify-start gap-3 lg:gap-2.5 w-full h-9 lg:h-8 px-3 rounded-lg text-sm text-left hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
                         >
-                            <Trash2 size={16} strokeWidth={1.75} className="text-red-600 dark:text-red-400 shrink-0" />
-                            <span className="text-[18px] leading-none text-red-600 dark:text-red-400">Delete account</span>
+                            <Trash2 size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-red-600 dark:text-red-400 shrink-0" />
+                            <span className="text-[18px] lg:text-[13px] leading-none text-red-600 dark:text-red-400">Delete account</span>
                         </button>
                     </div>
                 </div>
@@ -381,7 +381,7 @@ const Profile = () => {
             {/* Trigger: account card (like Claude's bottom-left user card) */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full flex items-center justify-start gap-3 p-2 rounded-xl text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
+                className={`w-full flex items-center justify-start gap-3 lg:gap-2.5 p-2 lg:p-1.5 rounded-xl text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
                     isOpen
                     ? 'bg-black/[0.06] dark:bg-white/10'
                     : 'hover:bg-black/[0.04] dark:hover:bg-white/5'
@@ -389,21 +389,21 @@ const Profile = () => {
                 aria-expanded={isOpen}
                 aria-haspopup="menu"
             >
-                <div className="w-9 h-9 rounded-full bg-violet-600 flex items-center justify-center shrink-0 font-semibold text-white text-xs tracking-wide">
+                <div className="w-9 h-9 lg:w-8 lg:h-8 rounded-full bg-violet-600 flex items-center justify-center shrink-0 font-semibold text-white text-xs lg:text-[11px] tracking-wide">
                     {initials || '??'}
                 </div>
 
                 <div className="flex-1 min-w-0 text-left">
-                    <div className="text-sm font-medium text-gray-900 dark:text-white truncate leading-tight">
+                    <div className="text-sm lg:text-[13px] font-medium text-gray-900 dark:text-white truncate leading-tight">
                         {userInfo?.first_name} {userInfo?.last_name}
                     </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                    <div className="text-xs lg:text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
                         {plan} plan
                         {isPro && daysLeft > 0 && <span> · {daysLeft}d left</span>}
                     </div>
                 </div>
 
-                <ChevronsUpDown size={16} className="text-gray-400 shrink-0" />
+                <ChevronsUpDown size={16} className="lg:w-3.5 lg:h-3.5 text-gray-400 shrink-0" />
             </button>
 
             {/* --- DELETE ACCOUNT CONFIRMATION MODAL (portaled so the sidebar can't clip it) --- */}
