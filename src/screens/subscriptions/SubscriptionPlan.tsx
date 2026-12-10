@@ -25,7 +25,7 @@ const SUPPORT_WHATSAPP_URL = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${en
 //const HEADLINE_FONT = '"Times New Roman", Times, serif';
 //const WORDMARK_FONT = 'Georgia, "Times New Roman", serif';
 
-const menuRow = "flex items-center justify-start gap-3 w-full h-9 px-3 rounded-lg text-sm text-left text-gray-800 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors";
+const menuRow = "flex items-center justify-start gap-3 lg:gap-2.5 w-full h-9 lg:h-8 px-3 rounded-lg text-sm text-left text-gray-800 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors";
 
 const StudentProfile = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -77,7 +77,7 @@ const StudentProfile = () => {
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
 
     // Subscription Logic
-    const isPro = userInfo?.subscription_status?.toUpperCase() === "ACTIVE";
+    const isPro = ["ACTIVE", "COMPLETED"].includes(String(userInfo?.subscription_status ?? "").trim().toUpperCase());
     const plan = isPro ? "Pro plan" : "Free plan";
 
     // Safely parse Firestore Date (handles live Timestamp, ISO string, & Zustand serialized JSON)
@@ -127,29 +127,29 @@ const StudentProfile = () => {
                 aria-expanded={isOpen}
                 aria-haspopup="menu"
             >
-                <div className="w-8 h-8 rounded-full bg-violet-600 flex items-center justify-center shrink-0 font-semibold text-white text-xs tracking-wide">
+                <div className="w-8 h-8 lg:w-7 lg:h-7 rounded-full bg-violet-600 flex items-center justify-center shrink-0 font-semibold text-white text-xs lg:text-[11px] tracking-wide">
                     {initials || '??'}
                 </div>
 
                 {/* Name - hidden on compact viewports */}
-                <span className="hidden sm:inline text-sm font-medium text-gray-800 dark:text-gray-200 max-w-[120px] truncate">
+                <span className="hidden sm:inline text-sm lg:text-[13px] font-medium text-gray-800 dark:text-gray-200 max-w-[120px] truncate">
                     {userInfo?.first_name || 'Account'}
                 </span>
 
-                <ChevronDown size={14} className={`text-gray-400 transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={14} className={`lg:w-3 lg:h-3 text-gray-400 transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Popover (pops down, aligned right) */}
             {isOpen && (
-                <div className="absolute top-full right-0 mt-2 w-64 sm:w-72 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 z-[100] p-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
+                <div className="absolute top-full right-0 mt-2 w-64 sm:w-72 lg:w-60 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 z-[100] p-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
 
                     {/* Account summary */}
                     <div className="px-3 pt-2 pb-2.5">
-                        <div className="text-[13px] sm:text-sm font-medium text-gray-900 dark:text-white truncate">
+                        <div className="text-[13px] sm:text-sm lg:text-[13px] font-medium text-gray-900 dark:text-white truncate">
                             {userInfo?.first_name} {userInfo?.last_name}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">{plan}</span>
+                            <span className="text-[11px] sm:text-xs lg:text-[11px] text-gray-500 dark:text-gray-400">{plan}</span>
                             {isPro && (
                                 <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
                                     daysLeft <= 7 
@@ -168,27 +168,27 @@ const StudentProfile = () => {
                     {/* Details (read-only) */}
                     <div className="py-1.5 space-y-0.5">
                         <div className="flex items-center justify-start gap-3 px-3 py-1.5">
-                            <Phone size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                            <Phone size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
                             <div className="min-w-0">
-                                <div className="text-xs sm:text-[18px] leading-none text-gray-500 dark:text-gray-400">Phone</div>
-                                <div className="text-[13px] sm:text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.phone_number || 'N/A'}</div>
+                                <div className="text-xs sm:text-[18px] lg:text-[11px] leading-none text-gray-500 dark:text-gray-400">Phone</div>
+                                <div className="text-[13px] sm:text-[15px] lg:text-[13px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.phone_number || 'N/A'}</div>
                             </div>
                         </div>
 
                         <div className="flex items-center justify-start gap-3 px-3 py-1.5">
-                            <GraduationCap size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                            <GraduationCap size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
                             <div className="min-w-0">
-                                <div className="text-xs sm:text-[18px] leading-none text-gray-500 dark:text-gray-400">Education</div>
-                                <div className="text-[13px] sm:text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.level_of_education || 'N/A'}</div>
+                                <div className="text-xs sm:text-[18px] lg:text-[11px] leading-none text-gray-500 dark:text-gray-400">Education</div>
+                                <div className="text-[13px] sm:text-[15px] lg:text-[13px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.level_of_education || 'N/A'}</div>
                             </div>
                         </div>
 
                         {isPro && (
                             <div className="flex items-center justify-start gap-3 px-3 py-1.5">
-                                <Calendar size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+                                <Calendar size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
                                 <div className="min-w-0">
-                                    <div className="text-xs sm:text-[18px] leading-none text-gray-500 dark:text-gray-400">Active until</div>
-                                    <div className="text-[13px] sm:text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{formattedExpiryDate}</div>
+                                    <div className="text-xs sm:text-[18px] lg:text-[11px] leading-none text-gray-500 dark:text-gray-400">Active until</div>
+                                    <div className="text-[13px] sm:text-[15px] lg:text-[13px] text-gray-800 dark:text-gray-200 truncate mt-1">{formattedExpiryDate}</div>
                                 </div>
                             </div>
                         )}
@@ -203,14 +203,14 @@ const StudentProfile = () => {
                             className={menuRow}
                         >
                             {isPro
-                                ? <Sparkles size={16} strokeWidth={1.75} className="text-violet-600 dark:text-violet-400 shrink-0" />
-                                : <Rocket size={16} strokeWidth={1.75} className="text-violet-600 dark:text-violet-400 shrink-0" />}
-                            <span className="text-[13px] sm:text-[18px]">{isPro ? 'Extend subscription' : 'Upgrade to Pro'}</span>
+                                ? <Sparkles size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-violet-600 dark:text-violet-400 shrink-0" />
+                                : <Rocket size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-violet-600 dark:text-violet-400 shrink-0" />}
+                            <span className="text-[13px] sm:text-[18px] lg:text-[13px]">{isPro ? 'Extend subscription' : 'Upgrade to Pro'}</span>
                         </button>
 
                         <button onClick={handleLogOut} className={menuRow}>
-                            <LogOut size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
-                            <span className="text-[13px] sm:text-sm">Log out</span>
+                            <LogOut size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
+                            <span className="text-[13px] sm:text-sm lg:text-[13px]">Log out</span>
                         </button>
                     </div>
                 </div>
@@ -276,15 +276,15 @@ const PaymentScreen = () => {
         <div className="fixed inset-0 overflow-y-auto overflow-x-hidden bg-[#FAF9F5] dark:bg-[#09090b] text-gray-900 dark:text-gray-100 pb-20 text-left">
 
             {/* Header (flat, thin border) */}
-            <header className="sticky top-0 bg-[#FAF9F5]/95 dark:bg-[#09090b]/95 px-4 md:px-8 z-50 h-14 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
+            <header className="sticky top-0 bg-[#FAF9F5]/95 dark:bg-[#09090b]/95 px-4 md:px-8 z-50 h-14 lg:h-12 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
 
                 {/* Left: back + brand */}
                 <div className="flex items-center gap-2 md:gap-4 h-full">
                     <button 
                         onClick={() => { navigate('/') }}
-                        className="flex items-center gap-1 pl-2 pr-3 h-9 rounded-lg transition-colors text-sm font-medium focus:outline-none hover:bg-black/5 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300"
+                        className="flex items-center gap-1 pl-2 pr-3 h-9 lg:h-8 rounded-lg transition-colors text-sm lg:text-[13px] font-medium focus:outline-none hover:bg-black/5 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300"
                     >
-                        <ChevronLeft className="w-4 h-4" />
+                        <ChevronLeft className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
                         <span className="hidden sm:inline">Back</span>
                     </button>
 
@@ -292,10 +292,10 @@ const PaymentScreen = () => {
                         onClick={() => navigate('/')}
                         className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
                     >
-                        <CircleDot strokeWidth={2.5} size={22} className="text-violet-600 dark:text-violet-400" />
+                        <CircleDot strokeWidth={2.5} size={22} className="lg:w-[18px] lg:h-[18px] text-violet-600 dark:text-violet-400" />
                         <span
                             //style={{ fontFamily: WORDMARK_FONT }}
-                            className="font-bold text-xl text-gray-900 dark:text-white hidden md:block tracking-tight"
+                            className="font-bold text-xl lg:text-lg text-gray-900 dark:text-white hidden md:block tracking-tight"
                         >
                             SomaGen
                         </span>
@@ -309,15 +309,15 @@ const PaymentScreen = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Get help on WhatsApp"
-                        className="flex items-center gap-1.5 h-9 px-2.5 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-white transition-colors"
+                        className="flex items-center gap-1.5 h-9 lg:h-8 px-2.5 rounded-lg text-sm lg:text-[13px] font-medium text-gray-600 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-white transition-colors"
                     >
-                        <HelpCircle size={18} strokeWidth={1.75} />
+                        <HelpCircle size={18} strokeWidth={1.75} className="lg:w-4 lg:h-4" />
                         <span className="hidden sm:inline">Help</span>
                     </a>
 
                     <div className="flex items-center gap-3">
                         {accountLabel && (
-                            <span className="hidden md:block text-sm font-medium text-gray-700 dark:text-gray-300">{accountLabel}</span>
+                            <span className="hidden md:block text-sm lg:text-[13px] font-medium text-gray-700 dark:text-gray-300">{accountLabel}</span>
                         )}
 
                         <StudentProfile/>
@@ -327,21 +327,21 @@ const PaymentScreen = () => {
 
             <main className="flex flex-col w-full items-center relative z-10">
                 {/* Title */}
-                <div className="text-center px-4 pt-14 md:pt-20 pb-10 md:pb-14 animate-in fade-in duration-500">
+                <div className="text-center px-4 pt-14 md:pt-20 lg:pt-12 pb-10 md:pb-14 lg:pb-10 animate-in fade-in duration-500">
                     <h1
                         //style={{ fontFamily: HEADLINE_FONT }}
-                        className="text-4xl md:text-5xl font-normal text-gray-900 dark:text-white mb-3 tracking-tight"
+                        className="text-4xl md:text-5xl lg:text-4xl font-normal text-gray-900 dark:text-white mb-3 tracking-tight"
                     >
                         Choose your plan
                     </h1>
-                    <p className="text-base md:text-lg text-gray-600 dark:text-gray-400 max-w-md mx-auto">
+                    <p className="text-base md:text-lg lg:text-[15px] text-gray-600 dark:text-gray-400 max-w-md mx-auto">
                         Join thousands of students discovering a better way to study and learn with SomaGen.
                     </p>
                 </div>
 
                 {/* Plans */}
-                <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-stretch">
+                <div className="w-full max-w-5xl lg:max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 lg:gap-5 items-stretch">
                         {data.map((item, index) => {
                             const isPopular = index === 1; // Highlight the middle tier
                             const priceNumber = Number(item.amount.replace('UGX ', ''));
@@ -358,27 +358,27 @@ const PaymentScreen = () => {
                                     {/* Popular badge */}
                                     {isPopular && (
                                         <span className="absolute -top-3 left-6 bg-violet-600 text-white text-[11px] font-semibold py-1 px-3 rounded-full inline-flex items-center gap-1">
-                                            <Sparkles size={12} />
+                                            <Sparkles size={12} className="lg:w-2.5 lg:h-2.5" />
                                             Most popular
                                         </span>
                                     )}
 
-                                    <div className="p-6 md:p-7">
+                                    <div className="p-6 md:p-7 lg:p-5">
                                         {/* Duration */}
-                                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white capitalize">
+                                        <h2 className="text-lg lg:text-base font-semibold text-gray-900 dark:text-white capitalize">
                                             {item.frequencyDetail}
                                         </h2>
-                                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">One-time payment</p>
+                                        <p className="text-sm lg:text-xs text-gray-500 dark:text-gray-400 mt-0.5">One-time payment</p>
 
                                         {/* Price */}
-                                        <div className="mt-5 mb-6 flex items-baseline gap-1.5">
+                                        <div className="mt-5 mb-6 lg:mt-4 lg:mb-4 flex items-baseline gap-1.5">
                                             <span
                                                 //style={{ fontFamily: HEADLINE_FONT }}
-                                                className="text-5xl font-normal text-gray-900 dark:text-white tracking-tight"
+                                                className="text-5xl lg:text-4xl font-normal text-gray-900 dark:text-white tracking-tight"
                                             >
                                                 {priceNumber.toLocaleString()}
                                             </span>
-                                            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">UGX</span>
+                                            <span className="text-sm lg:text-xs font-medium text-gray-500 dark:text-gray-400">UGX</span>
                                         </div>
 
                                         {/* Subscribe button */}
@@ -391,7 +391,7 @@ const PaymentScreen = () => {
                                                     setFrequency(item.frequency); 
                                                     setAmount(priceNumber); 
                                                 }}
-                                            className={`w-full h-11 rounded-xl flex items-center justify-center text-sm font-medium transition-all duration-200 active:scale-[0.98]
+                                            className={`w-full h-11 lg:h-9 rounded-xl flex items-center justify-center text-sm lg:text-[13px] font-medium transition-all duration-200 active:scale-[0.98]
                                                 ${isPopular 
                                                     ? 'bg-violet-600 hover:bg-violet-700 text-white' 
                                                     : 'bg-white dark:bg-transparent border border-black/15 dark:border-white/15 text-gray-900 dark:text-white hover:bg-black/[0.03] dark:hover:bg-white/10'
@@ -403,12 +403,12 @@ const PaymentScreen = () => {
                                     </div>
 
                                     {/* Features */}
-                                    <div className="px-6 md:px-7 pb-6 md:pb-7 pt-5 border-t border-black/5 dark:border-white/10 mt-auto">
-                                        <ul className="space-y-3">
+                                    <div className="px-6 md:px-7 lg:px-5 pb-6 md:pb-7 lg:pb-5 pt-5 lg:pt-4 border-t border-black/5 dark:border-white/10 mt-auto">
+                                        <ul className="space-y-3 lg:space-y-2">
                                             {getFeatures(item.queries).map((feature, idx) => (
-                                                <li key={idx} className="flex items-start gap-3">
-                                                    <Check size={16} strokeWidth={2.5} className="shrink-0 mt-0.5 text-violet-600 dark:text-violet-400" />
-                                                    <span className="text-sm text-gray-700 dark:text-gray-300">
+                                                <li key={idx} className="flex items-start gap-3 lg:gap-2.5">
+                                                    <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 shrink-0 mt-0.5 text-violet-600 dark:text-violet-400" />
+                                                    <span className="text-sm lg:text-[13px] text-gray-700 dark:text-gray-300">
                                                         {feature}
                                                     </span>
                                                 </li>
