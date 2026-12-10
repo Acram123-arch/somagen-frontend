@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, CircleDot } from 'lucide-react';
-
-// Keep your original import names
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../utils/firebase';
 import CreateUserSheet from './signup';
 import AuthSheet from './signin';
 
@@ -17,6 +17,25 @@ export default function AuthGate({ isOpen, onClose }: Props) {
     const [signInOpen, setSignInOpen] = useState(false);
     const [signUpOpen, setSignUpOpen] = useState(false);
     const [userPhone, setUserPhone] = useState("");
+    const [videoUrl, setVideoUrl] = useState("");
+    const [videoFailed, setVideoFailed] = useState(false);
+
+    // Fetch the video link the first time the gate opens
+    useEffect(() => {
+        if (!isOpen || videoUrl) return;
+
+        getDoc(doc(db, 'videos', 'generate_item'))
+            .then((snap) => {
+                const url = snap.data()?.url;
+                if (typeof url === 'string') {
+                    setVideoUrl(url);
+                    setVideoFailed(false);
+                }
+            })
+            .catch((error) => console.error('Could not load video link:', error));
+    }, [isOpen, videoUrl]);
+
+    const showVideo = Boolean(videoUrl) && !videoFailed;
 
     // Handle transition between signup and signin
     const handleSignupSuccess = (phone: string) => {
@@ -56,7 +75,7 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                     role="dialog"
                     aria-modal="true"
                     onClick={(e) => e.stopPropagation()}
-                    className={`w-full max-w-md bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl relative flex flex-col items-start text-left transform transition-all duration-300 ${
+                    className={`w-full max-w-md max-h-[90vh] overflow-y-auto bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl relative flex flex-col items-start text-left transform transition-all duration-300 ${
                         isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'
                     }`}
                 >
@@ -64,13 +83,36 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                     <button 
                         onClick={onClose}
                         aria-label="Close"
-                        className="absolute top-3 right-3 p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus:outline-none"
+                        className={`absolute top-3 right-3 z-10 p-2 rounded-lg transition-colors focus:outline-none ${
+                            showVideo
+                                ? 'bg-black/50 text-white hover:bg-black/70'
+                                : 'text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10'
+                        }`}
                     >
                         <X size={20} />
                     </button>
 
-                    {/* Logo mark */}
-                    <CircleDot className="text-violet-600 dark:text-violet-400 mb-5" size={32} strokeWidth={2.5} />
+                    {showVideo ? (
+                        // Edge-to-edge video; only mounted while open so it stops on close
+                        <div className="-mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-5 self-stretch shrink-0 aspect-video bg-[#faf9f6]">
+                            {isOpen && (
+                                <video
+                                    src={videoUrl}
+                                    autoPlay
+                                    muted
+                                    loop
+                                    playsInline
+                                    preload="auto"
+                                    onError={() => setVideoFailed(true)}
+                                    aria-label="How to generate a practice item"
+                                    className="w-full h-full object-cover"
+                                />
+                            )}
+                        </div>
+                    ) : (
+                        // Logo mark, shown until the video link is available
+                        <CircleDot className="text-violet-600 dark:text-violet-400 mb-5" size={32} strokeWidth={2.5} />
+                    )}
 
                     <h2
                         //style={{ fontFamily: HEADLINE_FONT }}
@@ -87,14 +129,14 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                     <div className="w-full mt-7 flex flex-col gap-3">
                         <button 
                             onClick={openSignin}
-                            className="w-full h-12 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-medium text-[15px] transition-all duration-200 flex items-center justify-center active:scale-[0.98]"
+                            className="w-full h-12 shrink-0 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-medium text-[15px] transition-all duration-200 flex items-center justify-center active:scale-[0.98]"
                         >
                             Sign in
                         </button>
 
                         <button 
                             onClick={openSignUp}
-                            className="w-full h-12 bg-white dark:bg-transparent border border-black/15 dark:border-white/15 text-gray-900 dark:text-gray-100 rounded-xl font-medium text-[15px] hover:bg-black/[0.03] dark:hover:bg-white/10 transition-colors"
+                            className="w-full h-12 shrink-0 bg-white dark:bg-transparent border border-black/15 dark:border-white/15 text-gray-900 dark:text-gray-100 rounded-xl font-medium text-[15px] hover:bg-black/[0.03] dark:hover:bg-white/10 transition-colors"
                         >
                             Create a free account
                         </button>
