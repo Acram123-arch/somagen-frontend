@@ -32,7 +32,7 @@ const formatChatTime = (ts: any): string => {
     });
 };
 
-const textButton = "h-9 lg:h-8 px-3 lg:px-2.5 rounded-lg text-xs sm:text-sm lg:text-[13px] font-medium transition-colors hover:bg-black/[0.05] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 disabled:opacity-40 disabled:cursor-not-allowed";
+const textButton = "h-9 lg:h-8 px-3 lg:px-2.5 rounded-lg text-xs sm:text-sm lg:text-[12px] font-medium transition-colors hover:bg-black/[0.05] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 disabled:opacity-40 disabled:cursor-not-allowed";
 
 const Chats = () => {
     const fetchAllSessions = useChatStore((state) => state.fetchAllSessions);
@@ -201,7 +201,7 @@ const Chats = () => {
                                 }}
                                 placeholder="Search your chats..."
                                 aria-label="Search your chats"
-                                className="w-full h-11 lg:h-10 pl-11 lg:pl-10 pr-11 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-white/5 text-base lg:text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                                className="w-full h-11 lg:h-10 pl-11 lg:pl-10 pr-11 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-white/5 text-base lg:text-[13px] text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                             />
                             {query && (
                                 <button
@@ -216,7 +216,7 @@ const Chats = () => {
                     )}
 
                     <div className="flex items-center justify-between gap-2 min-h-[44px]">
-                        <p className="text-xs sm:text-sm lg:text-[13px] text-gray-500 dark:text-gray-400" aria-live="polite">
+                        <p className="text-xs sm:text-sm lg:text-[12px] text-gray-500 dark:text-gray-400" aria-live="polite">
                             {isSelecting
                                 ? `${selected.length} selected`
                                 : isSearching
@@ -302,10 +302,10 @@ const Chats = () => {
 
                             {/* Title + time */}
                             <div className="flex flex-col flex-1 min-w-0">
-                                <span className="text-gray-900 dark:text-gray-100 font-medium text-sm sm:text-[15px] lg:text-sm truncate">
+                                <span className="text-gray-900 dark:text-gray-100 font-medium text-sm sm:text-[15px] lg:text-[13px] truncate">
                                     {item.title || "New Conversation"}
                                 </span>
-                                <span className="text-xs lg:text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                                <span className="text-xs lg:text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
                                     {formatChatTime(item.created_at)}
                                 </span>
                             </div>
@@ -340,7 +340,7 @@ const Chats = () => {
                                                 setPendingDelete([item.id]);
                                                 setActiveChatId(null);
                                             }}
-                                            className="w-full flex items-center justify-start gap-3 h-9 lg:h-8 px-3 rounded-lg text-xs sm:text-sm lg:text-[13px] text-left text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                                            className="w-full flex items-center justify-start gap-3 h-9 lg:h-8 px-3 rounded-lg text-xs sm:text-sm lg:text-[12px] text-left text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
                                         >
                                             <Trash2 size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5" />
                                             <span>Delete chat</span>
@@ -358,7 +358,7 @@ const Chats = () => {
                     {/* No search results */}
                     {isSearching && !isInitialLoading && sessions.length > 0 && visibleSessions.length === 0 && (
                         <div className="flex flex-col items-center py-16 gap-2 text-center px-4">
-                            <p className="text-sm lg:text-[13px] text-gray-500 dark:text-gray-400 break-all">No chats match “{query.trim()}”.</p>
+                            <p className="text-sm lg:text-[12px] text-gray-500 dark:text-gray-400 break-all">No chats match “{query.trim()}”.</p>
                             <button className={`${textButton} text-violet-600 dark:text-violet-400`} onClick={() => setQuery("")}>Clear search</button>
                         </div>
                     )}
@@ -367,7 +367,7 @@ const Chats = () => {
                     {isOnline && isInitialLoading && (
                         <div className="flex flex-col items-center justify-center py-20 gap-3">
                             <Loader2 size={28} className="lg:w-6 lg:h-6 animate-spin text-violet-600 dark:text-violet-400" />
-                            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm lg:text-[13px]">Loading conversations...</p>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm lg:text-[12px]">Loading conversations...</p>
                         </div>
                     )}
 
@@ -375,8 +375,8 @@ const Chats = () => {
                     {!isOnline && (
                         <div className="flex flex-col items-center justify-center py-20 gap-2 text-center px-4">
                             <WifiOff size={28} strokeWidth={1.75} className="lg:w-6 lg:h-6 text-gray-400 mb-1" />
-                            <h3 className="text-gray-900 dark:text-white font-semibold !text-sm sm:!text-base lg:!text-sm">You are offline</h3>
-                            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm lg:text-[13px] max-w-sm">Please check your internet connection to view or manage your conversations.</p>
+                            <h3 className="text-gray-900 dark:text-white font-semibold !text-sm sm:!text-base lg:!text-[13px]">You are offline</h3>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm lg:text-[12px] max-w-sm">Please check your internet connection to view or manage your conversations.</p>
                         </div>
                     )}
 
@@ -384,8 +384,8 @@ const Chats = () => {
                     {isOnline && !isInitialLoading && sessions.length === 0 && (
                         <div className="flex flex-col items-center justify-center py-20 gap-2 text-center px-4">
                             <MessageSquare size={28} strokeWidth={1.75} className="lg:w-6 lg:h-6 text-gray-400 mb-1" />
-                            <h3 className="text-gray-900 dark:text-white font-semibold !text-sm sm:!text-base lg:!text-sm">No conversations yet</h3>
-                            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm lg:text-[13px] max-w-sm">Your saved chats will show up here. Start a new conversation!</p>
+                            <h3 className="text-gray-900 dark:text-white font-semibold !text-sm sm:!text-base lg:!text-[13px]">No conversations yet</h3>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm lg:text-[12px] max-w-sm">Your saved chats will show up here. Start a new conversation!</p>
                         </div>
                     )}
                 </div>
@@ -403,28 +403,28 @@ const Chats = () => {
                         className="bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl shadow-xl w-full max-w-sm p-6 lg:p-5 animate-in zoom-in-95 duration-200 text-left"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h3 className="!text-base sm:!text-lg lg:!text-base font-semibold text-gray-900 dark:text-white mb-2">
+                        <h3 className="!text-base sm:!text-lg lg:!text-[15px] font-semibold text-gray-900 dark:text-white mb-2">
                             {deleteCount === 1 ? "Delete chat?" : `Delete ${deleteCount} chats?`}
                         </h3>
-                        <p className="text-xs sm:text-sm lg:text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed">
+                        <p className="text-xs sm:text-sm lg:text-[12px] text-gray-600 dark:text-gray-400 leading-relaxed">
                             {deleteCount === 1 ? "This conversation" : "These conversations"} will be permanently deleted. You won't be able to recover {deleteCount === 1 ? "it" : "them"} later.
                         </p>
                         {deleteError && (
-                            <p role="alert" className="mt-3 text-xs sm:text-sm lg:text-[13px] text-red-600 dark:text-red-400">{deleteError}</p>
+                            <p role="alert" className="mt-3 text-xs sm:text-sm lg:text-[12px] text-red-600 dark:text-red-400">{deleteError}</p>
                         )}
 
                         <div className="flex items-center justify-end gap-2 mt-6 lg:mt-5">
                             <button
                                 disabled={isDeleting}
                                 onClick={closeModal}
-                                className="h-10 lg:h-8 px-4 lg:px-3 text-xs sm:text-sm lg:text-[13px] font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
+                                className="h-10 lg:h-8 px-4 lg:px-3 text-xs sm:text-sm lg:text-[12px] font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
                             >
                                 Cancel
                             </button>
                             <button
                                 disabled={isDeleting}
                                 onClick={confirmDelete}
-                                className="flex items-center justify-center gap-2 h-10 lg:h-8 px-4 lg:px-3 text-xs sm:text-sm lg:text-[13px] font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-50 min-w-[96px]"
+                                className="flex items-center justify-center gap-2 h-10 lg:h-8 px-4 lg:px-3 text-xs sm:text-sm lg:text-[12px] font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-50 min-w-[96px]"
                             >
                                 {isDeleting ? (
                                     <>
