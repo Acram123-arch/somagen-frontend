@@ -286,7 +286,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
     // const canSend = !!input.trim() && !loading;
 
     return (
-        <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full pt-6 sm:pt-12 pb-8 transition-colors duration-300">
+        <div className="flex flex-col flex-1 items-center justify-start min-h-full w-full pt-6 sm:pt-12 pb-8 transition-colors duration-300 lg:[zoom:0.85]">
 
             {/* --- Greeting (serif headline, like Claude's home) --- */}
             <div className="w-full max-w-3xl flex flex-col items-center mb-8 text-center animate-in fade-in duration-500">
