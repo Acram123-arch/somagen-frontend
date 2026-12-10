@@ -27,15 +27,21 @@ export default function AuthGate({ isOpen, onClose }: Props) {
         getDoc(doc(db, 'videos', 'generate_item'))
             .then((snap) => {
                 const url = snap.data()?.url;
-                if (typeof url === 'string') {
+                if (typeof url === 'string' && url) {
                     setVideoUrl(url);
                     setVideoFailed(false);
+                } else {
+                    setVideoFailed(true);
                 }
             })
-            .catch((error) => console.error('Could not load video link:', error));
+            .catch((error) => {
+                console.error('Could not load video link:', error);
+                setVideoFailed(true);
+            });
     }, [isOpen, videoUrl]);
 
-    const showVideo = Boolean(videoUrl) && !videoFailed;
+    // Show the container right away; only drop it if loading fails
+    const showVideo = !videoFailed;
 
     // Handle transition between signup and signin
     const handleSignupSuccess = (phone: string) => {
@@ -94,8 +100,11 @@ export default function AuthGate({ isOpen, onClose }: Props) {
 
                     {showVideo ? (
                         // Edge-to-edge video; only mounted while open so it stops on close
-                        <div className="-mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-5 self-stretch shrink-0 aspect-video bg-[#faf9f6]">
-                            {isOpen && (
+                        <div className="relative -mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-5 self-stretch shrink-0 aspect-video bg-[#faf9f6]">
+                            {/* Placeholder, covered once the video paints */}
+                            <div className="absolute inset-0 animate-pulse bg-black/5" />
+
+                            {isOpen && videoUrl && (
                                 <video
                                     src={videoUrl}
                                     autoPlay
@@ -105,12 +114,12 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                                     preload="auto"
                                     onError={() => setVideoFailed(true)}
                                     aria-label="How to generate a practice item"
-                                    className="w-full h-full object-cover"
+                                    className="relative w-full h-full object-cover"
                                 />
                             )}
                         </div>
                     ) : (
-                        // Logo mark, shown until the video link is available
+                        // Logo mark, shown if the video can't be loaded
                         <CircleDot className="text-violet-600 dark:text-violet-400 mb-5" size={32} strokeWidth={2.5} />
                     )}
 
