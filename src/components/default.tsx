@@ -241,34 +241,34 @@ const Subjects = () => {
         <div className="h-full flex-1 min-h-0 overflow-y-auto overscroll-contain w-full bg-[#F1EEFA] dark:bg-[#262624] text-[#141413] dark:text-[#FAF9F5] transition-colors duration-200 font-sans antialiased pb-20">
 
             {/* Header */}
-            <header className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4 flex items-center">
-                <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 bg-violet-600 rounded-xl flex items-center justify-center">
-                        <CircleDot className="w-5 h-5 text-white" strokeWidth={3} aria-hidden="true" />
+            <header className="max-w-6xl lg:max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 lg:pt-5 pb-4 lg:pb-3 flex items-center">
+                <div className="flex items-center gap-2.5 lg:gap-2">
+                    <div className="w-9 h-9 lg:w-7 lg:h-7 bg-violet-600 rounded-xl lg:rounded-lg flex items-center justify-center">
+                        <CircleDot className="w-5 h-5 lg:w-4 lg:h-4 text-white" strokeWidth={3} aria-hidden="true" />
                     </div>
-                    <span className="text-2xl sm:text-3xl tracking-tight font-semibold">
+                    <span className="text-2xl sm:text-3xl lg:text-xl tracking-tight font-semibold">
                         SomaGen
                     </span>
                 </div>
             </header>
 
-            <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <main className="max-w-6xl lg:max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* Greeting banner: flat Claude-style card, left aligned */}
-                <section className="mt-3 mb-6 sm:mt-4 sm:mb-8">
-                    <div className="rounded-2xl bg-white dark:bg-[#30302E] px-5 py-5 sm:px-8 sm:py-7">
+                <section className="mt-3 mb-6 sm:mt-4 sm:mb-8 lg:mt-2 lg:mb-6">
+                    <div className="rounded-2xl bg-white dark:bg-[#30302E] px-5 py-5 sm:px-8 sm:py-7 lg:px-6 lg:py-5">
                         {/* "!" forces size and spacing over any global h1/p rules */}
-                        <h1 className="!m-0 !text-[28px] sm:!text-4xl font-normal tracking-tight !leading-tight font-['Tiempos_Headline','Tiempos_Text',ui-serif,Georgia,Cambria,'Times_New_Roman',serif]">
+                        <h1 className="!m-0 !text-[28px] sm:!text-4xl lg:!text-[28px] font-normal tracking-tight !leading-tight font-['Tiempos_Headline','Tiempos_Text',ui-serif,Georgia,Cambria,'Times_New_Roman',serif]">
                             {banner.heading}
                         </h1>
-                        <p className="!mt-2 !mb-0 text-sm sm:text-base leading-relaxed text-[#73726C] dark:text-[#B0AEA5]">
+                        <p className="!mt-2 !mb-0 text-sm sm:text-base lg:text-sm leading-relaxed text-[#73726C] dark:text-[#B0AEA5]">
                             {banner.body}
                         </p>
                     </div>
                 </section>
 
                 {/* Section label for the filters and subject cards */}
-                <h2 id="select-subject" className="!mt-0 !mb-3 !text-left sm:!mb-4 !text-xl sm:!text-2xl font-semibold tracking-tight !leading-tight">
+                <h2 id="select-subject" className="!mt-0 !mb-3 !text-left sm:!mb-4 lg:!mb-3 !text-xl sm:!text-2xl lg:!text-lg font-semibold tracking-tight !leading-tight">
                     Select subject
                 </h2>
 
@@ -277,7 +277,7 @@ const Subjects = () => {
                 <div
                     role="group"
                     aria-labelledby="select-subject"
-                    className="-mx-4 sm:-mx-6 lg:-mx-8 mb-4 sm:mb-6 flex gap-2 sm:gap-3 overflow-x-auto overscroll-x-contain px-4 sm:px-6 lg:px-8 py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                    className="-mx-4 sm:-mx-6 lg:-mx-8 mb-4 sm:mb-6 lg:mb-4 flex gap-2 sm:gap-3 lg:gap-2 overflow-x-auto overscroll-x-contain px-4 sm:px-6 lg:px-8 py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                 >
                     {filters.map((f) => {
                         const active = f.key === activeFilter;
@@ -287,7 +287,7 @@ const Subjects = () => {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setActiveFilter(f.key)}
-                                className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 sm:px-5 sm:py-2 text-sm sm:text-base font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 ${
+                                className={`shrink-0 whitespace-nowrap rounded-xl lg:rounded-lg px-3.5 py-1.5 sm:px-5 sm:py-2 lg:px-3.5 lg:py-1.5 text-sm sm:text-base lg:text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 ${
                                     active
                                         ? 'bg-violet-600 dark:bg-violet-500 text-white'
                                         : 'bg-white dark:bg-[#34323D] text-[#141413] dark:text-[#FAF9F5] hover:bg-[#F8F6FD] dark:hover:bg-[#3E3B4A]'
@@ -301,7 +301,7 @@ const Subjects = () => {
 
                 {/* Subjects grid: 2 columns on mobile, 4 on large screens */}
                 {visibleSubjects.length > 0 ? (
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-5">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-5 lg:gap-4">
                         {visibleSubjects.map((item) => (
                             <button
                                 key={item.id}
@@ -309,10 +309,10 @@ const Subjects = () => {
                                     setSubject(item.subject);
                                     reset();
                                 }}
-                                className="group relative flex flex-col text-left bg-white dark:bg-[#302E38] hover:bg-[#FBFAFF] dark:hover:bg-[#3A3745] rounded-xl sm:rounded-[28px] p-1.5 sm:p-3 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60"
+                                className="group relative flex flex-col text-left bg-white dark:bg-[#302E38] hover:bg-[#FBFAFF] dark:hover:bg-[#3A3745] rounded-xl sm:rounded-[28px] lg:rounded-2xl p-1.5 sm:p-3 lg:p-2 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60"
                             >
                                 {/* Image with arrow badge */}
-                                <div className="relative w-full aspect-[16/10] rounded-lg sm:rounded-[20px] overflow-hidden">
+                                <div className="relative w-full aspect-[16/10] rounded-lg sm:rounded-[20px] lg:rounded-xl overflow-hidden">
                                     <img
                                         src={item.image}
                                         alt={item.label}
@@ -320,18 +320,18 @@ const Subjects = () => {
                                     />
                                     <span
                                         aria-hidden="true"
-                                        className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-white text-violet-700 flex items-center justify-center group-hover:bg-violet-600 group-hover:text-white transition-colors"
+                                        className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-7 h-7 sm:w-10 sm:h-10 lg:w-7 lg:h-7 rounded-full bg-white text-violet-700 flex items-center justify-center group-hover:bg-violet-600 group-hover:text-white transition-colors"
                                     >
                                         <ArrowUpRight
-                                            className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                                            className="w-4 h-4 sm:w-5 sm:h-5 lg:w-3.5 lg:h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                                             strokeWidth={2.5}
                                         />
                                     </span>
                                 </div>
 
                                 {/* Text */}
-                                <div className="px-1.5 pt-2 pb-2 sm:px-2 sm:pt-3 sm:pb-3 flex-1">
-                                    <h3 className="!text-sm sm:!text-xl font-bold leading-snug">
+                                <div className="px-1.5 pt-2 pb-2 sm:px-2 sm:pt-3 sm:pb-3 lg:px-1.5 lg:pt-2.5 lg:pb-1.5 flex-1">
+                                    <h3 className="!text-sm sm:!text-xl lg:!text-[15px] font-bold leading-snug">
                                         {item.label}
                                     </h3>
 
@@ -341,7 +341,7 @@ const Subjects = () => {
                                     </p>
 
                                     {/* Tablet/desktop: full description */}
-                                    <p className="hidden sm:block mt-1.5 text-sm text-[#73726C] dark:text-[#A8A69E] line-clamp-3 leading-relaxed">
+                                    <p className="hidden sm:block mt-1.5 lg:mt-1 text-sm lg:text-xs text-[#73726C] dark:text-[#A8A69E] line-clamp-3 leading-relaxed lg:leading-relaxed">
                                         {item.description}
                                     </p>
                                 </div>
@@ -349,7 +349,7 @@ const Subjects = () => {
                         ))}
                     </div>
                 ) : (
-                    <div className="rounded-xl sm:rounded-2xl bg-white dark:bg-[#302E38] px-5 py-8 text-center text-sm sm:text-base text-[#73726C] dark:text-[#B0AEA5]">
+                    <div className="rounded-xl sm:rounded-2xl bg-white dark:bg-[#302E38] px-5 py-8 text-center text-sm sm:text-base lg:text-sm text-[#73726C] dark:text-[#B0AEA5]">
                         No {currentFilter.label} subjects yet. Try another filter.
                     </div>
                 )}
