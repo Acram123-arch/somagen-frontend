@@ -330,7 +330,7 @@ const PaymentScreen = () => {
                 <div className="text-center px-4 pt-14 md:pt-20 lg:pt-12 pb-10 md:pb-14 lg:pb-10 animate-in fade-in duration-500">
                     <h1
                         //style={{ fontFamily: HEADLINE_FONT }}
-                        className="text-4xl md:text-5xl lg:text-4xl font-normal text-gray-900 dark:text-white mb-3 tracking-tight"
+                        className="!text-3xl !md:text-3xl !lg:text-3xl font-normal text-gray-900 dark:text-white mb-3 tracking-tight"
                     >
                         Choose your plan
                     </h1>
