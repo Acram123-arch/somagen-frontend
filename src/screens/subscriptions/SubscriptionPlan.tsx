@@ -141,15 +141,15 @@ const StudentProfile = () => {
 
             {/* Popover (pops down, aligned right) */}
             {isOpen && (
-                <div className="absolute top-full right-0 mt-2 w-72 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 z-[100] p-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
+                <div className="absolute top-full right-0 mt-2 w-64 sm:w-72 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 z-[100] p-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
 
                     {/* Account summary */}
                     <div className="px-3 pt-2 pb-2.5">
-                        <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                        <div className="text-[13px] sm:text-sm font-medium text-gray-900 dark:text-white truncate">
                             {userInfo?.first_name} {userInfo?.last_name}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-xs text-gray-500 dark:text-gray-400">{plan}</span>
+                            <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">{plan}</span>
                             {isPro && (
                                 <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
                                     daysLeft <= 7 
@@ -170,16 +170,16 @@ const StudentProfile = () => {
                         <div className="flex items-center justify-start gap-3 px-3 py-1.5">
                             <Phone size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
                             <div className="min-w-0">
-                                <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Phone</div>
-                                <div className="text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.phone_number || 'N/A'}</div>
+                                <div className="text-xs sm:text-[18px] leading-none text-gray-500 dark:text-gray-400">Phone</div>
+                                <div className="text-[13px] sm:text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.phone_number || 'N/A'}</div>
                             </div>
                         </div>
 
                         <div className="flex items-center justify-start gap-3 px-3 py-1.5">
                             <GraduationCap size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
                             <div className="min-w-0">
-                                <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Education</div>
-                                <div className="text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.level_of_education || 'N/A'}</div>
+                                <div className="text-xs sm:text-[18px] leading-none text-gray-500 dark:text-gray-400">Education</div>
+                                <div className="text-[13px] sm:text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{userInfo?.level_of_education || 'N/A'}</div>
                             </div>
                         </div>
 
@@ -187,8 +187,8 @@ const StudentProfile = () => {
                             <div className="flex items-center justify-start gap-3 px-3 py-1.5">
                                 <Calendar size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
                                 <div className="min-w-0">
-                                    <div className="text-[18px] leading-none text-gray-500 dark:text-gray-400">Active until</div>
-                                    <div className="text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{formattedExpiryDate}</div>
+                                    <div className="text-xs sm:text-[18px] leading-none text-gray-500 dark:text-gray-400">Active until</div>
+                                    <div className="text-[13px] sm:text-[15px] text-gray-800 dark:text-gray-200 truncate mt-1">{formattedExpiryDate}</div>
                                 </div>
                             </div>
                         )}
@@ -205,12 +205,12 @@ const StudentProfile = () => {
                             {isPro
                                 ? <Sparkles size={16} strokeWidth={1.75} className="text-violet-600 dark:text-violet-400 shrink-0" />
                                 : <Rocket size={16} strokeWidth={1.75} className="text-violet-600 dark:text-violet-400 shrink-0" />}
-                            <span className="text-[18px] ">{isPro ? 'Extend subscription' : 'Upgrade to Pro'}</span>
+                            <span className="text-[13px] sm:text-[18px]">{isPro ? 'Extend subscription' : 'Upgrade to Pro'}</span>
                         </button>
 
                         <button onClick={handleLogOut} className={menuRow}>
                             <LogOut size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
-                            <span>Log out</span>
+                            <span className="text-[13px] sm:text-sm">Log out</span>
                         </button>
                     </div>
                 </div>
@@ -249,6 +249,7 @@ const data = [
 // Features per plan: the AI query allowance differs, the rest is shared
 const getFeatures = (queries: number) => [
     `${queries} AI queries`,
+    "Unlimited access to E-Library",
     "Unlimited downloads",
     "Tools for all subjects",
     "Saved chat history"
