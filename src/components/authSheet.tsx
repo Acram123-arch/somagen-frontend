@@ -40,9 +40,6 @@ export default function AuthGate({ isOpen, onClose }: Props) {
             });
     }, [isOpen, videoUrl]);
 
-    // Show the container right away; only drop it if loading fails
-    const showVideo = !videoFailed;
-
     // Handle transition between signup and signin
     const handleSignupSuccess = (phone: string) => {
         setSignUpOpen(false); // closes signup sheet
@@ -81,7 +78,7 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                     role="dialog"
                     aria-modal="true"
                     onClick={(e) => e.stopPropagation()}
-                    className={`w-full max-w-2xl max-h-[95vh] overflow-hidden bg-[#faf9f5] dark:bg-[#262624] border border-[#1f1e1d]/10 dark:border-white/10 rounded-3xl p-6 sm:p-10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.35)] relative flex flex-col items-center text-center transform transition-all duration-300 ${
+                    className={`w-full max-w-2xl max-h-[95vh] overflow-hidden bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl p-6 sm:p-10 shadow-xl relative flex flex-col items-center text-center transform transition-all duration-300 ${
                         isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'
                     }`}
                 >
@@ -89,48 +86,45 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                     <button 
                         onClick={onClose}
                         aria-label="Close"
-                        className={`absolute top-3 right-3 z-10 p-2 rounded-lg transition-colors focus:outline-none ${
-                            showVideo
-                                ? 'bg-black/50 text-white hover:bg-black/70'
-                                : 'text-[#5e5d59] dark:text-[#a8a69e] hover:bg-black/5 dark:hover:bg-white/10'
-                        }`}
+                        className="absolute top-3 right-3 z-10 p-2 rounded-lg transition-colors focus:outline-none bg-black/50 text-white hover:bg-black/70"
                     >
                         <X size={20} />
                     </button>
 
-                    {showVideo ? (
-                        // Edge-to-edge video; only mounted while open so it stops on close
-                        <div className="relative -mx-6 -mt-6 sm:-mx-10 sm:-mt-10 mb-7 self-stretch min-h-0 aspect-video max-h-[42vh] bg-[#f0eee6] dark:bg-[#1f1e1d]">
-                            {/* Placeholder, covered once the video paints */}
-                            <div className="absolute inset-0 animate-pulse bg-black/5 dark:bg-white/5" />
-
-                            {isOpen && videoUrl && (
-                                <video
-                                    src={videoUrl}
-                                    autoPlay
-                                    muted
-                                    loop
-                                    playsInline
-                                    preload="auto"
-                                    onError={() => setVideoFailed(true)}
-                                    aria-label="How to generate a practice item"
-                                    className="relative w-full h-full object-cover"
-                                />
-                            )}
+                    {/* Video container: always visible, even before the video renders */}
+                    <div className="relative -mx-6 -mt-6 sm:-mx-10 sm:-mt-10 mb-7 self-stretch min-h-0 aspect-video max-h-[42vh] overflow-hidden bg-violet-50 dark:bg-violet-950/40">
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <CircleDot
+                                className={`text-violet-600 dark:text-violet-400 ${videoFailed ? '' : 'animate-pulse'}`}
+                                size={40}
+                                strokeWidth={2.5}
+                            />
                         </div>
-                    ) : (
-                        // Logo mark, shown if the video can't be loaded
-                        <CircleDot className="text-[#d97757] mb-6" size={36} strokeWidth={2.5} />
-                    )}
+
+                        {/* Only mounted while open so it stops on close */}
+                        {isOpen && videoUrl && !videoFailed && (
+                            <video
+                                src={videoUrl}
+                                autoPlay
+                                muted
+                                loop
+                                playsInline
+                                preload="auto"
+                                onError={() => setVideoFailed(true)}
+                                aria-label="How to generate a practice item"
+                                className="absolute inset-0 w-full h-full object-cover"
+                            />
+                        )}
+                    </div>
 
                     <h2
                         style={{ fontFamily: HEADLINE_FONT }}
-                        className="text-3xl sm:text-[34px] font-normal text-[#141413] dark:text-[#faf9f5] tracking-tight leading-[1.15]"
+                        className="text-3xl sm:text-[34px] font-normal text-gray-900 dark:text-white tracking-tight leading-tight"
                     >
                         Keep track of your journey
                     </h2>
 
-                    <p className="mt-3 text-sm sm:text-[15px] text-[#5e5d59] dark:text-[#a8a69e] leading-relaxed max-w-sm">
+                    <p className="mt-3 text-sm sm:text-[15px] text-gray-600 dark:text-gray-400 leading-relaxed max-w-sm">
                         Save what you create, read books in the e-library, and pick up where you left off. Sign in to sync across all your devices.
                     </p>
 
@@ -138,14 +132,14 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                     <div className="w-full mt-7 flex flex-col gap-3">
                         <button 
                             onClick={openSignin}
-                            className="w-full h-12 shrink-0 bg-[#141413] hover:bg-[#2b2a28] dark:bg-[#faf9f5] dark:hover:bg-white text-white dark:text-[#141413] rounded-xl font-medium text-[15px] transition-all duration-200 flex items-center justify-center active:scale-[0.98]"
+                            className="w-full h-12 shrink-0 bg-black hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-200 text-white dark:text-black rounded-xl font-medium text-[15px] transition-all duration-200 flex items-center justify-center active:scale-[0.98]"
                         >
                             Sign in
                         </button>
 
                         <button 
                             onClick={openSignUp}
-                            className="w-full h-12 shrink-0 bg-white dark:bg-transparent border border-[#1f1e1d]/20 dark:border-white/20 text-[#141413] dark:text-[#faf9f5] rounded-xl font-medium text-[15px] hover:bg-[#f0eee6] dark:hover:bg-white/10 transition-colors"
+                            className="w-full h-12 shrink-0 bg-white dark:bg-transparent border border-black/15 dark:border-white/15 text-gray-900 dark:text-gray-100 rounded-xl font-medium text-[15px] hover:bg-black/[0.03] dark:hover:bg-white/10 transition-colors"
                         >
                             Create a free account
                         </button>
