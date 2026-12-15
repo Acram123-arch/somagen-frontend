@@ -223,6 +223,9 @@ export default function ChatScreen() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [downloadingIndex, setDownloadingIndex] = useState<number | null>(null);
   const [downloadedIndex, setDownloadedIndex] = useState<number | null>(null);
+const [pdfDownloadingIndex, setPdfDownloadingIndex] = useState<number | null>(null);
+const [pdfDownloadedIndex, setPdfDownloadedIndex] = useState<number | null>(null);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -280,7 +283,23 @@ export default function ChatScreen() {
       setDownloadingIndex(null);
     }
   };
-
+// --- DOWNLOAD AS PDF FUNCTION ---
+const handleDownloadPdf = async (text: string, index: number) => {
+  setPdfDownloadingIndex(index);
+  try {
+    const response = await api.post(`/generate-pdf`, text, {
+      headers: { "Content-Type": "text/plain" },
+      responseType: "blob",
+    });
+    saveAs(response.data, "SomaGen_Response.pdf");
+    setPdfDownloadedIndex(index);
+    setTimeout(() => setPdfDownloadedIndex(null), 2000);
+  } catch (err) {
+    console.error("Failed to generate PDF from backend: ", err);
+  } finally {
+    setPdfDownloadingIndex(null);
+  }
+};
   // Handle manual scroll to toggle "Scroll to Bottom" button
   const handleScroll = () => {
     if (!scrollContainerRef.current) return;
@@ -506,6 +525,32 @@ export default function ChatScreen() {
                           </>
                         )}
                       </button>
+                      {/* Download as PDF: locked for free plans */}
+<button
+  onClick={() => (isPaid ? handleDownloadPdf(item.text, index) : navigate("/subscription"))}
+  disabled={pdfDownloadingIndex === index}
+  aria-label={isPaid ? "Download as PDF" : "Upgrade to download as PDF"}
+  title={isPaid ? "Download as PDF" : "Upgrade to download"}
+  className={actionBtn}
+>
+  {pdfDownloadingIndex === index ? (
+    <>
+      <Loader2 size={16} className="lg:w-3.5 lg:h-3.5 animate-spin text-violet-500" />
+      <span className="text-violet-500">Exporting...</span>
+    </>
+  ) : pdfDownloadedIndex === index ? (
+    <>
+      <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-emerald-600 dark:text-emerald-400" />
+      <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
+    </>
+  ) : (
+    <>
+      <Download size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5" />
+      <span>PDF</span>
+      {!isPaid && <Lock size={12} className="lg:w-2.5 lg:h-2.5 text-gray-400" />}
+    </>
+  )}
+</button>
                     </div>
                   </div>
                 );
