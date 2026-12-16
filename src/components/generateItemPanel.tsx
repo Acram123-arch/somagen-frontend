@@ -2,9 +2,16 @@ import { useState, useRef, useEffect } from "react";
 import { Loader2, X, Search, Sparkles, ChevronDown, Check } from "lucide-react";
 import { useChatStore, useAuthStore, useTopicStore } from "./state";
 
-// Same field look as the Welcome panel
-const fieldBase =
-  "bg-[#FAF9F5] dark:bg-[#111] border border-black/10 dark:border-white/10 rounded-xl text-base sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500";
+// --- Claude-style look: warm neutrals, soft borders, serif title, clay accent ---
+// Change ACCENT_* to use another brand color (e.g. your violet) in one place.
+const ACCENT_TEXT = "text-[#C96442] dark:text-[#D97757]";
+const ACCENT_BG = "bg-[#C96442] hover:bg-[#B5573A] dark:bg-[#D97757] dark:hover:bg-[#C96442]";
+const ACCENT_FOCUS = "focus:border-[#C96442]/60 focus:ring-2 focus:ring-[#C96442]/15 dark:focus:border-[#D97757]/60";
+
+const card =
+  "bg-white dark:bg-[#1f1e1d] border border-[#e6e3d8] dark:border-white/10 rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.04)]";
+const field =
+  "bg-[#FAF9F5] dark:bg-[#262624] border border-[#e6e3d8] dark:border-white/10 rounded-xl text-base sm:text-[13px] text-[#29261b] dark:text-[#f5f4ed] placeholder-[#8a8878] dark:placeholder-[#8a8878]";
 
 type Props = {
   title: string;
@@ -26,27 +33,21 @@ export default function GenerateItemPanel({ title, loading, onSubmit, onClose }:
   const [extra, setExtra] = useState("");
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (subject && level) fetchTopics(subject.toLowerCase(), level);
   }, [subject, level, fetchTopics]);
 
-  // Close the dropdown when tapping outside it
-  useEffect(() => {
-    const h = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", h);
-    return () => document.removeEventListener("mousedown", h);
-  }, []);
-
-  // Opening the dropdown near the bottom of the chat would hide it behind the floating
-  // input bar, so scroll the panel into view after it opens.
+  // The topic list opens inline (it pushes the panel taller instead of floating over the chat),
+  // so the chat container just scrolls. After it opens, bring the panel into view; scrollMarginBottom
+  // on the panel keeps it clear of the floating input bar. It only closes via the field itself.
   const toggleOpen = () => {
-    setOpen((o) => !o);
-    setTimeout(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
+    const opening = !open;
+    setOpen(opening);
+    if (opening) {
+      setTimeout(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 80);
+    }
   };
 
   const toggle = (v: string) =>
@@ -71,36 +72,43 @@ export default function GenerateItemPanel({ title, loading, onSubmit, onClose }:
   return (
     <div
       ref={panelRef}
-      className="mt-4 bg-white dark:bg-[#18181b] p-5 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4 text-left font-sans text-[14px] animate-in fade-in zoom-in-95 duration-200"
+      style={{ scrollMarginBottom: 120 }}
+      className={`${card} mt-3 w-full max-w-md p-3.5 space-y-3 text-left font-sans text-[13px] animate-in fade-in duration-200`}
     >
-      <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
-        <h3 className="text-sm font-semibold flex items-center gap-2 text-gray-900 dark:text-gray-100">
-          <Sparkles size={17} className="text-violet-600 dark:text-violet-400" />
-          {title}
-        </h3>
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-serif text-[16px] leading-snug font-normal text-[#29261b] dark:text-[#f5f4ed] flex items-center gap-2">
+            <Sparkles size={14} className={`${ACCENT_TEXT} shrink-0`} />
+            {title}
+          </h3>
+          <p className="mt-0.5 text-[11px] text-[#73726c] dark:text-[#9a998f]">
+            Pick topics and an optional focus.
+          </p>
+        </div>
         {onClose && (
           <button
             onClick={onClose}
             aria-label="Close"
-            className="p-1.5 -mr-1.5 rounded-lg text-gray-400 hover:bg-black/5 dark:hover:bg-white/10"
+            className="p-1 -mr-1 -mt-0.5 rounded-lg text-[#8a8878] hover:text-[#29261b] dark:hover:text-white hover:bg-[#F0EEE6] dark:hover:bg-white/10 transition-colors"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         )}
       </div>
 
       {/* Multi-select topics */}
-      <div className="relative" ref={dropdownRef}>
+      <div>
         <div
           onClick={toggleOpen}
-          className={`${fieldBase} min-h-[3rem] w-full px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-colors`}
+          className={`${field} min-h-[2.5rem] w-full px-3 py-1.5 flex flex-wrap gap-2 items-center justify-between cursor-pointer hover:border-[#cfccbd] dark:hover:border-white/20 transition-colors`}
         >
-          <div className="flex flex-wrap gap-2 flex-1">
-            {selected.length === 0 && <span className="text-gray-400 dark:text-gray-500">Select topics to cover...</span>}
+          <div className="flex flex-wrap gap-1.5 flex-1">
+            {selected.length === 0 && <span className="text-[#8a8878]">Select topics to cover...</span>}
             {selected.map((v) => (
               <span
                 key={v}
-                className="flex items-center gap-1.5 bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 text-gray-800 dark:text-gray-200 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium"
+                className="flex items-center gap-1.5 bg-[#F0EEE6] dark:bg-white/10 text-[#29261b] dark:text-[#f5f4ed] pl-2 pr-1 py-0.5 rounded-md text-xs font-medium"
               >
                 {topics.find((t) => t.value === v)?.label}
                 <button
@@ -109,34 +117,34 @@ export default function GenerateItemPanel({ title, loading, onSubmit, onClose }:
                     toggle(v);
                   }}
                   aria-label="Remove topic"
-                  className="text-gray-400 hover:text-red-500 transition-colors focus:outline-none"
+                  className="p-0.5 rounded text-[#8a8878] hover:text-[#29261b] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 focus:outline-none transition-colors"
                 >
-                  <X size={14} strokeWidth={3} />
+                  <X size={12} strokeWidth={2.5} />
                 </button>
               </span>
             ))}
           </div>
-          <ChevronDown size={18} className={`text-gray-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+          <ChevronDown size={16} className={`text-[#8a8878] shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
         </div>
 
         {open && (
-          <div className="absolute z-20 w-full mt-2 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 overflow-hidden">
-            <div className="p-3 border-b border-black/5 dark:border-white/10 relative">
-              <Search size={16} className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400" />
+          <div className={`${card} mt-2 overflow-hidden`}>
+            <div className="p-2 border-b border-[#e6e3d8] dark:border-white/10 relative">
+              <Search size={15} className="absolute left-5 top-1/2 -translate-y-1/2 text-[#8a8878]" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search topics..."
-                className={`${fieldBase} w-full pl-9 pr-4 py-2 outline-none focus:border-violet-500 transition-colors`}
+                className={`${field} w-full pl-9 pr-3 py-1.5 outline-none transition-colors ${ACCENT_FOCUS}`}
               />
             </div>
 
             {loadingTopics ? (
               <div className="flex justify-center p-8">
-                <Loader2 size={24} className="animate-spin text-violet-600" />
+                <Loader2 size={22} className={`animate-spin ${ACCENT_TEXT}`} />
               </div>
             ) : (
-              <ul className="max-h-64 overflow-y-auto py-1">
+              <ul className="max-h-52 overflow-y-auto p-1">
                 {filtered.length > 0 ? (
                   filtered.map((t) => {
                     const on = selected.includes(t.value);
@@ -144,32 +152,28 @@ export default function GenerateItemPanel({ title, loading, onSubmit, onClose }:
                       <li
                         key={t.value}
                         onClick={() => toggle(t.value)}
-                        className={`px-4 py-2.5 cursor-pointer flex items-center justify-between text-xs sm:text-sm transition-colors ${
+                        className={`px-2.5 py-2 rounded-lg cursor-pointer flex items-center justify-between text-xs sm:text-[13px] transition-colors ${
                           on
-                            ? "bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium"
-                            : "text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5"
+                            ? "bg-[#F0EEE6] dark:bg-white/10 text-[#29261b] dark:text-white font-medium"
+                            : "text-[#3d3d3a] dark:text-[#c2c0b6] hover:bg-[#F5F4ED] dark:hover:bg-white/5"
                         }`}
                       >
                         <span className="truncate pr-4">{t.label}</span>
-                        {on && (
-                          <span className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
-                            <Check size={11} strokeWidth={3.5} className="text-white" />
-                          </span>
-                        )}
+                        {on && <Check size={14} strokeWidth={2.5} className={`${ACCENT_TEXT} shrink-0`} />}
                       </li>
                     );
                   })
                 ) : levelMismatch ? (
-                  <li className="px-4 py-6 text-center text-xs sm:text-sm text-gray-600 dark:text-gray-300">
+                  <li className="px-4 py-6 text-center text-xs sm:text-sm text-[#73726c] dark:text-[#c2c0b6]">
                     This subject is offered at {otherLevels.join(" / ")}, but your profile is set to {level}. To see its
                     topics, change your level of education in your{" "}
-                    <a href="/user" className="font-semibold text-violet-600 dark:text-violet-400 underline underline-offset-2">
+                    <a href="/user" className={`font-semibold ${ACCENT_TEXT} underline underline-offset-2`}>
                       profile
                     </a>
                     .
                   </li>
                 ) : (
-                  <li className="px-4 py-6 text-gray-500 text-center text-xs sm:text-sm">No topics found</li>
+                  <li className="px-4 py-6 text-[#73726c] text-center text-xs sm:text-sm">No topics found</li>
                 )}
               </ul>
             )}
@@ -178,7 +182,7 @@ export default function GenerateItemPanel({ title, loading, onSubmit, onClose }:
       </div>
 
       {/* Focus + submit */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-2">
         <input
           type="text"
           value={extra}
@@ -190,12 +194,12 @@ export default function GenerateItemPanel({ title, loading, onSubmit, onClose }:
             }
           }}
           placeholder="Any specific focus? (Optional)"
-          className={`${fieldBase} w-full sm:flex-1 h-12 px-4 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all`}
+          className={`${field} w-full sm:flex-1 h-10 px-3 outline-none transition-all ${ACCENT_FOCUS}`}
         />
         <button
           onClick={submit}
           disabled={loading}
-          className="w-full sm:w-auto shrink-0 h-12 px-6 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-xs sm:text-sm active:scale-[0.98] transition-all whitespace-nowrap"
+          className={`w-full sm:w-auto shrink-0 h-10 px-5 ${ACCENT_BG} disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-medium text-[13px] active:scale-[0.98] transition-all whitespace-nowrap`}
         >
           Generate
         </button>
