@@ -7,6 +7,7 @@ import GenerateItemPanel from "../components/generateItemPanel";
 import Error from "../components/error";
 import { useChatStore, useAuthStore } from "../components/state";
 import Loading from "../components/loading";
+import UpgradeModal, { UpgradeReason } from "../components/upgradeModal";
 import api from "../services/api";
 import { useNavigate } from "react-router-dom";
 import { saveAs } from "file-saver";
@@ -215,6 +216,7 @@ export default function ChatScreen() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
+  const [upgradeReason, setUpgradeReason] = useState<UpgradeReason | null>(null);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [inputHeight, setInputHeight] = useState(0); // live height of the floating input overlay
   const isPaid = PAID_STATUSES.includes(String(userInfo?.subscription_status ?? "").trim().toUpperCase());
@@ -378,11 +380,11 @@ export default function ChatScreen() {
       }
       addMessage(aiMessage);
     } catch (err: any) {
+      // 402: free messages used up / subscription not active
       if (err.response && err.response.status === 402) {
-        navigate("/subscription");
-      } else {
-        setIsError(true);
+        setUpgradeReason("limit");
       }
+      setIsError(true); // keeps a retry button if the modal is closed
     } finally {
       setLoading(false);
     }
@@ -416,10 +418,9 @@ export default function ChatScreen() {
       addMessage(aiMessage);
     } catch (err: any) {
       if (err.response && err.response.status === 402) {
-        navigate("/subscription");
-      } else {
-        setIsError(true);
+        setUpgradeReason("limit");
       }
+      setIsError(true);
     } finally {
       setLoading(false);
     }
@@ -524,7 +525,7 @@ export default function ChatScreen() {
 
                         {/* Download as Word: visible to everyone, locked for free plans */}
                         <button
-                          onClick={() => (isPaid ? handleDownloadDocx(clean, index) : navigate("/subscription"))}
+                          onClick={() => (isPaid ? handleDownloadDocx(clean, index) : setUpgradeReason("download"))}
                           disabled={downloadingIndex === index}
                           aria-label={isPaid ? "Download as DOCX" : "Upgrade to download as DOCX"}
                           title={isPaid ? "Download as Word" : "Upgrade to download"}
@@ -551,7 +552,7 @@ export default function ChatScreen() {
 
                         {/* Download as PDF: locked for free plans */}
                         <button
-                          onClick={() => (isPaid ? handleDownloadPdf(clean, index) : navigate("/subscription"))}
+                          onClick={() => (isPaid ? handleDownloadPdf(clean, index) : setUpgradeReason("download"))}
                           disabled={pdfDownloadingIndex === index}
                           aria-label={isPaid ? "Download as PDF" : "Upgrade to download as PDF"}
                           title={isPaid ? "Download as PDF" : "Upgrade to download"}
@@ -628,6 +629,9 @@ export default function ChatScreen() {
         limitReached={limitReached}
         onNewChat={handleNewChat}
       />
+
+      {/* Paywall: opens on 402 or on a locked download */}
+      <UpgradeModal reason={upgradeReason} onClose={() => setUpgradeReason(null)} />
     </div>
   );
 }
