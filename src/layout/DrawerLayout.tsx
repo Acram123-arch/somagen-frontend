@@ -33,7 +33,7 @@ const supportLinks = [
 ];
 
 // --- Shared sidebar styles (quiet, warm, minimal rows) ---
-const rowBase = "flex items-center justify-start text-left w-full gap-3 lg:gap-2.5 h-9 lg:h-8 px-3 rounded-lg text-[14px] leading-none tracking-[-0.005em] transition-colors duration-150 group";
+const rowBase = "flex items-center justify-start text-left w-full gap-2.5 h-9 md:h-8 px-2.5 rounded-lg text-[14px] md:text-[13px] leading-none tracking-[-0.005em] transition-colors duration-150 group";
 const rowActive = "bg-black/[0.06] dark:bg-white/10 text-gray-900 dark:text-white font-medium";
 const rowIdle = "text-gray-800 dark:text-gray-200 hover:bg-black/[0.04] dark:hover:bg-white/5";
 // App font: Plus Jakarta Sans (modern geometric sans), with system fallbacks
@@ -41,7 +41,7 @@ const APP_FONT = '"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, 
 
 // Wordmark font
 //const GEORGIA = 'Georgia, "Times New Roman", serif';
-const iconClass = "lg:w-4 lg:h-4 text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200";
+const iconClass = "w-4 h-4 md:w-[15px] md:h-[15px] text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200";
 
 // Muted, collapsible section (like "Recents" in Claude)
 const NavSection = ({
@@ -60,15 +60,15 @@ const NavSection = ({
             <button
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
-                className="flex items-center justify-between w-full h-8 px-3 rounded-lg text-left text-[13px] lg:text-[12px] font-medium leading-none text-gray-600 dark:text-gray-400 hover:bg-black/[0.04] dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
+                className="flex items-center justify-between w-full h-8 px-2.5 rounded-lg text-left text-[12px] md:text-[11px] font-medium leading-none text-gray-600 dark:text-gray-400 hover:bg-black/[0.04] dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
             >
                 <span className="text-left">{title}</span>
-                <ChevronDown size={15} className={`lg:w-[13px] lg:h-[13px] text-gray-400 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
+                <ChevronDown size={14} className={`md:w-3 md:h-3 text-gray-400 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
             </button>
 
             <div className={`grid transition-all duration-200 ease-out ${open ? 'grid-rows-[1fr] opacity-100 visible' : 'grid-rows-[0fr] opacity-0 invisible'}`}>
                 <div className="overflow-hidden">
-                    <div className="pt-0.5 pb-1 space-y-0.5">{children}</div>
+                    <div className="pt-px space-y-px">{children}</div>
                 </div>
             </div>
         </div>
@@ -229,17 +229,17 @@ const DrawerLayout = (
 
             {/* Sidebar (Desktop Persistent & Mobile Drawer) */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex flex-col w-72 lg:w-60 bg-[#F7F6F2] dark:bg-[#121214] border-r border-black/5 dark:border-white/5 transform transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] md:relative md:translate-x-0 shadow-xl md:shadow-none ${
+                className={`fixed inset-y-0 left-0 z-50 flex flex-col w-64 md:w-60 bg-[#F7F6F2] dark:bg-[#121214] border-r border-black/5 dark:border-white/5 transform transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] md:relative md:translate-x-0 shadow-xl md:shadow-none ${
                     isSideBarOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
                 {/* Wordmark */}
-                <div className="flex items-center justify-between h-16 lg:h-14 px-4 w-full shrink-0">
+                <div className="flex items-center justify-between h-12 px-[18px] w-full shrink-0">
                     <div className="flex items-center gap-2">
-                        <CircleDot size={26} strokeWidth={3} className="lg:w-5 lg:h-5 text-violet-600 dark:text-violet-400" />
+                        <CircleDot size={22} strokeWidth={3} className="md:w-[18px] md:h-[18px] text-violet-600 dark:text-violet-400" />
                         <span 
                         //style={{ fontFamily: GEORGIA }} 
-                        className="text-[26px] lg:text-[20px] font-bold leading-none tracking-tight text-gray-900 dark:text-white">SomaGen</span>
+                        className="text-[20px] md:text-[17px] font-bold leading-none tracking-tight text-gray-900 dark:text-white">SomaGen</span>
                     </div>
 
                     {/* Close button for Mobile */}
@@ -248,22 +248,22 @@ const DrawerLayout = (
                         onClick={() => setIsSideBarOpen(false)}
                         aria-label="Close menu"
                     >
-                        <X size={20} />
+                        <X size={18} />
                     </button>
                 </div>
 
                 {/* Navigation */}
-                <nav className="flex-1 overflow-y-auto px-2 pt-1 pb-3 custom-scrollbar">
-                    <div className="space-y-0.5">
+                <nav className="flex-1 overflow-y-auto px-2 py-1 custom-scrollbar">
+                    <div className="space-y-px">
                         {/* New chat: accent circle with a plus, like Claude */}
                         <button
                             onClick={handleNewChat}
                             className={`${rowBase} ${isHome ? rowActive : rowIdle}`}
                         >
-                            <span className="flex items-center justify-center w-[22px] h-[22px] lg:w-[18px] lg:h-[18px] rounded-full bg-violet-600 text-white shrink-0">
-                                <Plus size={14} strokeWidth={3} className="lg:w-3 lg:h-3" />
+                            <span className="flex items-center justify-center w-[18px] h-[18px] md:w-[17px] md:h-[17px] -mx-px rounded-full bg-violet-600 text-white shrink-0">
+                                <Plus size={12} strokeWidth={3} className="md:w-[11px] md:h-[11px]" />
                             </span>
-                            <span className='text-[14px] sm:text-[16px] md:text-[18px] lg:text-[14px] leading-none text-gray-500 dark:text-gray-400'>New chat</span>
+                            <span className='text-[14px] md:text-[13px] leading-none text-gray-500 dark:text-gray-400'>New chat</span>
                         </button>
 
                         {/* Chats: visible to everyone, locked for free plans (sends them to /subscription) */}
@@ -272,19 +272,19 @@ const DrawerLayout = (
                                 onClick={() => navigate(isPaid ? "/chats" : "/subscription")}
                                 className={`${rowBase} ${isChats ? rowActive : rowIdle}`}
                             >
-                                <MessageSquare size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-                                <span className='flex-1 text-left text-[14px] sm:text-[16px] md:text-[18px] lg:text-[14px] leading-none text-gray-500 dark:text-gray-400'>Chats</span>
-                                {!isPaid && <Lock size={13} className="lg:w-[11px] lg:h-[11px] text-gray-400 shrink-0" />}
+                                <MessageSquare size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+                                <span className='flex-1 text-left text-[14px] md:text-[13px] leading-none text-gray-500 dark:text-gray-400'>Chats</span>
+                                {!isPaid && <Lock size={12} className="md:w-[11px] md:h-[11px] text-gray-400 shrink-0" />}
                             </button>
                         )}
                         <button onClick={() => navigate('/library')} className={`${rowBase} ${isLibrary ? rowActive : rowIdle}`}>
-                            <BookOpen size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-                            <span className='flex-1 text-left text-[14px] sm:text-[16px] md:text-[18px] lg:text-[14px] leading-none text-gray-500 dark:text-gray-400'>Library</span>
+                            <BookOpen size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+                            <span className='flex-1 text-left text-[14px] md:text-[13px] leading-none text-gray-500 dark:text-gray-400'>Library</span>
                         </button>
                     </div>
 
                     {/* Support */}
-                    <div className="mt-5">
+                    <div className="mt-3">
                         <NavSection title="Contact support" defaultOpen={false}>
                             {supportLinks.map(({ label, href, icon: Icon, external }) => (
                                 <a
@@ -294,9 +294,9 @@ const DrawerLayout = (
                                     rel={external ? "noopener noreferrer" : undefined}
                                     className={`${rowBase} ${rowIdle}`}
                                 >
-                                    <Icon size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-                                    <span className="flex-1 truncate text-left text-[14px] sm:text-[16px] md:text-[18px] lg:text-[14px] leading-none text-gray-500 dark:text-gray-400">{label}</span>
-                                    {external && <ExternalLink size={13} className="lg:w-[11px] lg:h-[11px] text-gray-400 shrink-0" />}
+                                    <Icon size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+                                    <span className="flex-1 truncate text-left text-[14px] md:text-[13px] leading-none text-gray-500 dark:text-gray-400">{label}</span>
+                                    {external && <ExternalLink size={12} className="md:w-[11px] md:h-[11px] text-gray-400 shrink-0" />}
                                 </a>
                             ))}
                         </NavSection>
@@ -307,42 +307,42 @@ const DrawerLayout = (
                 {user && (
                     <div className="shrink-0 border-t border-black/5 dark:border-white/5">
                         {/* Plan row */}
-                        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1">
-                            <span className="text-[15px] lg:text-[13px] font-medium leading-none text-gray-700 dark:text-gray-300">
+                        <div className="flex items-center justify-between gap-2 px-[18px] py-2">
+                            <span className="text-[13px] md:text-[12px] font-medium leading-none text-gray-700 dark:text-gray-300">
                                 {isPro ? 'Pro plan' : 'Free plan'}
                             </span>
                             <button
                                 onClick={() => navigate('/subscription')}
-                                className="shrink-0 inline-flex items-center gap-1.5 h-7 lg:h-6 px-3 lg:px-2.5 rounded-full bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs lg:text-[11px] font-semibold shadow-sm shadow-violet-600/25 hover:brightness-110 active:scale-95 transition-all duration-200"
+                                className="shrink-0 inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-gradient-to-r from-violet-600 to-blue-600 text-white text-[11px] font-semibold shadow-sm shadow-violet-600/25 hover:brightness-110 active:scale-95 transition-all duration-200"
                             >
                                 {isPro
-                                    ? <Sparkles size={12} className="lg:w-2.5 lg:h-2.5" />
-                                    : <Rocket size={12} className="lg:w-2.5 lg:h-2.5" />}
+                                    ? <Sparkles size={11} />
+                                    : <Rocket size={11} />}
                                 {isPro ? 'Extend' : 'Upgrade'}
                             </button>
                         </div>
 
                         {/* Mobile: account card that opens the profile page */}
-                        <div className="md:hidden p-2">
+                        <div className="md:hidden px-2 pb-2">
                             <button
                                 onClick={() => navigate("/user")}
-                                className={`flex items-center justify-start gap-3 w-full p-2 rounded-xl text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/5 ${isUserPage ? 'bg-black/[0.06] dark:bg-white/10' : ''}`}
+                                className={`flex items-center justify-start gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/5 ${isUserPage ? 'bg-black/[0.06] dark:bg-white/10' : ''}`}
                             >
-                                <div className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center text-xs font-semibold tracking-wide shrink-0">
+                                <div className="w-8 h-8 rounded-full bg-violet-600 text-white flex items-center justify-center text-[11px] font-semibold tracking-wide shrink-0">
                                     {initials || '??'}
                                 </div>
                                 <div className="flex-1 min-w-0 text-left">
-                                    <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                    <div className="text-[13px] font-medium text-gray-900 dark:text-white truncate">
                                         {userInfo?.first_name || 'User'} {userInfo?.last_name || ''}
                                     </div>
-                                    <div className="text-xs leading-tight text-gray-500 dark:text-gray-400 mt-0.5">View profile</div>
+                                    <div className="text-[11px] leading-tight text-gray-500 dark:text-gray-400 mt-0.5">View profile</div>
                                 </div>
-                                <ChevronRight size={16} className="text-gray-400 shrink-0" />
+                                <ChevronRight size={14} className="text-gray-400 shrink-0" />
                             </button>
                         </div>
 
                         {/* Desktop: existing profile dropdown */}
-                        <div className="hidden md:block p-3 pt-2">
+                        <div className="hidden md:block px-2 pb-2">
                             <Profile />
                         </div>
                     </div>
