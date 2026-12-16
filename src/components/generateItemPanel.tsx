@@ -4,10 +4,9 @@ import { useChatStore, useAuthStore, useTopicStore } from "./state";
 
 // --- Claude-style look: warm neutrals, soft borders, serif title, clay accent ---
 // Change ACCENT_* to use another brand color (e.g. your violet) in one place.
-const ACCENT_TEXT = "text-[#C96442] dark:text-[#D97757]";
-const ACCENT_BG = "bg-[#C96442] hover:bg-[#B5573A] dark:bg-[#D97757] dark:hover:bg-[#C96442]";
-const ACCENT_FOCUS = "focus:border-[#C96442]/60 focus:ring-2 focus:ring-[#C96442]/15 dark:focus:border-[#D97757]/60";
-
+const ACCENT_TEXT = "text-[#141413] dark:text-[#f5f4ed]";
+const ACCENT_BG = "bg-[#141413] hover:bg-[#2b2a28] text-white dark:bg-[#f5f4ed] dark:hover:bg-white dark:text-[#141413]";
+const ACCENT_FOCUS = "focus:border-black/40 focus:ring-2 focus:ring-black/10 dark:focus:border-white/40 dark:focus:ring-white/10";
 const card =
   "bg-white dark:bg-[#1f1e1d] border border-[#e6e3d8] dark:border-white/10 rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.04)]";
 const field =
