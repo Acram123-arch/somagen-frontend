@@ -7,9 +7,8 @@ import GenerateItemPanel from "../components/generateItemPanel";
 import Error from "../components/error";
 import { useChatStore, useAuthStore } from "../components/state";
 import Loading from "../components/loading";
-import UpgradeModal, { UpgradeReason } from "../components/upgradeModal";
+import UpgradeModal, { type UpgradeReason } from "../components/upgradeModal";
 import api from "../services/api";
-import { useNavigate } from "react-router-dom";
 import { saveAs } from "file-saver";
 
 interface Message {
@@ -237,8 +236,6 @@ export default function ChatScreen() {
   const [downloadedIndex, setDownloadedIndex] = useState<number | null>(null);
   const [pdfDownloadingIndex, setPdfDownloadingIndex] = useState<number | null>(null);
   const [pdfDownloadedIndex, setPdfDownloadedIndex] = useState<number | null>(null);
-
-  const navigate = useNavigate();
 
   useEffect(() => {
     const unsubscribe = fetchUser();
