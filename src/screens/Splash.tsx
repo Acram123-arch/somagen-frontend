@@ -1,78 +1,67 @@
 import { useEffect, useState } from 'react';
-import { CircleDot } from 'lucide-react';
 
 type Prop = {
     onFinish?: () => void;
     duration?: number;
 };
 
+// Logo animation: tile pops in, ring draws clockwise, dot appears, ripples expand, name fades up
+const splashCss = `
+.sg-tile { animation: sg-pop .45s cubic-bezier(.3,1.5,.5,1) both; }
+.sg-arc { stroke-dasharray: 100; animation: sg-draw .65s .15s cubic-bezier(.4,0,.2,1) both; }
+.sg-dot { transform-origin: 50px 50px; animation: sg-dot .3s .65s cubic-bezier(.3,1.8,.5,1) both; }
+.sg-ripple { animation: sg-ripple 1.1s .65s ease-out both; }
+.sg-name { animation: sg-up .5s 1s ease-out both; }
+@keyframes sg-pop { from { transform: scale(.6); opacity: 0; } }
+@keyframes sg-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes sg-dot { from { transform: scale(0); } }
+@keyframes sg-ripple { 0% { transform: scale(.9); opacity: 0; } 10% { opacity: .6; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes sg-up { from { transform: translateY(8px); opacity: 0; } }
+`;
+
 export default function SplashScreen({ onFinish, duration = 2500 }: Prop) {
     const [isFadingOut, setIsFadingOut] = useState(false);
-    const [isMounted, setIsMounted] = useState(false);
 
     useEffect(() => {
-        // requestAnimationFrame ensures the mobile browser paints the initial 
-        // DOM state BEFORE triggering the transition, preventing skipped animations.
-        const mountFrame = requestAnimationFrame(() => {
-            setIsMounted(true);
-        });
-
-        // Wait for designated duration before fading out
-        const timer = setTimeout(() => {
-            setIsFadingOut(true);
-
-            // Wait for the fade-out CSS transition to complete before unmounting
-            const unmountTimer = setTimeout(() => {
-                if (onFinish) onFinish();
-            }, 500); 
-
-            return () => clearTimeout(unmountTimer);
-        }, duration);
+        const fadeTimer = setTimeout(() => setIsFadingOut(true), duration);
+        // 500ms matches the fade-out transition
+        const finishTimer = setTimeout(() => onFinish?.(), duration + 500);
 
         return () => {
-            cancelAnimationFrame(mountFrame);
-            clearTimeout(timer);
+            clearTimeout(fadeTimer);
+            clearTimeout(finishTimer);
         };
     }, [duration, onFinish]);
 
     return (
         <div
-            // Using 100dvh instead of inset-0 prevents mobile address bar jumping
-            // transform-gpu forces mobile hardware acceleration
-            className={`fixed top-0 left-0 w-full h-[100dvh] z-[200] flex flex-col items-center justify-center bg-white dark:bg-[#09090b] transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] font-sans transform-gpu
-            ${isFadingOut ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'}`}
+            className={`fixed top-0 left-0 w-full h-[100dvh] z-[200] flex flex-col items-center justify-center overflow-hidden bg-white dark:bg-[#09090b] font-sans transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+                isFadingOut ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'
+            }`}
         >
-            {/* Background ambient glow - reduced blur slightly for better mobile Safari performance */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[250px] h-[250px] bg-violet-600/10 dark:bg-violet-500/10 blur-[60px] rounded-full pointer-events-none will-change-transform"></div>
+            <style>{splashCss}</style>
 
-            <div 
-                // will-change-transform tells the mobile browser to prep the GPU for these specific animations
-                className={`relative flex flex-col items-center gap-6 transform-gpu transition-all duration-1000 ease-out will-change-transform
-                ${isMounted ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-8 opacity-0 scale-90'}`}
-            >
-                {/* Logo Container */}
-                <div className="relative flex items-center justify-center">
-                    {/* Outer pulsing ring */}
-                    <div className="absolute inset-0 bg-violet-500/30 dark:bg-violet-500/20 rounded-3xl animate-ping opacity-75"></div>
-                    
-                    {/* Inner logo block - adjusted sizing for smaller mobile screens */}
-                    <div className="relative bg-gradient-to-tr from-violet-600 to-blue-500 w-10 h-10 md:w-12 md:h-12 rounded-2xl md:rounded-3xl flex items-center justify-center shadow-2xl shadow-violet-500/30">
-                        <CircleDot strokeWidth={2.5} className="text-white animate-pulse w-5 h-5 md:w-6 md:h-6" />
-                    </div>
-                </div>
+            <div className="relative w-12 h-12 md:w-14 md:h-14">
+                <span className="sg-ripple absolute inset-0 rounded-full border border-violet-500" />
+                <span className="sg-ripple absolute inset-0 rounded-full border border-violet-500" style={{ animationDelay: '.9s' }} />
 
-                {/* Brand Identity */}
-                <div className="flex flex-col items-center gap-2 mt-2">
-                    <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-                        SomaGen
-                    </h1>
-                    <div className="flex items-center gap-2 text-xs md:text-sm font-semibold text-violet-600 dark:text-violet-400 tracking-[0.2em] uppercase mt-1">
-                        <span className="w-1.5 h-1.5 bg-violet-600 dark:bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
-                        <span className="w-1.5 h-1.5 bg-violet-600 dark:bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
-                        <span className="w-1.5 h-1.5 bg-violet-600 dark:bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
-                    </div>
-                </div>
+                <svg viewBox="0 0 100 100" className="sg-tile relative w-full h-full" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="sg-gradient" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stopColor="#7c22f8" />
+                            <stop offset="1" stopColor="#5a78f8" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="100" height="100" rx="27" fill="url(#sg-gradient)" />
+                    <circle className="sg-arc" cx="50" cy="50" r="22" fill="none" stroke="#fff" strokeWidth="7" pathLength={100} transform="rotate(-90 50 50)" />
+                    <circle className="sg-dot" cx="50" cy="50" r="9" fill="#fff" />
+                </svg>
             </div>
+
+            {/* "!" forces the size over any global h1 rule */}
+            <h1 className="sg-name mt-3 !text-lg md:!text-xl font-bold tracking-tight text-gray-900 dark:text-white">
+                SomaGen
+            </h1>
         </div>
     );
 }
