@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Square, Loader2, Download, Check, Copy, CircleDot, 
 import AuthGate from "../components/authSheet";
 import LLMResponseRenderer from "../utils/textParser";
 import Welcome from "../components/welcome";
+import GenerateItemPanel from "../components/generateItemPanel";
 import Error from "../components/error";
 import { useChatStore, useAuthStore } from "../components/state";
 import Loading from "../components/loading";
@@ -27,6 +28,14 @@ const MAX_AI_MESSAGES = 2;
 
 // Warm page background (light) used by the screen
 const PAGE_BG = "bg-[#FAF9F5] dark:bg-[#09090b]";
+
+// The agent ends a reply with this marker when the Generate Item panel should show.
+// It is parsed at render time, so it also works for reloaded sessions.
+const MARKER = "[[generate_item]]";
+const parseReply = (t: string) => ({
+  hasPanel: t.includes(MARKER),
+  clean: t.replace(MARKER, "").trim(),
+});
 
 // --- SEARCH TAB COMPONENT ---
 const SearchTab = ({
@@ -210,9 +219,10 @@ export default function ChatScreen() {
   const [inputHeight, setInputHeight] = useState(0); // live height of the floating input overlay
   const isPaid = PAID_STATUSES.includes(String(userInfo?.subscription_status ?? "").trim().toUpperCase());
 
-  // Once the conversation has MAX_AI_MESSAGES agent replies, the input is disabled and a "New chat" notice shows
+  // Once the conversation has MAX_AI_MESSAGES agent replies, the input is disabled and a "New chat" notice shows.
+  // Replies that only open the Generate Item panel (they contain the marker) don't count toward the limit.
   const limitReached =
-    messages.filter((m) => m.role === "agent").length >= MAX_AI_MESSAGES;
+    messages.filter((m: Message) => m.role === "agent" && !m.text.includes(MARKER)).length >= MAX_AI_MESSAGES;
 
   const { user } = useAuthStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -223,8 +233,8 @@ export default function ChatScreen() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [downloadingIndex, setDownloadingIndex] = useState<number | null>(null);
   const [downloadedIndex, setDownloadedIndex] = useState<number | null>(null);
-const [pdfDownloadingIndex, setPdfDownloadingIndex] = useState<number | null>(null);
-const [pdfDownloadedIndex, setPdfDownloadedIndex] = useState<number | null>(null);
+  const [pdfDownloadingIndex, setPdfDownloadingIndex] = useState<number | null>(null);
+  const [pdfDownloadedIndex, setPdfDownloadedIndex] = useState<number | null>(null);
 
   const navigate = useNavigate();
 
@@ -283,23 +293,25 @@ const [pdfDownloadedIndex, setPdfDownloadedIndex] = useState<number | null>(null
       setDownloadingIndex(null);
     }
   };
-// --- DOWNLOAD AS PDF FUNCTION ---
-const handleDownloadPdf = async (text: string, index: number) => {
-  setPdfDownloadingIndex(index);
-  try {
-    const response = await api.post(`/generate-pdf`, text, {
-      headers: { "Content-Type": "text/plain" },
-      responseType: "blob",
-    });
-    saveAs(response.data, "SomaGen_Response.pdf");
-    setPdfDownloadedIndex(index);
-    setTimeout(() => setPdfDownloadedIndex(null), 2000);
-  } catch (err) {
-    console.error("Failed to generate PDF from backend: ", err);
-  } finally {
-    setPdfDownloadingIndex(null);
-  }
-};
+
+  // --- DOWNLOAD AS PDF FUNCTION ---
+  const handleDownloadPdf = async (text: string, index: number) => {
+    setPdfDownloadingIndex(index);
+    try {
+      const response = await api.post(`/generate-pdf`, text, {
+        headers: { "Content-Type": "text/plain" },
+        responseType: "blob",
+      });
+      saveAs(response.data, "SomaGen_Response.pdf");
+      setPdfDownloadedIndex(index);
+      setTimeout(() => setPdfDownloadedIndex(null), 2000);
+    } catch (err) {
+      console.error("Failed to generate PDF from backend: ", err);
+    } finally {
+      setPdfDownloadingIndex(null);
+    }
+  };
+
   // Handle manual scroll to toggle "Scroll to Bottom" button
   const handleScroll = () => {
     if (!scrollContainerRef.current) return;
@@ -323,9 +335,9 @@ const handleDownloadPdf = async (text: string, index: number) => {
     prevMessageCount.current = 0;
   };
 
-  // `override` lets other components (the Welcome quiz flow) send a specific text.
-  // It's needed because setInput() is async: calling setInput(x) and then sendMessage()
-  // would still send the OLD input from this render.
+  // `override` lets other components (the Welcome quiz flow and the Generate Item panel)
+  // send a specific text. It's needed because setInput() is async: calling setInput(x) and
+  // then sendMessage() would still send the OLD input from this render.
   const sendMessage = async (override?: string) => {
     // Ignore double-sends while a request is already running, or once the chat is full
     if (loading || limitReached) return;
@@ -377,7 +389,7 @@ const handleDownloadPdf = async (text: string, index: number) => {
   };
 
   const retry = async () => {
-    const lastUserMessage = [...messages].reverse().find((msg) => msg.role === "user");
+    const lastUserMessage = [...messages].reverse().find((msg: Message) => msg.role === "user");
 
     if (!lastUserMessage) {
       console.log("No user message found to retry.");
@@ -454,8 +466,9 @@ const handleDownloadPdf = async (text: string, index: number) => {
           ) : (
             /* --- MESSAGES LIST --- */
             <div className="w-full flex flex-col gap-8 lg:gap-6 pb-10 min-w-0 self-start">
-              {messages.map((item, index) => {
+              {messages.map((item: Message, index: number) => {
                 const isUser = item.role === "user";
+                const { hasPanel, clean } = parseReply(item.text);
 
                 return isUser ? (
                   /* USER MESSAGE: soft rounded bubble, no gradient */
@@ -475,83 +488,95 @@ const handleDownloadPdf = async (text: string, index: number) => {
                       style={{ fontFamily: AI_FONT }}
                       className="text-gray-900 dark:text-gray-100 leading-[1.7] lg:leading-[1.6] text-[15px] sm:text-[19px] md:text-[21px] lg:text-[17px] min-w-0 max-w-full break-words [overflow-wrap:anywhere]"
                     >
-                      <LLMResponseRenderer content={item.text} />
+                      <LLMResponseRenderer content={clean} />
                     </div>
 
-                    {/* Quiet action row: brand mark + icon actions */}
-                    <div className="mt-3 lg:mt-2 flex items-center justify-start gap-1 flex-wrap">
-                      <CircleDot size={18} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-violet-600 dark:text-violet-400 mr-1.5 shrink-0" />
+                    {/* Generate Item panel: only on the latest reply, hidden once the user submits */}
+                    {hasPanel && index === messages.length - 1 && !loading && (
+                      <GenerateItemPanel
+                        title="Configure your items"
+                        loading={loading}
+                        onSubmit={(request) => sendMessage(request)}
+                      />
+                    )}
 
-                      {/* Copy */}
-                      <button
-                        onClick={() => handleCopy(item.text, index)}
-                        aria-label="Copy to clipboard"
-                        title="Copy"
-                        className={actionBtn}
-                      >
-                        {copiedIndex === index ? (
-                          <>
-                            <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-emerald-600 dark:text-emerald-400" />
-                            <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
-                          </>
-                        ) : (
-                          <Copy size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5" />
-                        )}
-                      </button>
+                    {/* Quiet action row: brand mark + icon actions (not shown on panel replies) */}
+                    {!hasPanel && (
+                      <div className="mt-3 lg:mt-2 flex items-center justify-start gap-1 flex-wrap">
+                        <CircleDot size={18} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-violet-600 dark:text-violet-400 mr-1.5 shrink-0" />
 
-                      {/* Download as Word: visible to everyone, locked for free plans */}
-                      <button
-                        onClick={() => (isPaid ? handleDownloadDocx(item.text, index) : navigate("/subscription"))}
-                        disabled={downloadingIndex === index}
-                        aria-label={isPaid ? "Download as DOCX" : "Upgrade to download as DOCX"}
-                        title={isPaid ? "Download as Word" : "Upgrade to download"}
-                        className={actionBtn}
-                      >
-                        {downloadingIndex === index ? (
-                          <>
-                            <Loader2 size={16} className="lg:w-3.5 lg:h-3.5 animate-spin text-violet-500" />
-                            <span className="text-violet-500">Exporting...</span>
-                          </>
-                        ) : downloadedIndex === index ? (
-                          <>
-                            <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-emerald-600 dark:text-emerald-400" />
-                            <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
-                          </>
-                        ) : (
-                          <>
-                            <Download size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5" />
-                            <span>Word</span>
-                            {!isPaid && <Lock size={12} className="lg:w-2.5 lg:h-2.5 text-gray-400" />}
-                          </>
-                        )}
-                      </button>
-                      {/* Download as PDF: locked for free plans */}
-<button
-  onClick={() => (isPaid ? handleDownloadPdf(item.text, index) : navigate("/subscription"))}
-  disabled={pdfDownloadingIndex === index}
-  aria-label={isPaid ? "Download as PDF" : "Upgrade to download as PDF"}
-  title={isPaid ? "Download as PDF" : "Upgrade to download"}
-  className={actionBtn}
->
-  {pdfDownloadingIndex === index ? (
-    <>
-      <Loader2 size={16} className="lg:w-3.5 lg:h-3.5 animate-spin text-violet-500" />
-      <span className="text-violet-500">Exporting...</span>
-    </>
-  ) : pdfDownloadedIndex === index ? (
-    <>
-      <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-emerald-600 dark:text-emerald-400" />
-      <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
-    </>
-  ) : (
-    <>
-      <Download size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5" />
-      <span>PDF</span>
-      {!isPaid && <Lock size={12} className="lg:w-2.5 lg:h-2.5 text-gray-400" />}
-    </>
-  )}
-</button>
-                    </div>
+                        {/* Copy */}
+                        <button
+                          onClick={() => handleCopy(clean, index)}
+                          aria-label="Copy to clipboard"
+                          title="Copy"
+                          className={actionBtn}
+                        >
+                          {copiedIndex === index ? (
+                            <>
+                              <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
+                            </>
+                          ) : (
+                            <Copy size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5" />
+                          )}
+                        </button>
+
+                        {/* Download as Word: visible to everyone, locked for free plans */}
+                        <button
+                          onClick={() => (isPaid ? handleDownloadDocx(clean, index) : navigate("/subscription"))}
+                          disabled={downloadingIndex === index}
+                          aria-label={isPaid ? "Download as DOCX" : "Upgrade to download as DOCX"}
+                          title={isPaid ? "Download as Word" : "Upgrade to download"}
+                          className={actionBtn}
+                        >
+                          {downloadingIndex === index ? (
+                            <>
+                              <Loader2 size={16} className="lg:w-3.5 lg:h-3.5 animate-spin text-violet-500" />
+                              <span className="text-violet-500">Exporting...</span>
+                            </>
+                          ) : downloadedIndex === index ? (
+                            <>
+                              <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
+                            </>
+                          ) : (
+                            <>
+                              <Download size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5" />
+                              <span>Word</span>
+                              {!isPaid && <Lock size={12} className="lg:w-2.5 lg:h-2.5 text-gray-400" />}
+                            </>
+                          )}
+                        </button>
+
+                        {/* Download as PDF: locked for free plans */}
+                        <button
+                          onClick={() => (isPaid ? handleDownloadPdf(clean, index) : navigate("/subscription"))}
+                          disabled={pdfDownloadingIndex === index}
+                          aria-label={isPaid ? "Download as PDF" : "Upgrade to download as PDF"}
+                          title={isPaid ? "Download as PDF" : "Upgrade to download"}
+                          className={actionBtn}
+                        >
+                          {pdfDownloadingIndex === index ? (
+                            <>
+                              <Loader2 size={16} className="lg:w-3.5 lg:h-3.5 animate-spin text-violet-500" />
+                              <span className="text-violet-500">Exporting...</span>
+                            </>
+                          ) : pdfDownloadedIndex === index ? (
+                            <>
+                              <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
+                            </>
+                          ) : (
+                            <>
+                              <Download size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5" />
+                              <span>PDF</span>
+                              {!isPaid && <Lock size={12} className="lg:w-2.5 lg:h-2.5 text-gray-400" />}
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })}
