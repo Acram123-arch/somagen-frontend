@@ -5,11 +5,11 @@ type Prop = {
     duration?: number;
 };
 
-// Logo animation: tile pops in, ring draws clockwise, dot appears, ripples expand, name fades up
+// Logo animation: logo pops in, ring draws clockwise, dot appears, ripples expand, name fades up
 const splashCss = `
-.sg-tile { animation: sg-pop .45s cubic-bezier(.3,1.5,.5,1) both; }
+.sg-logo { animation: sg-pop .45s cubic-bezier(.3,1.5,.5,1) both; }
 .sg-arc { stroke-dasharray: 100; animation: sg-draw .65s .15s cubic-bezier(.4,0,.2,1) both; }
-.sg-dot { transform-origin: 50px 50px; animation: sg-dot .3s .65s cubic-bezier(.3,1.8,.5,1) both; }
+.sg-dot { transform-box: fill-box; transform-origin: center; animation: sg-dot .3s .65s cubic-bezier(.3,1.8,.5,1) both; }
 .sg-ripple { animation: sg-ripple 1.1s .65s ease-out both; }
 .sg-name { animation: sg-up .5s 1s ease-out both; }
 @keyframes sg-pop { from { transform: scale(.6); opacity: 0; } }
@@ -41,20 +41,19 @@ export default function SplashScreen({ onFinish, duration = 2500 }: Prop) {
         >
             <style>{splashCss}</style>
 
-            <div className="relative w-12 h-12 md:w-14 md:h-14">
+            <div className="relative w-10 h-10 md:w-12 md:h-12">
                 <span className="sg-ripple absolute inset-0 rounded-full border border-violet-500" />
                 <span className="sg-ripple absolute inset-0 rounded-full border border-violet-500" style={{ animationDelay: '.9s' }} />
 
-                <svg viewBox="0 0 100 100" className="sg-tile relative w-full h-full" aria-hidden="true">
+                <svg viewBox="22 22 56 56" className="sg-logo relative w-full h-full" aria-hidden="true">
                     <defs>
                         <linearGradient id="sg-gradient" x1="0" y1="0" x2="1" y2="1">
                             <stop offset="0" stopColor="#7c22f8" />
                             <stop offset="1" stopColor="#5a78f8" />
                         </linearGradient>
                     </defs>
-                    <rect width="100" height="100" rx="27" fill="url(#sg-gradient)" />
-                    <circle className="sg-arc" cx="50" cy="50" r="22" fill="none" stroke="#fff" strokeWidth="7" pathLength={100} transform="rotate(-90 50 50)" />
-                    <circle className="sg-dot" cx="50" cy="50" r="9" fill="#fff" />
+                    <circle className="sg-arc" cx="50" cy="50" r="22" fill="none" stroke="url(#sg-gradient)" strokeWidth="7" pathLength={100} transform="rotate(-90 50 50)" />
+                    <circle className="sg-dot" cx="50" cy="50" r="9" fill="url(#sg-gradient)" />
                 </svg>
             </div>
 
