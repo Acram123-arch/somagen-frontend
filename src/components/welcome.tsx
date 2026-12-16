@@ -104,7 +104,9 @@ const copyByRole: Record<RoleKey, {
 // Shared look for the quiz panel's fields. text-base on mobile (16px) stops iOS Safari
 // from zooming the page when a field is focused; sm:text-sm keeps desktop compact.
 const fieldBase = "bg-[#FAF9F5] dark:bg-[#111] border border-black/10 dark:border-white/10 rounded-xl text-base sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500";
-const dropdownPanel = "absolute z-20 w-full mt-2 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 overflow-hidden";
+// The list opens inline (in the normal flow), not floating, so the panel grows and the page
+// scrolls normally instead of the list being clipped.
+const dropdownPanel = "mt-2 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 overflow-hidden";
 
 // `input` and `setInput` are still in Props (the parent passes them) but are not
 // destructured here while the "Ask a question" section is hidden.
@@ -141,7 +143,8 @@ const Welcome = ({ sendMessage, loading }: Props) => {
     // Other empty cases (no search match, no topics, query failed) keep "No topics found".
     const levelMismatch = !!user && !loadingTopics && topics.length === 0 && otherLevels.length > 0;
 
-    const dropdownRef = useRef<HTMLDivElement>(null);
+    // Used to scroll the tool panel into view when the topic list opens
+    const panelRef = useRef<HTMLDivElement>(null);
     // Hidden with the "Ask a question" section:
     // const textareaRef = useRef<HTMLTextAreaElement>(null);
     // const complexityDropdownRef = useRef<HTMLDivElement>(null);
@@ -159,19 +162,8 @@ const Welcome = ({ sendMessage, loading }: Props) => {
         }
     }, [subject, level, fetchTopics]);
 
-    // Click outside handler for the topics dropdown
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsDropdownOpen(false);
-            }
-            // if (complexityDropdownRef.current && !complexityDropdownRef.current.contains(event.target as Node)) {
-            //     setIsComplexityDropdownOpen(false);
-            // }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
+    // (The click-outside handler for the topics list was removed: the list is inline now,
+    // and a scrollbar drag counted as an outside click and closed it. It closes via the field.)
 
     // Hidden with the "Ask a question" section:
     // Whenever the input is emptied (after sending, or from outside), drop the manual height
@@ -203,6 +195,15 @@ const Welcome = ({ sendMessage, loading }: Props) => {
     const unSelect = (value: string, e: React.MouseEvent) => {
         e.stopPropagation();
         setSelectedValues((prev) => prev.filter((item) => item !== value));
+    };
+
+    // Open/close the inline topic list; when opening, bring the panel into view
+    const toggleDropdown = () => {
+        const opening = !isDropdownOpen;
+        setIsDropdownOpen(opening);
+        if (opening) {
+            setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+        }
     };
 
     // Hidden with the "Ask a question" section:
@@ -333,7 +334,11 @@ const Welcome = ({ sendMessage, loading }: Props) => {
 
                     {/* Tool panel: opens right under the Generate Item card, full row width */}
                     {showQuizOptions && (
-                        <div className="col-span-full bg-white dark:bg-[#18181b] p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-5 text-left">
+                        <div
+                            ref={panelRef}
+                            style={{ scrollMarginBottom: 24 }}
+                            className="col-span-full bg-white dark:bg-[#18181b] p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-5 text-left"
+                        >
 
                             <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
                                 <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
@@ -350,10 +355,10 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                             </div>
 
                             <div className="space-y-3">
-                                {/* Multi-select topics */}
-                                <div className="relative" ref={dropdownRef}>
+                                {/* Multi-select topics (the list opens inline, inside the panel) */}
+                                <div>
                                     <div
-                                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                        onClick={toggleDropdown}
                                         className={`${fieldBase} min-h-[3rem] w-full px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-colors`}
                                     >
                                         <div className="flex flex-wrap gap-2 flex-1">
