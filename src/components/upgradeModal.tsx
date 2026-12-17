@@ -60,66 +60,71 @@ export default function UpgradeModal({ reason, onClose }: { reason: UpgradeReaso
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 bg-[#141413]/60 animate-in fade-in duration-200" onClick={onClose}>
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 bg-black/40 animate-in fade-in duration-200" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="upgrade-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-[640px] rounded-xl bg-white dark:bg-[#262624] px-5 py-5 sm:px-10 sm:py-7 text-left text-gray-900 dark:text-gray-100 shadow-2xl"
+        className="relative w-full max-w-[512px] rounded-2xl bg-white dark:bg-[#262624] p-5 sm:p-6 text-left text-gray-900 dark:text-gray-100 shadow-2xl"
       >
-        <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 p-1.5 rounded-lg text-gray-500 hover:bg-black/5 dark:hover:bg-white/10">
-          <X size={18} />
+        <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 p-1 rounded-md text-gray-500 hover:bg-black/5 dark:hover:bg-white/10">
+          <X size={18} strokeWidth={1.75} />
         </button>
 
-        <h2 id="upgrade-title" style={{ fontFamily: '"Tiempos Headline", Georgia, serif' }} className="font-bold text-[21px] sm:text-[28px] leading-tight tracking-tight pr-8">Keep studying with SomaGen Pro</h2>
-        <p className="mt-1.5 text-[13px] text-gray-600 dark:text-gray-400">{COPY[reason]}</p>
+        <h2 id="upgrade-title" style={{ fontFamily: '"Tiempos Headline", Georgia, serif' }} className="!m-0 !pr-8 !text-[22px] !font-bold !leading-7 tracking-tight">
+          Keep studying with SomaGen Pro
+        </h2>
+        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{COPY[reason]}</p>
 
-        <ul className="mt-3 space-y-1.5 [@media(max-height:600px)]:hidden">
+        <ul className="mt-5 space-y-3 [@media(max-height:620px)]:hidden">
           {getFeatures(plan.queries).map((feature, i) => {
             const Icon = ICONS[i];
             return (
-              <li key={feature} className="flex items-center gap-3 text-[13px] sm:text-[15px] font-semibold">
-                <Icon size={15} strokeWidth={1.75} className="shrink-0 text-gray-500 dark:text-gray-400" />
+              <li key={feature} className="flex items-center gap-3 text-sm leading-5">
+                <Icon size={16} strokeWidth={1.5} className="shrink-0 text-gray-500 dark:text-gray-400" />
                 {feature}
               </li>
             );
           })}
         </ul>
 
-        <div role="radiogroup" aria-label="Choose a plan" className="mt-3 space-y-1">
+        <div role="radiogroup" aria-label="Choose a plan" className="mt-5 space-y-2">
           {PLANS.map((p, i) => (
             <label
               key={p.id}
-              className={`flex items-start gap-3 rounded-lg border px-3 py-2 cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
-                selected === i ? "border-blue-200 dark:border-blue-400/30 bg-blue-50 dark:bg-blue-500/10" : "border-transparent"
+              className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
+                selected === i ? "border-blue-200 dark:border-blue-400/40 bg-blue-50 dark:bg-blue-500/10" : "border-black/10 dark:border-white/10"
               }`}
             >
               <input type="radio" name="plan" checked={selected === i} onChange={() => setSelected(i)} className="sr-only" />
-              <span aria-hidden className={`mt-0.5 h-5 w-5 shrink-0 rounded-full ${selected === i ? "border-[6px] border-blue-600" : "border border-gray-300 dark:border-gray-600"}`} />
+              <span aria-hidden className={`mt-0.5 h-5 w-5 shrink-0 rounded-full ${selected === i ? "border-[6px] border-blue-600 bg-white" : "border border-gray-300 dark:border-gray-600"}`} />
               <span className="flex-1">
-                <span className="block text-sm font-medium capitalize">
+                <span className="flex items-center gap-2 text-sm leading-5 capitalize">
                   {p.frequency.toLowerCase()}
                   {saving(p) > 0 && (
-                    <span className="ml-2 rounded-md bg-blue-100 dark:bg-blue-500/20 px-1.5 py-0.5 text-xs text-blue-700 dark:text-blue-300">Save {saving(p)}%</span>
+                    <span className="rounded-full bg-blue-100 dark:bg-blue-500/20 px-2 text-xs leading-5 normal-case text-blue-700 dark:text-blue-300">Save {saving(p)}%</span>
                   )}
                 </span>
-                <span className="block text-xs text-gray-500 dark:text-gray-400">{p.queries} AI queries for {p.frequencyDetail}</span>
+                <span className="block text-[13px] leading-5 text-gray-500 dark:text-gray-400">{p.queries} AI queries for {p.frequencyDetail}</span>
               </span>
-              <span className="text-sm">UGX {price(p.amount).toLocaleString()}</span>
+              <span className="text-sm leading-5">UGX {price(p.amount).toLocaleString()}</span>
             </label>
           ))}
         </div>
 
-        <button onClick={checkout} className="mt-3 w-full h-11 rounded-lg bg-[#30302e] dark:bg-white text-white dark:text-gray-900 text-sm font-medium active:scale-[0.98] transition-transform">
+        <button onClick={checkout} className="mt-5 w-full h-10 rounded-lg bg-[#141413] dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition">
           {reason === "extend" ? "Extend" : "Upgrade to Pro"} for UGX {price(plan.amount).toLocaleString()}
         </button>
 
-        <div className="mt-2.5 flex justify-center gap-5 text-sm text-blue-700 dark:text-blue-400">
-          <button onClick={() => { onClose(); navigate("/subscription"); }} className="underline">See all plans</button>
-          <button onClick={onClose} className="underline">Not now</button>
+        <div className="mt-3 flex justify-center gap-2 text-sm text-blue-700 dark:text-blue-400">
+          <button onClick={() => { onClose(); navigate("/subscription"); }} className="underline underline-offset-4">See all plans</button>
+          <span aria-hidden>·</span>
+          <button onClick={onClose} className="underline underline-offset-4">Not now</button>
         </div>
-        <p className="mt-2 text-center text-[11px] text-gray-400">One-time payment. Prices and plans may change.</p>
+        <p className="mt-2.5 text-center text-xs text-gray-500 dark:text-gray-400">
+          Prices and plans are subject to change at SomaGen’s discretion.
+        </p>
       </div>
     </div>,
     document.body
