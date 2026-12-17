@@ -39,8 +39,10 @@ const LegalLayout = ({
     // Same compact scale as the Welcome panel: text-xs body, text-sm headings
     const bodyText = "text-xs leading-snug text-gray-700 dark:text-gray-300 break-words";
 
+    // fixed + overflow-y-auto: this page scrolls on its own, even when the app layout
+    // around it has a fixed height or hidden overflow
     return (
-        <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#09090b] text-gray-900 dark:text-gray-100 text-left">
+        <div className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-[#FAF9F5] dark:bg-[#09090b] text-gray-900 dark:text-gray-100 text-left">
 
             {/* Header */}
             <header className="sticky top-0 z-30 bg-[#FAF9F5]/95 dark:bg-[#09090b]/95 border-b border-black/5 dark:border-white/10 px-4 md:px-8 h-11 flex items-center justify-between">
