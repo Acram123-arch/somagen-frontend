@@ -386,7 +386,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
           <h2 className="!text-sm font-medium text-gray-900 dark:text-white tracking-tight">
             {copy.whyTitle}
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-xs leading-relaxed">{copy.whyBody}</p>
+          <p className="text-gray-600 dark:text-gray-400 text-[15px] sm:text-xs leading-relaxed">{copy.whyBody}</p>
         </div>
 
         <div className="w-full mt-6">
