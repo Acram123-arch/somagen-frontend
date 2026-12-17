@@ -66,20 +66,20 @@ export default function UpgradeModal({ reason, onClose }: { reason: UpgradeReaso
         aria-modal="true"
         aria-labelledby="upgrade-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-[440px] rounded-3xl bg-white dark:bg-[#262624] px-5 py-5 text-left text-gray-900 dark:text-gray-100 shadow-2xl"
+        className="relative w-full max-w-[640px] rounded-xl bg-white dark:bg-[#262624] px-5 py-5 sm:px-10 sm:py-7 text-left text-gray-900 dark:text-gray-100 shadow-2xl"
       >
         <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 p-1.5 rounded-lg text-gray-500 hover:bg-black/5 dark:hover:bg-white/10">
           <X size={18} />
         </button>
 
-        <h2 id="upgrade-title" style={{ fontFamily: '"Tiempos Headline", Georgia, serif' }} className="font-bold text-[21px] leading-tight tracking-tight pr-8">Keep studying with SomaGen Pro</h2>
+        <h2 id="upgrade-title" style={{ fontFamily: '"Tiempos Headline", Georgia, serif' }} className="font-bold text-[21px] sm:text-[28px] leading-tight tracking-tight pr-8">Keep studying with SomaGen Pro</h2>
         <p className="mt-1.5 text-[13px] text-gray-600 dark:text-gray-400">{COPY[reason]}</p>
 
         <ul className="mt-3 space-y-1.5 [@media(max-height:600px)]:hidden">
           {getFeatures(plan.queries).map((feature, i) => {
             const Icon = ICONS[i];
             return (
-              <li key={feature} className="flex items-center gap-3 text-[13px]">
+              <li key={feature} className="flex items-center gap-3 text-[13px] sm:text-[15px] font-semibold">
                 <Icon size={15} strokeWidth={1.75} className="shrink-0 text-gray-500 dark:text-gray-400" />
                 {feature}
               </li>
@@ -91,7 +91,7 @@ export default function UpgradeModal({ reason, onClose }: { reason: UpgradeReaso
           {PLANS.map((p, i) => (
             <label
               key={p.id}
-              className={`flex items-start gap-3 rounded-xl border px-3 py-2 cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
+              className={`flex items-start gap-3 rounded-lg border px-3 py-2 cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
                 selected === i ? "border-blue-200 dark:border-blue-400/30 bg-blue-50 dark:bg-blue-500/10" : "border-transparent"
               }`}
             >
@@ -111,7 +111,7 @@ export default function UpgradeModal({ reason, onClose }: { reason: UpgradeReaso
           ))}
         </div>
 
-        <button onClick={checkout} className="mt-3 w-full h-11 rounded-xl bg-[#30302e] dark:bg-white text-white dark:text-gray-900 text-sm font-medium active:scale-[0.98] transition-transform">
+        <button onClick={checkout} className="mt-3 w-full h-11 rounded-lg bg-[#30302e] dark:bg-white text-white dark:text-gray-900 text-sm font-medium active:scale-[0.98] transition-transform">
           {reason === "extend" ? "Extend" : "Upgrade to Pro"} for UGX {price(plan.amount).toLocaleString()}
         </button>
 
