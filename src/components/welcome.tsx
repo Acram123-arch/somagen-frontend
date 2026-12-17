@@ -383,7 +383,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
       {/* Extra information and FAQs */}
       <div className="w-full max-w-2xl mt-8 pt-6 border-t border-black/5 dark:border-white/10 text-left">
         <div className="space-y-2">
-          <h2 className="!text-sm font-medium text-gray-900 dark:text-white tracking-tight">
+          <h2 className="!text-lg sm:!text-sm font-medium text-gray-900 dark:text-white tracking-tight">
             {copy.whyTitle}
           </h2>
           <p className="text-gray-600 dark:text-gray-400 text-[15px] sm:text-xs leading-relaxed">{copy.whyBody}</p>
