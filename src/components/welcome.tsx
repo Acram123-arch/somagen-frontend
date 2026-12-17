@@ -80,7 +80,7 @@ const copyByRole: Record<RoleKey, {
 // text-base on mobile (16px) stops iOS Safari from zooming when a field is focused
 const fieldBase = "bg-[#FAF9F5] dark:bg-[#111] border border-black/10 dark:border-white/10 rounded-xl text-base sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500";
 // The list opens inline, so the panel grows and the page scrolls normally
-const dropdownPanel = "mt-2 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 overflow-hidden";
+const dropdownPanel = "mt-1.5 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 overflow-hidden";
 const sectionLabel = "text-[13px] font-medium text-gray-500 dark:text-gray-400 mb-2";
 const footerLink = "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline-offset-4 hover:underline transition-colors";
 
@@ -229,38 +229,39 @@ const Welcome = ({ sendMessage, loading }: Props) => {
             <div
               ref={panelRef}
               style={{ scrollMarginBottom: 24 }}
-              className="col-span-full bg-white dark:bg-[#18181b] p-4 rounded-xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-3 text-left"
+              className="col-span-full bg-white dark:bg-[#18181b] p-3 rounded-xl border border-black/10 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95 duration-200 space-y-2.5 text-left"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
-                <h3 className="text-[15px] font-medium text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                  <Sparkles size={16} className="text-violet-600 dark:text-violet-400" />
+              <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
+                <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
+                  <Sparkles size={14} className="text-violet-600 dark:text-violet-400" />
                   {copy.itemPanelTitle}
                 </h3>
                 <button
                   onClick={() => setShowQuizOptions(false)}
                   aria-label="Close"
-                  className="p-1.5 -mr-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                  className="p-1 -mr-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
                 >
-                  <X size={16} />
+                  <X size={14} />
                 </button>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 <div>
+                  {/* Topics field */}
                   <div
                     onClick={toggleDropdown}
-                    className={`${fieldBase} min-h-[2.5rem] w-full px-3 py-1.5 flex flex-wrap gap-2 items-center justify-between cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-colors`}
+                    className={`${fieldBase} min-h-[2.25rem] w-full px-3 py-1 flex flex-wrap gap-1.5 items-center justify-between cursor-pointer hover:border-black/20 dark:hover:border-white/20 transition-colors`}
                   >
-                    <div className="flex flex-wrap gap-2 flex-1">
+                    <div className="flex flex-wrap gap-1.5 flex-1">
                       {selectedValues.length === 0 && (
-                        <span className="text-gray-400 dark:text-gray-500">Select topics to cover...</span>
+                        <span className="text-xs text-gray-400 dark:text-gray-500">Select topics to cover...</span>
                       )}
                       {selectedValues.map((val) => {
                         const item = topics.find((d) => d.value === val);
                         return (
                           <span
                             key={val}
-                            className="flex items-center gap-1.5 bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 text-gray-800 dark:text-gray-200 px-2 py-0.5 rounded-lg text-xs font-medium"
+                            className="flex items-center gap-1 bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 text-gray-800 dark:text-gray-200 px-1.5 py-0.5 rounded-md text-[11px] leading-tight font-medium"
                           >
                             {item?.label}
                             <button
@@ -268,34 +269,35 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                               aria-label={`Remove ${item?.label ?? 'topic'}`}
                               className="text-gray-400 hover:text-red-500 transition-colors focus:outline-none"
                             >
-                              <X size={12} strokeWidth={3} />
+                              <X size={11} strokeWidth={3} />
                             </button>
                           </span>
                         );
                       })}
                     </div>
-                    <ChevronDown size={16} className={`text-gray-400 shrink-0 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={14} className={`text-gray-400 shrink-0 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
                   </div>
 
+                  {/* Inline topic list */}
                   {isDropdownOpen && (
                     <div className={dropdownPanel}>
-                      <div className="p-2 border-b border-black/5 dark:border-white/10 relative">
-                        <Search size={14} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" />
+                      <div className="p-1.5 border-b border-black/5 dark:border-white/10 relative">
+                        <Search size={13} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                         <input
                           type="text"
                           placeholder="Search topics..."
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
-                          className={`${fieldBase} w-full pl-9 pr-3 py-1.5 outline-none focus:border-violet-500 transition-colors`}
+                          className={`${fieldBase} w-full pl-8 pr-3 py-1 outline-none focus:border-violet-500 transition-colors`}
                         />
                       </div>
 
                       {loadingTopics ? (
-                        <div className="flex justify-center p-6">
-                          <Loader2 size={20} className="animate-spin text-violet-600" />
+                        <div className="flex justify-center p-4">
+                          <Loader2 size={18} className="animate-spin text-violet-600" />
                         </div>
                       ) : (
-                        <ul className="max-h-64 overflow-y-auto py-1">
+                        <ul className="max-h-48 overflow-y-auto py-0.5">
                           {filteredData.length > 0 ? (
                             filteredData.map((item) => {
                               const isSelected = selectedValues.includes(item.value);
@@ -303,23 +305,23 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                                 <li
                                   key={item.value}
                                   onClick={() => toggleSelection(item.value)}
-                                  className={`px-3 py-2 cursor-pointer flex items-center justify-between text-sm transition-colors ${
+                                  className={`px-3 py-1.5 cursor-pointer flex items-center justify-between text-xs transition-colors ${
                                     isSelected
                                       ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium'
                                       : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
                                   }`}
                                 >
-                                  <span className="truncate pr-4">{item.label}</span>
+                                  <span className="truncate pr-3">{item.label}</span>
                                   {isSelected && (
-                                    <span className="h-4 w-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
-                                      <Check size={11} strokeWidth={3.5} className="text-white" />
+                                    <span className="h-3.5 w-3.5 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
+                                      <Check size={9} strokeWidth={3.5} className="text-white" />
                                     </span>
                                   )}
                                 </li>
                               );
                             })
                           ) : levelMismatch ? (
-                            <li className="px-3 py-4 text-center text-sm text-gray-600 dark:text-gray-300">
+                            <li className="px-3 py-3 text-center text-xs text-gray-600 dark:text-gray-300">
                               This subject is offered at {otherLevels.join(' / ')}, but your profile is set to {level}. To see
                               its topics, change your level of education in your{' '}
                               <a href="/user" className="font-semibold text-violet-600 dark:text-violet-400 underline underline-offset-2">
@@ -327,7 +329,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                               </a>.
                             </li>
                           ) : (
-                            <li className="px-3 py-4 text-gray-500 text-center text-sm">No topics found</li>
+                            <li className="px-3 py-3 text-gray-500 text-center text-xs">No topics found</li>
                           )}
                         </ul>
                       )}
@@ -335,6 +337,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                   )}
                 </div>
 
+                {/* Focus + submit */}
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
@@ -342,12 +345,12 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                     value={extraInfo}
                     onChange={(e) => setExtraInfo(e.target.value)}
                     onKeyDown={handleQuizInfo}
-                    className={`${fieldBase} w-full sm:flex-1 h-10 px-3 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all`}
+                    className={`${fieldBase} w-full sm:flex-1 h-9 px-3 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all`}
                   />
                   <button
                     onClick={onSendQuiz}
                     disabled={loading}
-                    className="w-full sm:w-auto shrink-0 h-10 px-5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm active:scale-[0.98] transition-all whitespace-nowrap"
+                    className="w-full sm:w-auto shrink-0 h-9 px-4 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-xs active:scale-[0.98] transition-all whitespace-nowrap"
                   >
                     Generate
                   </button>
