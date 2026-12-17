@@ -37,13 +37,13 @@ const LegalLayout = ({
     const navigate = useNavigate();
 
     // Same compact scale as the Welcome panel: text-xs body, text-sm headings
-    const bodyText = "text-xs leading-relaxed text-gray-700 dark:text-gray-300 break-words";
+    const bodyText = "text-xs leading-snug text-gray-700 dark:text-gray-300 break-words";
 
     return (
         <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#09090b] text-gray-900 dark:text-gray-100 text-left">
 
             {/* Header */}
-            <header className="sticky top-0 z-30 bg-[#FAF9F5]/95 dark:bg-[#09090b]/95 border-b border-black/5 dark:border-white/10 px-4 md:px-8 h-12 flex items-center justify-between">
+            <header className="sticky top-0 z-30 bg-[#FAF9F5]/95 dark:bg-[#09090b]/95 border-b border-black/5 dark:border-white/10 px-4 md:px-8 h-11 flex items-center justify-between">
                 <button
                     onClick={() => navigate(-1)}
                     className="flex items-center gap-1 pl-1.5 pr-2.5 h-8 rounded-lg text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus:outline-none"
@@ -60,19 +60,19 @@ const LegalLayout = ({
                 </Link>
             </header>
 
-            <main className="max-w-2xl mx-auto px-4 sm:px-6 py-8 md:py-10">
+            <main className="max-w-2xl mx-auto px-4 sm:px-6 py-5 md:py-6">
 
                 {/* Title block */}
                 <h1 className="text-2xl sm:text-[32px] font-normal tracking-tight text-gray-900 dark:text-white">
                     {title}
                 </h1>
-                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Last updated: {LAST_UPDATED}</p>
-                <p className="mt-4 text-sm leading-relaxed text-gray-700 dark:text-gray-300">{intro}</p>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Last updated: {LAST_UPDATED}</p>
+                <p className="mt-3 text-sm leading-snug text-gray-700 dark:text-gray-300">{intro}</p>
 
                 {/* Table of contents */}
-                <nav aria-label="Contents" className="mt-6 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#18181b] p-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Contents</p>
-                    <ol className="space-y-1 text-xs">
+                <nav aria-label="Contents" className="mt-4 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#18181b] p-2.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Contents</p>
+                    <ol className="space-y-0.5 text-xs">
                         {sections.map((s, i) => (
                             <li key={s.title}>
                                 <a
@@ -87,19 +87,19 @@ const LegalLayout = ({
                 </nav>
 
                 {/* Sections */}
-                <div className="mt-8 space-y-6">
+                <div className="mt-5 space-y-4">
                     {sections.map((s, i) => (
-                        <section key={s.title} id={`section-${i + 1}`} className="scroll-mt-16">
-                            <h2 className="text-sm font-semibold tracking-tight text-gray-900 dark:text-white mb-2">
+                        <section key={s.title} id={`section-${i + 1}`} className="scroll-mt-14">
+                            <h2 className="text-sm font-semibold tracking-tight text-gray-900 dark:text-white mb-1">
                                 {i + 1}. {s.title}
                             </h2>
 
                             {s.paras?.map((p, k) => (
-                                <p key={k} className={`${bodyText} mb-2`}>{p}</p>
+                                <p key={k} className={`${bodyText} mb-1.5`}>{p}</p>
                             ))}
 
                             {s.items && (
-                                <ul className="list-disc pl-5 space-y-1.5 mb-2 marker:text-gray-400">
+                                <ul className="list-disc pl-4 space-y-1 mb-1.5 marker:text-gray-400">
                                     {s.items.map((it, k) => (
                                         <li key={k} className={bodyText}>{it}</li>
                                     ))}
@@ -107,14 +107,14 @@ const LegalLayout = ({
                             )}
 
                             {s.after?.map((p, k) => (
-                                <p key={k} className={`${bodyText} mb-2`}>{p}</p>
+                                <p key={k} className={`${bodyText} mb-1.5`}>{p}</p>
                             ))}
                         </section>
                     ))}
                 </div>
 
                 {/* Footer */}
-                <footer className="mt-10 pt-5 border-t border-black/5 dark:border-white/10 text-[11px] text-gray-500 dark:text-gray-400 space-y-1.5">
+                <footer className="mt-6 pt-4 border-t border-black/5 dark:border-white/10 text-[11px] text-gray-500 dark:text-gray-400 space-y-1">
                     <p>
                         See also our{' '}
                         <Link to={otherPath} className="text-violet-700 dark:text-violet-400 underline underline-offset-2">
