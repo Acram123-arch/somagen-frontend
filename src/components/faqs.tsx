@@ -88,6 +88,7 @@ export default function FAQ({ role }: { role?: string }) {
     // Quiet list: no wrapper background, no glow, no heading (Welcome already
     // renders the "SomaGen FAQs" label). Items are separated by hairlines,
     // matching the border-black/5 dividers used on the Welcome page.
+    // Text is text-xs to match the topic list in the Generate Item panel.
     return (
         <div className="w-full divide-y divide-black/5 dark:divide-white/10 border-y border-black/5 dark:border-white/10">
             {faqs.map((item) => {
@@ -100,13 +101,13 @@ export default function FAQ({ role }: { role?: string }) {
                             onClick={() => handleToggle(item.id)}
                             aria-expanded={isOpen}
                             aria-controls={panelId}
-                            className="flex items-center justify-between gap-4 w-full py-3 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
+                            className="flex items-center justify-between gap-3 w-full py-2.5 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
                         >
-                            <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                            <span className="text-xs font-medium text-gray-900 dark:text-gray-100">
                                 {item.question}
                             </span>
                             <ChevronDown
-                                size={16}
+                                size={14}
                                 className={`shrink-0 text-gray-400 transition-transform duration-200 ${
                                     isOpen ? 'rotate-180' : ''
                                 }`}
@@ -121,7 +122,7 @@ export default function FAQ({ role }: { role?: string }) {
                             }`}
                         >
                             <div className="overflow-hidden">
-                                <p className="pb-3 pr-8 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                                <p className="pb-2.5 pr-6 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
                                     {item.answer}
                                 </p>
                             </div>
