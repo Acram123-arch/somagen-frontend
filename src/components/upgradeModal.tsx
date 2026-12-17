@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { X, FileText, BookOpen, Download, Shapes, History } from "lucide-react";
+import { X, FileText, BookOpen, Shapes, History } from "lucide-react";
 import { paymentStore } from "./state";
 
 // Single source of truth for plans (used by the subscription page and the upgrade modal)
@@ -21,7 +21,13 @@ export const getFeatures = (queries: number) => [
 
 export type UpgradeReason = "limit" | "download" | "chats" | "upgrade" | "extend";
 
-const ICONS = [FileText, BookOpen, Download, Shapes, History];
+const ICONS = [FileText, BookOpen, Shapes, History];
+const modalFeatures = (queries: number) => [
+  `${queries} AI queries`,
+  "Unlimited E-Library and downloads",
+  "Tools for all subjects",
+  "Saved chat history",
+];
 const COPY: Record<UpgradeReason, string> = {
   limit: "You've used your available messages. Keep going now with Pro.",
   download: "Downloads are part of Pro. Upgrade to save this answer.",
@@ -66,7 +72,7 @@ export default function UpgradeModal({ reason, onClose }: { reason: UpgradeReaso
         aria-modal="true"
         aria-labelledby="upgrade-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-[512px] rounded-2xl bg-white dark:bg-[#262624] p-5 sm:p-6 text-left text-gray-900 dark:text-gray-100 shadow-2xl"
+        className="relative w-full max-w-[512px] rounded-2xl bg-white dark:bg-[#262624] px-5 py-4 sm:px-6 sm:py-5 text-left text-gray-900 dark:text-gray-100 shadow-2xl"
       >
         <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 p-1 rounded-md text-gray-500 hover:bg-black/5 dark:hover:bg-white/10">
           <X size={18} strokeWidth={1.75} />
@@ -75,10 +81,10 @@ export default function UpgradeModal({ reason, onClose }: { reason: UpgradeReaso
         <h2 id="upgrade-title" style={{ fontFamily: '"Tiempos Headline", Georgia, serif' }} className="!m-0 !pr-8 !text-[22px] !font-bold !leading-7 tracking-tight">
           Keep studying with SomaGen Pro
         </h2>
-        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{COPY[reason]}</p>
+        <p className="!mt-1.5 !mb-0 text-sm leading-5 text-gray-500 dark:text-gray-400">{COPY[reason]}</p>
 
-        <ul className="mt-5 space-y-3 [@media(max-height:620px)]:hidden">
-          {getFeatures(plan.queries).map((feature, i) => {
+        <ul className="!mb-0 mt-3 space-y-1.5 [@media(max-height:620px)]:hidden">
+          {modalFeatures(plan.queries).map((feature, i) => {
             const Icon = ICONS[i];
             return (
               <li key={feature} className="flex items-center gap-3 text-sm leading-5">
@@ -89,11 +95,11 @@ export default function UpgradeModal({ reason, onClose }: { reason: UpgradeReaso
           })}
         </ul>
 
-        <div role="radiogroup" aria-label="Choose a plan" className="mt-5 space-y-2">
+        <div role="radiogroup" aria-label="Choose a plan" className="mt-3 space-y-1.5">
           {PLANS.map((p, i) => (
             <label
               key={p.id}
-              className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
+              className={`flex items-start gap-3 rounded-xl border px-3 py-1.5 cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
                 selected === i ? "border-blue-200 dark:border-blue-400/40 bg-blue-50 dark:bg-blue-500/10" : "border-black/10 dark:border-white/10"
               }`}
             >
@@ -106,23 +112,23 @@ export default function UpgradeModal({ reason, onClose }: { reason: UpgradeReaso
                     <span className="rounded-full bg-blue-100 dark:bg-blue-500/20 px-2 text-xs leading-5 normal-case text-blue-700 dark:text-blue-300">Save {saving(p)}%</span>
                   )}
                 </span>
-                <span className="block text-[13px] leading-5 text-gray-500 dark:text-gray-400">{p.queries} AI queries for {p.frequencyDetail}</span>
+                <span className="block text-[13px] leading-[18px] text-gray-500 dark:text-gray-400">{p.queries} AI queries for {p.frequencyDetail}</span>
               </span>
               <span className="text-sm leading-5">UGX {price(p.amount).toLocaleString()}</span>
             </label>
           ))}
         </div>
 
-        <button onClick={checkout} className="mt-5 w-full h-10 rounded-lg bg-[#141413] dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition">
+        <button onClick={checkout} className="mt-3 w-full h-10 !py-0 rounded-lg bg-[#141413] dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition">
           {reason === "extend" ? "Extend" : "Upgrade to Pro"} for UGX {price(plan.amount).toLocaleString()}
         </button>
 
-        <div className="mt-3 flex justify-center gap-2 text-sm text-blue-700 dark:text-blue-400">
-          <button onClick={() => { onClose(); navigate("/subscription"); }} className="underline underline-offset-4">See all plans</button>
+        <div className="mt-2 flex justify-center gap-2 text-sm leading-5 text-blue-700 dark:text-blue-400">
+          <button onClick={() => { onClose(); navigate("/subscription"); }} className="!p-0 underline underline-offset-4">See all plans</button>
           <span aria-hidden>·</span>
-          <button onClick={onClose} className="underline underline-offset-4">Not now</button>
+          <button onClick={onClose} className="!p-0 underline underline-offset-4">Not now</button>
         </div>
-        <p className="mt-2.5 text-center text-xs text-gray-500 dark:text-gray-400">
+        <p className="!mt-1.5 !mb-0 text-center text-xs text-gray-500 dark:text-gray-400">
           Prices and plans are subject to change at SomaGen’s discretion.
         </p>
       </div>
