@@ -191,7 +191,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
       {/* Greeting */}
       <div className="w-full max-w-2xl flex flex-col items-center mb-6 text-center animate-in fade-in duration-500">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <CircleDot size={24} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400 shrink-0" />
+          <CircleDot size={24} strokeWidth={2.5} className="text-black dark:text-white shrink-0" />
           {/* "!" forces the size over any global h1 rule */}
           <h1 className="!text-2xl sm:!text-[32px] font-normal text-gray-900 dark:text-white tracking-tight">
             Hello, {userInfo?.last_name || 'Guest'}
@@ -212,11 +212,11 @@ const Welcome = ({ sendMessage, loading }: Props) => {
             aria-expanded={showQuizOptions}
             className={`flex items-center gap-3 w-full p-3 rounded-xl border text-left active:scale-[0.98] transition-all ${
               showQuizOptions
-                ? 'bg-violet-50 dark:bg-violet-500/10 border-violet-400 dark:border-violet-500/50'
-                : 'bg-white dark:bg-[#18181b] border-black/10 dark:border-white/10 hover:border-violet-400 dark:hover:border-violet-500/50 hover:shadow-md'
+                ? 'bg-black/[0.04] dark:bg-white/10 border-black dark:border-white/50'
+                : 'bg-white dark:bg-[#18181b] border-black/10 dark:border-white/10 hover:border-black/40 dark:hover:border-white/40 hover:shadow-md'
             }`}
           >
-            <span className="h-9 w-9 rounded-lg bg-violet-600 text-white flex items-center justify-center shrink-0">
+            <span className="h-9 w-9 rounded-lg bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0">
               <FileText size={18} strokeWidth={1.75} />
             </span>
             <span className="min-w-0">
@@ -233,7 +233,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
             >
               <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
                 <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
-                  <Sparkles size={14} className="text-violet-600 dark:text-violet-400" />
+                  <Sparkles size={14} className="text-black dark:text-white" />
                   {copy.itemPanelTitle}
                 </h3>
                 <button
@@ -288,13 +288,13 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                           placeholder="Search topics..."
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
-                          className={`${fieldBase} w-full pl-8 pr-3 py-1 outline-none focus:border-violet-500 transition-colors`}
+                          className={`${fieldBase} w-full pl-8 pr-3 py-1 outline-none focus:border-black dark:focus:border-white/60 transition-colors`}
                         />
                       </div>
 
                       {loadingTopics ? (
                         <div className="flex justify-center p-4">
-                          <Loader2 size={18} className="animate-spin text-violet-600" />
+                          <Loader2 size={18} className="animate-spin text-black dark:text-white" />
                         </div>
                       ) : (
                         <ul className="max-h-48 overflow-y-auto py-0.5">
@@ -313,8 +313,8 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                                 >
                                   <span className="truncate pr-3">{item.label}</span>
                                   {isSelected && (
-                                    <span className="h-3.5 w-3.5 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
-                                      <Check size={9} strokeWidth={3.5} className="text-white" />
+                                    <span className="h-3.5 w-3.5 rounded-full bg-black dark:bg-white flex items-center justify-center shrink-0">
+                                      <Check size={9} strokeWidth={3.5} className="text-white dark:text-black" />
                                     </span>
                                   )}
                                 </li>
@@ -324,7 +324,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                             <li className="px-3 py-3 text-center text-xs text-gray-600 dark:text-gray-300">
                               This subject is offered at {otherLevels.join(' / ')}, but your profile is set to {level}. To see
                               its topics, change your level of education in your{' '}
-                              <a href="/user" className="font-semibold text-violet-600 dark:text-violet-400 underline underline-offset-2">
+                              <a href="/user" className="font-semibold text-black dark:text-white underline underline-offset-2">
                                 profile
                               </a>.
                             </li>
@@ -345,12 +345,12 @@ const Welcome = ({ sendMessage, loading }: Props) => {
                     value={extraInfo}
                     onChange={(e) => setExtraInfo(e.target.value)}
                     onKeyDown={handleQuizInfo}
-                    className={`${fieldBase} w-full sm:flex-1 h-9 px-3 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all`}
+                    className={`${fieldBase} w-full sm:flex-1 h-9 px-3 outline-none focus:border-black focus:ring-2 focus:ring-black/10 dark:focus:border-white/60 dark:focus:ring-white/20 transition-all`}
                   />
                   <button
                     onClick={onSendQuiz}
                     disabled={loading}
-                    className="w-full sm:w-auto shrink-0 h-9 px-4 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-xs active:scale-[0.98] transition-all whitespace-nowrap"
+                    className="w-full sm:w-auto shrink-0 h-9 px-4 bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed text-white dark:text-black rounded-xl font-semibold text-xs active:scale-[0.98] transition-all whitespace-nowrap"
                   >
                     Generate
                   </button>
