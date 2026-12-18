@@ -215,12 +215,12 @@ const bannerCopy = {
 } as const;
 
 // Design tokens (Tailwind arbitrary values):
-//   page bg        #F1EEFA / dark #262624
+//   page bg        #F7F6F2 / dark #262624
 //   banner bg      #FFFFFF / dark #30302E
 //   text           #141413 / dark #FAF9F5
 //   muted text     #73726C / dark #B0AEA5
-//   card bg        #FFFFFF / dark #302E38   (hover #FBFAFF / dark #3A3745)
-//   chip bg        #FFFFFF / dark #34323D   (hover #F8F6FD / dark #3E3B4A)
+//   card bg        #FFFFFF / dark #30302E   (hover #FAFAF8 / dark #3A3A38)
+//   chip bg        #FFFFFF / dark #343432   (hover #F3F2ED / dark #3E3E3C)
 //   accent         black (dark: white). The SomaGen logo tile keeps its violet.
 //   headings       font-serif
 
@@ -238,7 +238,7 @@ const Subjects = () => {
     const visibleSubjects = data.filter(currentFilter.test);
 
     return (
-        <div className="h-full flex-1 min-h-0 overflow-y-auto overscroll-contain w-full bg-[#F1EEFA] dark:bg-[#262624] text-[#141413] dark:text-[#FAF9F5] transition-colors duration-200 font-sans antialiased pb-20">
+        <div className="h-full flex-1 min-h-0 overflow-y-auto overscroll-contain w-full bg-[#F7F6F2] dark:bg-[#262624] text-[#141413] dark:text-[#FAF9F5] transition-colors duration-200 font-sans antialiased pb-20">
 
             {/* Header */}
             <header className="max-w-6xl lg:max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 lg:pt-5 pb-4 lg:pb-3 flex items-center">
@@ -290,7 +290,7 @@ const Subjects = () => {
                                 className={`shrink-0 whitespace-nowrap rounded-xl lg:rounded-lg px-3.5 py-1.5 sm:px-5 sm:py-2 lg:px-3.5 lg:py-1.5 text-sm sm:text-base lg:text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/50 ${
                                     active
                                         ? 'bg-black text-white dark:bg-white dark:text-black'
-                                        : 'bg-white dark:bg-[#34323D] text-[#141413] dark:text-[#FAF9F5] hover:bg-[#F8F6FD] dark:hover:bg-[#3E3B4A]'
+                                        : 'bg-white dark:bg-[#343432] text-[#141413] dark:text-[#FAF9F5] hover:bg-[#F3F2ED] dark:hover:bg-[#3E3E3C]'
                                 }`}
                             >
                                 {f.label}
@@ -309,7 +309,7 @@ const Subjects = () => {
                                     setSubject(item.subject);
                                     reset();
                                 }}
-                                className="group relative flex flex-col text-left bg-white dark:bg-[#302E38] hover:bg-[#FBFAFF] dark:hover:bg-[#3A3745] rounded-xl sm:rounded-[28px] lg:rounded-2xl p-1.5 sm:p-3 lg:p-2 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/50"
+                                className="group relative flex flex-col text-left bg-white dark:bg-[#30302E] hover:bg-[#FAFAF8] dark:hover:bg-[#3A3A38] rounded-xl sm:rounded-[28px] lg:rounded-2xl p-1.5 sm:p-3 lg:p-2 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/50"
                             >
                                 {/* Image with arrow badge */}
                                 <div className="relative w-full aspect-[16/10] rounded-lg sm:rounded-[20px] lg:rounded-xl overflow-hidden">
@@ -349,7 +349,7 @@ const Subjects = () => {
                         ))}
                     </div>
                 ) : (
-                    <div className="rounded-xl sm:rounded-2xl bg-white dark:bg-[#302E38] px-5 py-8 text-center text-sm sm:text-base lg:text-sm text-[#73726C] dark:text-[#B0AEA5]">
+                    <div className="rounded-xl sm:rounded-2xl bg-white dark:bg-[#30302E] px-5 py-8 text-center text-sm sm:text-base lg:text-sm text-[#73726C] dark:text-[#B0AEA5]">
                         No {currentFilter.label} subjects yet. Try another filter.
                     </div>
                 )}
