@@ -142,7 +142,7 @@ const SearchTab = ({
           </div>
           <button
             onClick={onNewChat}
-            className="font-serif shrink-0 h-9 lg:h-8 px-4 lg:px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm lg:text-[13px] font-medium active:scale-95 transition-all"
+            className="font-serif shrink-0 h-9 lg:h-8 px-4 lg:px-3 rounded-xl bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black text-sm lg:text-[13px] font-medium active:scale-95 transition-all"
           >
             New chat
           </button>
@@ -178,8 +178,8 @@ const SearchTab = ({
             aria-label="Send message"
             className={`h-9 w-9 lg:h-8 lg:w-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 mb-0.5 ${
               input.trim()
-                ? "bg-violet-600 hover:bg-violet-700 text-white active:scale-95"
-                : "bg-violet-600/25 dark:bg-violet-500/25 text-white/80 cursor-not-allowed"
+                ? "bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black active:scale-95"
+                : "bg-black/25 dark:bg-white/25 text-white/80 dark:text-black/50 cursor-not-allowed"
             }`}
           >
             {loading ? (
@@ -447,7 +447,7 @@ export default function ChatScreen() {
           {isFetchingSession ? (
             /* --- SESSION LOADING STATE --- */
             <div className="w-full flex flex-col items-center justify-center h-full animate-in fade-in duration-500">
-              <Loader2 className="w-8 h-8 lg:w-6 lg:h-6 animate-spin text-violet-600 dark:text-violet-500 mb-4" />
+              <Loader2 className="w-8 h-8 lg:w-6 lg:h-6 animate-spin text-black dark:text-white mb-4" />
               <p className="text-sm lg:text-[13px] text-gray-500 dark:text-gray-400 font-medium">
                 Loading conversation...
               </p>
@@ -501,7 +501,7 @@ export default function ChatScreen() {
                     {/* Quiet action row: brand mark + icon actions (not shown on panel replies) */}
                     {!hasPanel && (
                       <div className="mt-3 lg:mt-2 flex items-center justify-start gap-1 flex-wrap">
-                        <CircleDot size={18} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-violet-600 dark:text-violet-400 mr-1.5 shrink-0" />
+                        <CircleDot size={18} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-black dark:text-white mr-1.5 shrink-0" />
 
                         {/* Copy */}
                         <button
@@ -512,8 +512,8 @@ export default function ChatScreen() {
                         >
                           {copiedIndex === index ? (
                             <>
-                              <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
+                              <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-black dark:text-white" />
+                              <span className="text-black dark:text-white">Copied</span>
                             </>
                           ) : (
                             <Copy size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5" />
@@ -530,13 +530,13 @@ export default function ChatScreen() {
                         >
                           {downloadingIndex === index ? (
                             <>
-                              <Loader2 size={16} className="lg:w-3.5 lg:h-3.5 animate-spin text-violet-500" />
-                              <span className="text-violet-500">Exporting...</span>
+                              <Loader2 size={16} className="lg:w-3.5 lg:h-3.5 animate-spin text-black dark:text-white" />
+                              <span className="text-black dark:text-white">Exporting...</span>
                             </>
                           ) : downloadedIndex === index ? (
                             <>
-                              <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
+                              <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-black dark:text-white" />
+                              <span className="text-black dark:text-white">Downloaded</span>
                             </>
                           ) : (
                             <>
@@ -557,13 +557,13 @@ export default function ChatScreen() {
                         >
                           {pdfDownloadingIndex === index ? (
                             <>
-                              <Loader2 size={16} className="lg:w-3.5 lg:h-3.5 animate-spin text-violet-500" />
-                              <span className="text-violet-500">Exporting...</span>
+                              <Loader2 size={16} className="lg:w-3.5 lg:h-3.5 animate-spin text-black dark:text-white" />
+                              <span className="text-black dark:text-white">Exporting...</span>
                             </>
                           ) : pdfDownloadedIndex === index ? (
                             <>
-                              <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span className="text-emerald-600 dark:text-emerald-400">Downloaded</span>
+                              <Check size={16} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-black dark:text-white" />
+                              <span className="text-black dark:text-white">Downloaded</span>
                             </>
                           ) : (
                             <>
@@ -582,7 +582,7 @@ export default function ChatScreen() {
               {/* Loading State */}
               {loading && (
                 <div className="w-full min-w-0 flex flex-col gap-3 animate-in fade-in duration-300 text-left">
-                  <CircleDot size={18} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-violet-600 dark:text-violet-400 animate-pulse" />
+                  <CircleDot size={18} strokeWidth={2.5} className="lg:w-3.5 lg:h-3.5 text-black dark:text-white animate-pulse" />
                   <Loading />
                 </div>
               )}
