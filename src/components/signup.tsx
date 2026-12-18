@@ -175,7 +175,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
         >
             {/* Modal Container */}
             <div 
-                className={`w-full max-w-3xl max-h-[100dvh] sm:max-h-[90vh] bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-xl shadow-xl overflow-hidden flex flex-col md:flex-row text-left transform transition-all duration-300 ${
+                className={`w-full max-w-3xl bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-xl shadow-xl overflow-hidden flex flex-col md:flex-row text-left transform transition-all duration-300 ${
                     isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'
                 }`}
             >
@@ -213,7 +213,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                 </div>
 
                 {/* Right: sign up form */}
-                <div className="w-full md:w-7/12 flex flex-col relative max-h-full overflow-y-auto custom-scrollbar">
+                <div className="w-full md:w-7/12 flex flex-col relative">
                     {/* Close Button */}
                     {!isSuccess && (
                         <button 
@@ -225,7 +225,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                         </button>
                     )}
 
-                    <div className="p-5 sm:p-7 flex-1 flex flex-col justify-center">
+                    <div className="p-4 sm:p-6 flex-1 flex flex-col justify-center">
                         {isSuccess ? (
                             /* --- SUCCESS STATE --- */
                             <div className="flex flex-col items-start justify-center py-6 animate-in fade-in duration-300">
@@ -255,7 +255,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                                     </p>
                                 </div>
 
-                                <div className="space-y-3">
+                                <div className="space-y-2.5">
                                     {/* Name Grid */}
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-1">
