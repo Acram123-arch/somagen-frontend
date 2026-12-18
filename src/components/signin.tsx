@@ -14,12 +14,12 @@ type AuthMode = "password" | "otp";
 //const HEADLINE_FONT = '"Times New Roman", Times, serif';
 //const WORDMARK_FONT = 'Georgia, "Times New Roman", serif';
 
-// Shared look. 16px text keeps iOS Safari from zooming when a field is focused.
-const inputBase = "w-full h-12 bg-[#FAF9F5] dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-4 text-[16px] text-gray-900 dark:text-white outline-none transition-colors focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 placeholder-gray-400 dark:placeholder-gray-500";
-const labelBase = "block text-sm font-medium text-gray-800 dark:text-gray-200";
-const primaryBtn = "w-full h-12 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-medium text-[15px] transition-all duration-200 flex items-center justify-center active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed";
-const secondaryBtn = "w-full h-12 bg-white dark:bg-transparent border border-black/15 dark:border-white/15 text-gray-900 dark:text-gray-100 rounded-xl font-medium text-[15px] hover:bg-black/[0.03] dark:hover:bg-white/10 transition-colors";
-const linkBtn = "text-violet-700 dark:text-violet-400 font-medium text-sm underline underline-offset-4 hover:text-violet-800 dark:hover:text-violet-300 transition-colors disabled:opacity-50";
+// Shared look (compact). 16px text on inputs keeps iOS Safari from zooming when a field is focused.
+const inputBase = "w-full h-10 bg-[#FAF9F5] dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg px-3 text-[16px] text-gray-900 dark:text-white outline-none transition-colors focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 placeholder-gray-400 dark:placeholder-gray-500";
+const labelBase = "block text-[13px] font-medium text-gray-800 dark:text-gray-200";
+const primaryBtn = "w-full h-10 bg-violet-600 hover:bg-violet-700 text-white rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed";
+const secondaryBtn = "w-full h-10 bg-white dark:bg-transparent border border-black/15 dark:border-white/15 text-gray-900 dark:text-gray-100 rounded-lg font-medium text-sm hover:bg-black/[0.03] dark:hover:bg-white/10 transition-colors";
+const linkBtn = "text-violet-700 dark:text-violet-400 font-medium text-[13px] underline underline-offset-4 hover:text-violet-800 dark:hover:text-violet-300 transition-colors disabled:opacity-50";
 
 export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
     const [mode, setMode] = useState<AuthMode>("password");
@@ -201,11 +201,11 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
     ];
 
     const phoneInput = (
-        <div className="space-y-1.5">
+        <div className="space-y-1">
             <label className={labelBase}>Phone number</label>
             <div className="relative flex items-center">
                 {/* Visually fixed country code for better UX */}
-                <span className="absolute left-4 text-gray-500 dark:text-gray-400 font-medium pointer-events-none">
+                <span className="absolute left-3 text-[15px] text-gray-500 dark:text-gray-400 font-medium pointer-events-none">
                     {prefix}
                 </span>
                 <input
@@ -216,51 +216,51 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                     value={phone.replace(prefix, "")}
                     onFocus={() => { if (phone === "") setPhone(prefix); }}
                     onChange={handlePhoneChange}
-                    className={`${inputBase} pl-16 tracking-wide`}
+                    className={`${inputBase} pl-14 tracking-wide`}
                 />
             </div>
         </div>
     );
 
     const errorBox = (message: string, extraClass = "") => (
-        <div role="alert" className={`flex items-start gap-2.5 px-4 py-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl animate-in fade-in ${extraClass}`}>
-            <AlertCircle size={18} className="text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
-            <p className="text-red-700 dark:text-red-300 text-sm">{message}</p>
+        <div role="alert" className={`flex items-start gap-2 px-3 py-2 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-lg animate-in fade-in ${extraClass}`}>
+            <AlertCircle size={16} className="text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+            <p className="text-red-700 dark:text-red-300 text-[13px] leading-snug">{message}</p>
         </div>
     );
 
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 bg-black/40 transition-opacity duration-300">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-6 bg-black/40 transition-opacity duration-300">
 
-            <div className="w-full max-w-4xl max-h-[100dvh] sm:max-h-[90vh] bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row text-left animate-in zoom-in-95 duration-300">
+            <div className="w-full max-w-3xl max-h-[100dvh] sm:max-h-[90vh] bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-xl shadow-xl overflow-hidden flex flex-col md:flex-row text-left animate-in zoom-in-95 duration-300">
 
                 {/* Left: calm explainer panel (hidden on small screens) */}
-                <div className="hidden md:flex md:w-5/12 bg-[#F7F6F2] dark:bg-[#121214] border-r border-black/5 dark:border-white/10 p-10 flex-col justify-between">
+                <div className="hidden md:flex md:w-5/12 bg-[#F7F6F2] dark:bg-[#121214] border-r border-black/5 dark:border-white/10 p-7 flex-col justify-between">
                     <div>
-                        <div className="flex items-center gap-2 mb-10">
-                            <CircleDot size={24} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400" />
+                        <div className="flex items-center gap-2 mb-6">
+                            <CircleDot size={20} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400" />
                             <span 
                             //style={{ fontFamily: WORDMARK_FONT }} 
-                            className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">SomaGen</span>
+                            className="text-lg font-bold tracking-tight text-gray-900 dark:text-white">SomaGen</span>
                         </div>
 
                         <h2
                             //style={{ fontFamily: HEADLINE_FONT }}
-                            className="text-4xl font-normal text-gray-900 dark:text-white mb-4 leading-tight tracking-tight"
+                            className="text-2xl font-normal text-gray-900 dark:text-white mb-3 leading-tight tracking-tight"
                         >
                             Unlock your learning potential
                         </h2>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-10 leading-relaxed">
+                        <p className="text-gray-600 dark:text-gray-400 text-[13px] mb-6 leading-relaxed">
                             Pick up right where you left off. Access your personalized tutoring sessions, chat history, and study progress.
                         </p>
 
-                        <ul className="space-y-5">
+                        <ul className="space-y-3.5">
                             {points.map((point, index) => (
-                                <li key={index} className="flex items-start gap-3">
-                                    <Check size={16} strokeWidth={2.5} className="mt-0.5 text-violet-600 dark:text-violet-400 shrink-0" />
-                                    <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed text-left">
+                                <li key={index} className="flex items-start gap-2.5">
+                                    <Check size={14} strokeWidth={2.5} className="mt-0.5 text-violet-600 dark:text-violet-400 shrink-0" />
+                                    <p className="text-gray-700 dark:text-gray-300 text-[13px] leading-snug text-left">
                                         {point}
                                     </p>
                                 </li>
@@ -270,47 +270,47 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                 </div>
 
                 {/* Right: authentication form */}
-                <div className="w-full md:w-7/12 p-6 sm:p-10 relative flex flex-col justify-center min-h-[450px] overflow-y-auto custom-scrollbar">
+                <div className="w-full md:w-7/12 p-5 sm:p-7 relative flex flex-col justify-center overflow-y-auto custom-scrollbar">
 
                     {/* Close Button */}
                     {!isSuccess && (
                         <button
                             onClick={onClose}
                             aria-label="Close"
-                            className="absolute top-3 right-3 p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors z-10 focus:outline-none"
+                            className="absolute top-2 right-2 p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors z-10 focus:outline-none"
                         >
-                            <X size={20} />
+                            <X size={18} />
                         </button>
                     )}
 
                     <div className="max-w-sm mx-auto w-full">
                         {isSuccess ? (
                             /* --- SUCCESS STATE --- */
-                            <div className="flex flex-col items-start justify-center py-10 animate-in fade-in duration-300">
-                                <CheckCircle2 size={40} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 mb-5" />
+                            <div className="flex flex-col items-start justify-center py-6 animate-in fade-in duration-300">
+                                <CheckCircle2 size={32} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 mb-3" />
                                 <h2
                                     //style={{ fontFamily: HEADLINE_FONT }}
-                                    className="text-3xl font-normal text-gray-900 dark:text-white tracking-tight mb-2"
+                                    className="text-2xl font-normal text-gray-900 dark:text-white tracking-tight mb-1"
                                 >
                                     You're signed in
                                 </h2>
-                                <p className="text-gray-600 dark:text-gray-400">
+                                <p className="text-gray-600 dark:text-gray-400 text-sm">
                                     Signing you in...
                                 </p>
                             </div>
                         ) : (
                             /* --- FORM STATE --- */
                             <>
-                                <div className="mb-7 pr-8">
+                                <div className="mb-4 pr-6">
                                     <h2
                                         //style={{ fontFamily: HEADLINE_FONT }}
-                                        className="text-3xl sm:text-4xl font-normal text-gray-900 dark:text-white tracking-tight"
+                                        className="text-2xl font-normal text-gray-900 dark:text-white tracking-tight"
                                     >
                                         {mode === "password"
                                             ? "Log in to SomaGen"
                                             : confirm ? "Verify your number" : "Log in with a code"}
                                     </h2>
-                                    <p className="text-gray-600 dark:text-gray-400 text-sm mt-2">
+                                    <p className="text-gray-600 dark:text-gray-400 text-[13px] mt-1">
                                         {mode === "password"
                                             ? "Enter your phone number and password."
                                             : confirm
@@ -320,17 +320,17 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                 </div>
 
                                 {/* Firebase Recaptcha Container (kept mounted for the OTP flow) */}
-                                <div id="recaptcha-container" className="flex justify-start mb-4 empty:hidden"></div>
+                                <div id="recaptcha-container" className="flex justify-start mb-3 empty:hidden"></div>
 
                                 {mode === "password" ? (
                                     /* --- PRIMARY: PHONE + PASSWORD --- */
                                     <form
                                         onSubmit={handlePasswordLogin}
-                                        className="flex flex-col gap-4 animate-in fade-in duration-300"
+                                        className="flex flex-col gap-3 animate-in fade-in duration-300"
                                     >
                                         {phoneInput}
 
-                                        <div className="space-y-1.5">
+                                        <div className="space-y-1">
                                             <label className={labelBase}>Password</label>
                                             <div className="relative flex items-center">
                                                 <input
@@ -339,15 +339,15 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                                     placeholder="Enter your password"
                                                     value={password}
                                                     onChange={(e) => { setLocalError(""); setPassword(e.target.value); }}
-                                                    className={`${inputBase} pr-12`}
+                                                    className={`${inputBase} pr-10`}
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowPassword((s) => !s)}
                                                     aria-label={showPassword ? "Hide password" : "Show password"}
-                                                    className="absolute right-2 p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors focus:outline-none"
+                                                    className="absolute right-1.5 p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors focus:outline-none"
                                                 >
-                                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                                 </button>
                                             </div>
                                         </div>
@@ -357,16 +357,16 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                         <button
                                             type="submit"
                                             disabled={loading || !isPhoneValid || password.length === 0}
-                                            className={`${primaryBtn} mt-1`}
+                                            className={`${primaryBtn} mt-0.5`}
                                         >
                                             {loading ? (
-                                                <Loader2 size={22} className="animate-spin" />
+                                                <Loader2 size={18} className="animate-spin" />
                                             ) : (
                                                 "Log in"
                                             )}
                                         </button>
 
-                                        <div className="flex items-center gap-3 my-1">
+                                        <div className="flex items-center gap-3">
                                             <div className="h-px flex-1 bg-black/10 dark:bg-white/10" />
                                             <span className="text-xs text-gray-500 dark:text-gray-400">or</span>
                                             <div className="h-px flex-1 bg-black/10 dark:bg-white/10" />
@@ -382,7 +382,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                     </form>
                                 ) : !confirm ? (
                                     /* --- SECONDARY, STEP 1: PHONE INPUT --- */
-                                    <div className="flex flex-col gap-4 animate-in fade-in duration-300">
+                                    <div className="flex flex-col gap-3 animate-in fade-in duration-300">
                                         {phoneInput}
 
                                         {(error || localError) && errorBox((error || localError) as string)}
@@ -390,10 +390,10 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                         <button
                                             onClick={triggerSmsSend}
                                             disabled={loading || !isPhoneValid}
-                                            className={`${primaryBtn} mt-1`}
+                                            className={`${primaryBtn} mt-0.5`}
                                         >
                                             {loading ? (
-                                                <Loader2 size={22} className="animate-spin" />
+                                                <Loader2 size={18} className="animate-spin" />
                                             ) : (
                                                 "Send code"
                                             )}
@@ -409,12 +409,12 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                     </div>
                                 ) : (
                                     /* --- SECONDARY, STEP 2: VERIFICATION CODE (OTP) --- */
-                                    <div className="flex flex-col gap-5 animate-in fade-in duration-300">
-                                        <div className="space-y-2">
+                                    <div className="flex flex-col gap-3 animate-in fade-in duration-300">
+                                        <div className="space-y-1">
                                             <label className={labelBase}>Verification code</label>
 
                                             {/* 6-digit OTP boxes */}
-                                            <div className="flex justify-between gap-2">
+                                            <div className="flex justify-between gap-1.5">
                                                 {otp.map((digit, index) => (
                                                     <input
                                                         key={index}
@@ -426,7 +426,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                                         onChange={(e) => handleOtpChange(index, e.target.value)}
                                                         onKeyDown={(e) => handleOtpKeyDown(index, e)}
                                                         onPaste={handleOtpPaste}
-                                                        className="w-full h-14 bg-[#FAF9F5] dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl text-center text-xl font-semibold text-gray-900 dark:text-white outline-none transition-colors focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                                                        className="w-full h-11 bg-[#FAF9F5] dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg text-center text-[16px] font-semibold text-gray-900 dark:text-white outline-none transition-colors focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                                                     />
                                                 ))}
                                             </div>
@@ -440,7 +440,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                             className={primaryBtn}
                                         >
                                             {loading ? (
-                                                <Loader2 size={22} className="animate-spin" />
+                                                <Loader2 size={18} className="animate-spin" />
                                             ) : (
                                                 "Verify and sign in"
                                             )}
@@ -449,7 +449,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                         {/* Resend countdown */}
                                         <div>
                                             {timer > 0 ? (
-                                                <p className="text-gray-600 dark:text-gray-400 text-sm">
+                                                <p className="text-gray-600 dark:text-gray-400 text-[13px]">
                                                     Didn't receive a code? Resend in <span className="font-mono font-semibold text-gray-900 dark:text-white ml-0.5">{formatTime(timer)}</span>
                                                 </p>
                                             ) : (
