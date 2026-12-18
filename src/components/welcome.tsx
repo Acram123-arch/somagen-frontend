@@ -191,7 +191,7 @@ const Welcome = ({ sendMessage, loading }: Props) => {
       {/* Greeting */}
       <div className="w-full max-w-2xl flex flex-col items-center mb-6 text-center animate-in fade-in duration-500">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <CircleDot size={24} strokeWidth={2.5} className="text-black dark:text-white shrink-0" />
+          <CircleDot size={24} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400 shrink-0" />
           {/* "!" forces the size over any global h1 rule */}
           <h1 className="!text-2xl sm:!text-[32px] font-normal text-gray-900 dark:text-white tracking-tight">
             Hello, {userInfo?.last_name || 'Guest'}
