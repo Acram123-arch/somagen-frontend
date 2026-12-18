@@ -48,23 +48,23 @@ export default function EducationLevelDropdown({ value, onChange, hasError }: Ed
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 aria-haspopup="listbox"
                 aria-expanded={isDropdownOpen}
-                className={`w-full h-12 px-4 flex items-center justify-between gap-2 rounded-xl border bg-[#FAF9F5] dark:bg-white/5 text-[16px] text-left outline-none transition-colors focus:ring-2 focus:ring-violet-500/20 ${
+                className={`w-full h-12 px-4 flex items-center justify-between gap-2 rounded-xl border bg-[#FAF9F5] dark:bg-white/5 text-[16px] text-left outline-none transition-colors focus:ring-2 focus:ring-black/10 dark:focus:ring-violet-500/20 ${
                     hasError
                         ? 'border-red-500 focus:border-red-500'
                         : isDropdownOpen
-                            ? 'border-violet-500'
-                            : 'border-black/10 dark:border-white/10 focus:border-violet-500'
+                            ? 'border-black dark:border-violet-500'
+                            : 'border-black/10 dark:border-white/10 focus:border-black dark:focus:border-violet-500'
                 }`}
             >
                 {!value ? (
                     <span className="text-gray-400 dark:text-gray-500">Select level</span>
                 ) : (
-                    <span className="text-gray-900 dark:text-white">{selectedLabel}</span>
+                    <span className="text-black dark:text-white">{selectedLabel}</span>
                 )}
 
                 <ChevronDown
                     size={18}
-                    className={`shrink-0 text-gray-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}
+                    className={`shrink-0 text-black dark:text-gray-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}
                 />
             </button>
 
@@ -85,12 +85,12 @@ export default function EducationLevelDropdown({ value, onChange, hasError }: Ed
                                     }}
                                     className={`h-10 px-3 rounded-lg cursor-pointer flex items-center justify-between text-[15px] transition-colors ${
                                         isSelected
-                                            ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium'
-                                            : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
+                                            ? 'bg-black/[0.05] dark:bg-white/10 text-black dark:text-white font-medium'
+                                            : 'text-gray-800 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
                                     }`}
                                 >
                                     {item.label}
-                                    {isSelected && <Check size={16} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400" />}
+                                    {isSelected && <Check size={16} strokeWidth={2.5} className="text-black dark:text-violet-400" />}
                                 </li>
                             );
                         })}
