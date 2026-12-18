@@ -260,7 +260,7 @@ const DrawerLayout = (
                             onClick={handleNewChat}
                             className={`${rowBase} ${isHome ? rowActive : rowIdle}`}
                         >
-                            <span className="flex items-center justify-center w-[18px] h-[18px] md:w-[17px] md:h-[17px] -mx-px rounded-full bg-violet-600 text-white shrink-0">
+                            <span className="flex items-center justify-center w-[18px] h-[18px] md:w-[17px] md:h-[17px] -mx-px rounded-full bg-black text-white dark:bg-white dark:text-black shrink-0">
                                 <Plus size={12} strokeWidth={3} className="md:w-[11px] md:h-[11px]" />
                             </span>
                             <span className='text-[14px] md:text-[13px] leading-none text-gray-500 dark:text-gray-400'>New chat</span>
@@ -313,7 +313,7 @@ const DrawerLayout = (
                             </span>
                             <button
                                 onClick={() => navigate('/subscription')}
-                                className="shrink-0 inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-gradient-to-r from-violet-600 to-blue-600 text-white text-[11px] font-semibold shadow-sm shadow-violet-600/25 hover:brightness-110 active:scale-95 transition-all duration-200"
+                                className="shrink-0 inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-[11px] font-semibold shadow-sm active:scale-95 transition-all duration-200"
                             >
                                 {isPro
                                     ? <Sparkles size={11} />
@@ -328,7 +328,7 @@ const DrawerLayout = (
                                 onClick={() => navigate("/user")}
                                 className={`flex items-center justify-start gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/5 ${isUserPage ? 'bg-black/[0.06] dark:bg-white/10' : ''}`}
                             >
-                                <div className="w-8 h-8 rounded-full bg-violet-600 text-white flex items-center justify-center text-[11px] font-semibold tracking-wide shrink-0">
+                                <div className="w-8 h-8 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-[11px] font-semibold tracking-wide shrink-0">
                                     {initials || '??'}
                                 </div>
                                 <div className="flex-1 min-w-0 text-left">
@@ -377,7 +377,7 @@ const DrawerLayout = (
 
                     <button
                         onClick={handleNewChat}
-                        className="p-2 text-gray-200 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors focus:outline-none bg-violet-600 shrink-0"
+                        className="p-2 text-white dark:text-black bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 rounded-full transition-colors focus:outline-none shrink-0"
                         aria-label="New chat"
                     >
                         <Plus size={16} strokeWidth={3} />
