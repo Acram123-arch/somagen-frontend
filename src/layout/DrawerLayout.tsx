@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { MessageSquare, Menu, CircleDot, X, Plus, ChevronDown, ChevronRight, MessageCircle, Mail, Megaphone, ExternalLink, Sparkles, Rocket, Lock, BookOpen } from 'lucide-react';
+import { MessageSquare, Menu, CircleDot, X, SquarePen, ChevronDown, ChevronRight, MessageCircle, Mail, Megaphone, ExternalLink, Sparkles, Rocket, Lock, BookOpen } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import Profile from '../components/profile';
 
@@ -41,7 +41,10 @@ const APP_FONT = '"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, 
 
 // Wordmark font
 //const GEORGIA = 'Georgia, "Times New Roman", serif';
-const iconClass = "w-4 h-4 md:w-[15px] md:h-[15px] text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200";
+const iconClass = "w-4 h-4 md:w-[15px] md:h-[15px] text-black dark:text-gray-400 group-hover:text-black dark:group-hover:text-gray-200";
+
+// Sidebar label color: black in light mode, unchanged gray in dark mode
+const labelColor = "text-black dark:text-gray-400";
 
 // Muted, collapsible section (like "Recents" in Claude)
 const NavSection = ({
@@ -60,7 +63,7 @@ const NavSection = ({
             <button
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
-                className="flex items-center justify-between w-full h-8 px-2.5 rounded-lg text-left text-[12px] md:text-[11px] font-medium leading-none text-gray-600 dark:text-gray-400 hover:bg-black/[0.04] dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
+                className="flex items-center justify-between w-full h-8 px-2.5 rounded-lg text-left text-[12px] md:text-[11px] font-medium leading-none text-black dark:text-gray-400 hover:bg-black/[0.04] dark:hover:bg-white/5 hover:text-black dark:hover:text-gray-200 transition-colors"
             >
                 <span className="text-left">{title}</span>
                 <ChevronDown size={14} className={`md:w-3 md:h-3 text-gray-400 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
@@ -260,10 +263,8 @@ const DrawerLayout = (
                             onClick={handleNewChat}
                             className={`${rowBase} ${isHome ? rowActive : rowIdle}`}
                         >
-                            <span className="flex items-center justify-center w-[18px] h-[18px] md:w-[17px] md:h-[17px] -mx-px rounded-full bg-black text-white dark:bg-white dark:text-black shrink-0">
-                                <Plus size={12} strokeWidth={3} className="md:w-[11px] md:h-[11px]" />
-                            </span>
-                            <span className='text-[14px] md:text-[13px] leading-none text-gray-500 dark:text-gray-400'>New chat</span>
+                            <SquarePen size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+                            <span className={`text-[14px] md:text-[13px] leading-none ${labelColor}`}>New chat</span>
                         </button>
 
                         {/* Chats: visible to everyone, locked for free plans (sends them to /subscription) */}
@@ -273,13 +274,13 @@ const DrawerLayout = (
                                 className={`${rowBase} ${isChats ? rowActive : rowIdle}`}
                             >
                                 <MessageSquare size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-                                <span className='flex-1 text-left text-[14px] md:text-[13px] leading-none text-gray-500 dark:text-gray-400'>Chats</span>
+                                <span className={`flex-1 text-left text-[14px] md:text-[13px] leading-none ${labelColor}`}>Chats</span>
                                 {!isPaid && <Lock size={12} className="md:w-[11px] md:h-[11px] text-gray-400 shrink-0" />}
                             </button>
                         )}
                         <button onClick={() => navigate('/library')} className={`${rowBase} ${isLibrary ? rowActive : rowIdle}`}>
                             <BookOpen size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-                            <span className='flex-1 text-left text-[14px] md:text-[13px] leading-none text-gray-500 dark:text-gray-400'>Library</span>
+                            <span className={`flex-1 text-left text-[14px] md:text-[13px] leading-none ${labelColor}`}>Library</span>
                         </button>
                     </div>
 
@@ -295,7 +296,7 @@ const DrawerLayout = (
                                     className={`${rowBase} ${rowIdle}`}
                                 >
                                     <Icon size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-                                    <span className="flex-1 truncate text-left text-[14px] md:text-[13px] leading-none text-gray-500 dark:text-gray-400">{label}</span>
+                                    <span className={`flex-1 truncate text-left text-[14px] md:text-[13px] leading-none ${labelColor}`}>{label}</span>
                                     {external && <ExternalLink size={12} className="md:w-[11px] md:h-[11px] text-gray-400 shrink-0" />}
                                 </a>
                             ))}
@@ -377,10 +378,10 @@ const DrawerLayout = (
 
                     <button
                         onClick={handleNewChat}
-                        className="p-2 text-white dark:text-black bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 rounded-full transition-colors focus:outline-none shrink-0"
+                        className="p-2 text-black dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors focus:outline-none shrink-0"
                         aria-label="New chat"
                     >
-                        <Plus size={16} strokeWidth={3} />
+                        <SquarePen size={22} strokeWidth={1.75} />
                     </button>
                 </header>
 
