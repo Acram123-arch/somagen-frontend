@@ -69,7 +69,7 @@ export default function AuthGate({ isOpen, onClose }: Props) {
         <>
             {/* AUTH GATE MODAL */}
             <div 
-                className={`fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/40 transition-opacity duration-300 ${
+                className={`fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/40 transition-opacity duration-300 ${
                     isOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
                 }`}
                 onClick={onClose}
@@ -78,7 +78,7 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                     role="dialog"
                     aria-modal="true"
                     onClick={(e) => e.stopPropagation()}
-                    className={`w-full max-w-2xl max-h-[95vh] overflow-hidden bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl p-6 sm:p-10 shadow-xl relative flex flex-col items-center text-center transform transition-all duration-300 ${
+                    className={`w-full max-w-md max-h-[95dvh] overflow-hidden bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-xl p-5 sm:p-6 shadow-xl relative flex flex-col items-center text-center transform transition-all duration-300 ${
                         isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'
                     }`}
                 >
@@ -86,17 +86,17 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                     <button 
                         onClick={onClose}
                         aria-label="Close"
-                        className="absolute top-3 right-3 z-10 p-2 rounded-lg transition-colors focus:outline-none bg-black/50 text-white hover:bg-black/70"
+                        className="absolute top-2 right-2 z-10 p-1.5 rounded-lg transition-colors focus:outline-none bg-black/50 text-white hover:bg-black/70"
                     >
-                        <X size={20} />
+                        <X size={18} />
                     </button>
 
-                    {/* Video container: always visible, even before the video renders */}
-                    <div className="relative -mx-6 -mt-6 sm:-mx-10 sm:-mt-10 mb-7 self-stretch min-h-0 aspect-video max-h-[42vh] overflow-hidden bg-violet-50 dark:bg-violet-950/40">
+                    {/* Video container: matches the video's 16:9 shape so the whole frame is visible */}
+                    <div className="relative -mx-5 -mt-5 sm:-mx-6 sm:-mt-6 mb-4 self-stretch aspect-video overflow-hidden bg-violet-50 dark:bg-violet-950/40">
                         <div className="absolute inset-0 flex items-center justify-center">
                             <CircleDot
                                 className={`text-violet-600 dark:text-violet-400 ${videoFailed ? '' : 'animate-pulse'}`}
-                                size={40}
+                                size={32}
                                 strokeWidth={2.5}
                             />
                         </div>
@@ -112,34 +112,34 @@ export default function AuthGate({ isOpen, onClose }: Props) {
                                 preload="auto"
                                 onError={() => setVideoFailed(true)}
                                 aria-label="How to generate a practice item"
-                                className="absolute inset-0 w-full h-full object-cover"
+                                className="absolute inset-0 w-full h-full object-contain"
                             />
                         )}
                     </div>
 
                     <h2
                         style={{ fontFamily: HEADLINE_FONT }}
-                        className="text-3xl sm:text-[34px] font-normal text-gray-900 dark:text-white tracking-tight leading-tight"
+                        className="text-2xl font-normal text-gray-900 dark:text-white tracking-tight leading-tight"
                     >
                         Keep track of your journey
                     </h2>
 
-                    <p className="mt-3 text-sm sm:text-[15px] text-gray-600 dark:text-gray-400 leading-relaxed max-w-sm">
+                    <p className="mt-2 text-[13px] text-gray-600 dark:text-gray-400 leading-snug max-w-xs">
                         Save what you create, read books in the e-library, and pick up where you left off. Sign in to sync across all your devices.
                     </p>
 
                     {/* Actions */}
-                    <div className="w-full mt-7 flex flex-col gap-3">
+                    <div className="w-full mt-4 flex flex-col gap-2">
                         <button 
                             onClick={openSignin}
-                            className="w-full h-12 shrink-0 bg-black hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-200 text-white dark:text-black rounded-xl font-medium text-[15px] transition-all duration-200 flex items-center justify-center active:scale-[0.98]"
+                            className="w-full h-10 shrink-0 bg-black hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-200 text-white dark:text-black rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center active:scale-[0.98]"
                         >
                             Sign in
                         </button>
 
                         <button 
                             onClick={openSignUp}
-                            className="w-full h-12 shrink-0 bg-white dark:bg-transparent border border-black/15 dark:border-white/15 text-gray-900 dark:text-gray-100 rounded-xl font-medium text-[15px] hover:bg-black/[0.03] dark:hover:bg-white/10 transition-colors"
+                            className="w-full h-10 shrink-0 bg-white dark:bg-transparent border border-black/15 dark:border-white/15 text-gray-900 dark:text-gray-100 rounded-lg font-medium text-sm hover:bg-black/[0.03] dark:hover:bg-white/10 transition-colors"
                         >
                             Create a free account
                         </button>
