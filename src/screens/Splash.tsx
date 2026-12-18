@@ -42,14 +42,15 @@ export default function SplashScreen({ onFinish, duration = 2500 }: Prop) {
             <style>{splashCss}</style>
 
             <div className="relative w-10 h-10 md:w-12 md:h-12">
-                <span className="sg-ripple absolute inset-0 rounded-full border border-violet-500" />
-                <span className="sg-ripple absolute inset-0 rounded-full border border-violet-500" style={{ animationDelay: '.9s' }} />
+                <span className="sg-ripple absolute inset-0 rounded-full border border-violet-500 dark:border-white" />
+                <span className="sg-ripple absolute inset-0 rounded-full border border-violet-500 dark:border-white" style={{ animationDelay: '.9s' }} />
 
                 <svg viewBox="22 22 56 56" className="sg-logo relative w-full h-full" aria-hidden="true">
                     <defs>
+                        {/* Violet gradient in light mode; both stops turn white in dark mode */}
                         <linearGradient id="sg-gradient" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0" stopColor="#7c22f8" />
-                            <stop offset="1" stopColor="#5a78f8" />
+                            <stop offset="0" stopColor="#7c22f8" className="dark:[stop-color:#ffffff]" />
+                            <stop offset="1" stopColor="#5a78f8" className="dark:[stop-color:#ffffff]" />
                         </linearGradient>
                     </defs>
                     <circle className="sg-arc" cx="50" cy="50" r="22" fill="none" stroke="url(#sg-gradient)" strokeWidth="7" pathLength={100} transform="rotate(-90 50 50)" />
