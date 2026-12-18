@@ -15,11 +15,11 @@ type AuthMode = "password" | "otp";
 //const WORDMARK_FONT = 'Georgia, "Times New Roman", serif';
 
 // Shared look (compact). 16px text on inputs keeps iOS Safari from zooming when a field is focused.
-const inputBase = "w-full h-10 bg-[#FAF9F5] dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg px-3 text-[16px] text-gray-900 dark:text-white outline-none transition-colors focus:border-black focus:ring-2 focus:ring-black/10 dark:focus:border-violet-500 dark:focus:ring-violet-500/20 placeholder-gray-400 dark:placeholder-gray-500";
+const inputBase = "w-full h-10 bg-[#FAF9F5] dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg px-3 text-[16px] text-gray-900 dark:text-white outline-none transition-colors focus:border-black focus:ring-2 focus:ring-black/10 dark:focus:border-white/60 dark:focus:ring-white/20 placeholder-gray-400 dark:placeholder-gray-500";
 const labelBase = "block text-[13px] font-medium text-gray-800 dark:text-gray-200";
-const primaryBtn = "w-full h-10 bg-black hover:bg-neutral-800 dark:bg-violet-600 dark:hover:bg-violet-700 text-white rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed";
+const primaryBtn = "w-full h-10 bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed";
 const secondaryBtn = "w-full h-10 bg-white dark:bg-transparent border border-black/15 dark:border-white/15 text-gray-900 dark:text-gray-100 rounded-lg font-medium text-sm hover:bg-black/[0.03] dark:hover:bg-white/10 transition-colors";
-const linkBtn = "text-black dark:text-violet-400 font-medium text-[13px] underline underline-offset-4 hover:text-neutral-700 dark:hover:text-violet-300 transition-colors disabled:opacity-50";
+const linkBtn = "text-black dark:text-white font-medium text-[13px] underline underline-offset-4 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors disabled:opacity-50";
 
 export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
     const [mode, setMode] = useState<AuthMode>("password");
@@ -240,7 +240,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                 <div className="hidden md:flex md:w-5/12 bg-[#F7F6F2] dark:bg-[#121214] border-r border-black/5 dark:border-white/10 p-7 flex-col justify-between">
                     <div>
                         <div className="flex items-center gap-2 mb-6">
-                            <CircleDot size={20} strokeWidth={2.5} className="text-black dark:text-violet-400" />
+                            <CircleDot size={20} strokeWidth={2.5} className="text-black dark:text-white" />
                             <span 
                             //style={{ fontFamily: WORDMARK_FONT }} 
                             className="text-lg font-bold tracking-tight text-gray-900 dark:text-white">SomaGen</span>
@@ -259,7 +259,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                         <ul className="space-y-3.5">
                             {points.map((point, index) => (
                                 <li key={index} className="flex items-start gap-2.5">
-                                    <Check size={14} strokeWidth={2.5} className="mt-0.5 text-black dark:text-violet-400 shrink-0" />
+                                    <Check size={14} strokeWidth={2.5} className="mt-0.5 text-black dark:text-white shrink-0" />
                                     <p className="text-gray-700 dark:text-gray-300 text-[13px] leading-snug text-left">
                                         {point}
                                     </p>
@@ -287,7 +287,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                         {isSuccess ? (
                             /* --- SUCCESS STATE --- */
                             <div className="flex flex-col items-start justify-center py-6 animate-in fade-in duration-300">
-                                <CheckCircle2 size={32} strokeWidth={1.75} className="text-black dark:text-emerald-400 mb-3" />
+                                <CheckCircle2 size={32} strokeWidth={1.75} className="text-black dark:text-white mb-3" />
                                 <h2
                                     //style={{ fontFamily: HEADLINE_FONT }}
                                     className="text-2xl font-normal text-gray-900 dark:text-white tracking-tight mb-1"
@@ -426,7 +426,7 @@ export default function AuthSheet({ isOpen, onClose, initialPhone }: Props) {
                                                         onChange={(e) => handleOtpChange(index, e.target.value)}
                                                         onKeyDown={(e) => handleOtpKeyDown(index, e)}
                                                         onPaste={handleOtpPaste}
-                                                        className="w-full h-11 bg-[#FAF9F5] dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg text-center text-[16px] font-semibold text-gray-900 dark:text-white outline-none transition-colors focus:border-black focus:ring-2 focus:ring-black/10 dark:focus:border-violet-500 dark:focus:ring-violet-500/20"
+                                                        className="w-full h-11 bg-[#FAF9F5] dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg text-center text-[16px] font-semibold text-gray-900 dark:text-white outline-none transition-colors focus:border-black focus:ring-2 focus:ring-black/10 dark:focus:border-white/60 dark:focus:ring-white/20"
                                                     />
                                                 ))}
                                             </div>
