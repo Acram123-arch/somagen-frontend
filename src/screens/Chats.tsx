@@ -32,7 +32,7 @@ const formatChatTime = (ts: any): string => {
     });
 };
 
-const textButton = "h-9 lg:h-8 px-3 lg:px-2.5 rounded-lg text-xs sm:text-sm lg:text-[12px] font-medium transition-colors hover:bg-black/[0.05] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 disabled:opacity-40 disabled:cursor-not-allowed";
+const textButton = "h-9 lg:h-8 px-3 lg:px-2.5 rounded-lg text-xs sm:text-sm lg:text-[12px] font-medium transition-colors hover:bg-black/[0.05] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 dark:focus-visible:ring-white/40 disabled:opacity-40 disabled:cursor-not-allowed";
 
 const Chats = () => {
     const fetchAllSessions = useChatStore((state) => state.fetchAllSessions);
@@ -201,7 +201,7 @@ const Chats = () => {
                                 }}
                                 placeholder="Search your chats..."
                                 aria-label="Search your chats"
-                                className="w-full h-11 lg:h-10 pl-11 lg:pl-10 pr-11 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-white/5 text-base lg:text-[13px] text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                                className="w-full h-11 lg:h-10 pl-11 lg:pl-10 pr-11 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-white/5 text-base lg:text-[13px] text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:border-black focus:ring-2 focus:ring-black/10 dark:focus:border-white/60 dark:focus:ring-white/20"
                             />
                             {query && (
                                 <button
@@ -281,9 +281,9 @@ const Chats = () => {
                                     handleRowClick(item.id);
                                 }
                             }}
-                            className={`relative flex flex-row items-center gap-3 pl-4 pr-2 py-3 lg:py-2.5 min-h-[64px] lg:min-h-[56px] first:rounded-t-xl last:rounded-b-xl cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500/40 ${
+                            className={`relative flex flex-row items-center gap-3 pl-4 pr-2 py-3 lg:py-2.5 min-h-[64px] lg:min-h-[56px] first:rounded-t-xl last:rounded-b-xl cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black/30 dark:focus-visible:ring-white/40 ${
                                 isSelecting && isChecked
-                                    ? 'bg-violet-50 dark:bg-violet-500/10'
+                                    ? 'bg-black/[0.04] dark:bg-white/10'
                                     : 'hover:bg-black/[0.03] dark:hover:bg-white/10'
                             }`}
                         >
@@ -292,7 +292,7 @@ const Chats = () => {
                                     aria-hidden="true"
                                     className={`flex items-center justify-center shrink-0 w-5 h-5 lg:w-4 lg:h-4 rounded-md border ${
                                         isChecked
-                                            ? 'bg-violet-600 border-violet-600 text-white'
+                                            ? 'bg-black border-black text-white dark:bg-white dark:border-white dark:text-black'
                                             : 'border-black/25 dark:border-white/25'
                                     }`}
                                 >
@@ -359,14 +359,14 @@ const Chats = () => {
                     {isSearching && !isInitialLoading && sessions.length > 0 && visibleSessions.length === 0 && (
                         <div className="flex flex-col items-center py-16 gap-2 text-center px-4">
                             <p className="text-sm lg:text-[12px] text-gray-500 dark:text-gray-400 break-all">No chats match “{query.trim()}”.</p>
-                            <button className={`${textButton} text-violet-600 dark:text-violet-400`} onClick={() => setQuery("")}>Clear search</button>
+                            <button className={`${textButton} text-black dark:text-white`} onClick={() => setQuery("")}>Clear search</button>
                         </div>
                     )}
 
                     {/* Loading State */}
                     {isOnline && isInitialLoading && (
                         <div className="flex flex-col items-center justify-center py-20 gap-3">
-                            <Loader2 size={28} className="lg:w-6 lg:h-6 animate-spin text-violet-600 dark:text-violet-400" />
+                            <Loader2 size={28} className="lg:w-6 lg:h-6 animate-spin text-black dark:text-white" />
                             <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm lg:text-[12px]">Loading conversations...</p>
                         </div>
                     )}
