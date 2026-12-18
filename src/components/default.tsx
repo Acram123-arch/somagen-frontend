@@ -221,7 +221,7 @@ const bannerCopy = {
 //   muted text     #73726C / dark #B0AEA5
 //   card bg        #FFFFFF / dark #302E38   (hover #FBFAFF / dark #3A3745)
 //   chip bg        #FFFFFF / dark #34323D   (hover #F8F6FD / dark #3E3B4A)
-//   accent         violet-600 (dark: violet-500)
+//   accent         black (dark: white). The SomaGen logo tile keeps its violet.
 //   headings       font-serif
 
 const Subjects = () => {
@@ -287,9 +287,9 @@ const Subjects = () => {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setActiveFilter(f.key)}
-                                className={`shrink-0 whitespace-nowrap rounded-xl lg:rounded-lg px-3.5 py-1.5 sm:px-5 sm:py-2 lg:px-3.5 lg:py-1.5 text-sm sm:text-base lg:text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 ${
+                                className={`shrink-0 whitespace-nowrap rounded-xl lg:rounded-lg px-3.5 py-1.5 sm:px-5 sm:py-2 lg:px-3.5 lg:py-1.5 text-sm sm:text-base lg:text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/50 ${
                                     active
-                                        ? 'bg-violet-600 dark:bg-violet-500 text-white'
+                                        ? 'bg-black text-white dark:bg-white dark:text-black'
                                         : 'bg-white dark:bg-[#34323D] text-[#141413] dark:text-[#FAF9F5] hover:bg-[#F8F6FD] dark:hover:bg-[#3E3B4A]'
                                 }`}
                             >
@@ -309,7 +309,7 @@ const Subjects = () => {
                                     setSubject(item.subject);
                                     reset();
                                 }}
-                                className="group relative flex flex-col text-left bg-white dark:bg-[#302E38] hover:bg-[#FBFAFF] dark:hover:bg-[#3A3745] rounded-xl sm:rounded-[28px] lg:rounded-2xl p-1.5 sm:p-3 lg:p-2 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60"
+                                className="group relative flex flex-col text-left bg-white dark:bg-[#302E38] hover:bg-[#FBFAFF] dark:hover:bg-[#3A3745] rounded-xl sm:rounded-[28px] lg:rounded-2xl p-1.5 sm:p-3 lg:p-2 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/50"
                             >
                                 {/* Image with arrow badge */}
                                 <div className="relative w-full aspect-[16/10] rounded-lg sm:rounded-[20px] lg:rounded-xl overflow-hidden">
@@ -320,7 +320,7 @@ const Subjects = () => {
                                     />
                                     <span
                                         aria-hidden="true"
-                                        className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-7 h-7 sm:w-10 sm:h-10 lg:w-7 lg:h-7 rounded-full bg-white text-violet-700 flex items-center justify-center group-hover:bg-violet-600 group-hover:text-white transition-colors"
+                                        className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-7 h-7 sm:w-10 sm:h-10 lg:w-7 lg:h-7 rounded-full bg-white text-black flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors"
                                     >
                                         <ArrowUpRight
                                             className="w-4 h-4 sm:w-5 sm:h-5 lg:w-3.5 lg:h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
