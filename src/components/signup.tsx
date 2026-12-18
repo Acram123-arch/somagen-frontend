@@ -27,10 +27,10 @@ type UserInfo = {
 //const WORDMARK_FONT = 'Georgia, "Times New Roman", serif';
 
 // Shared look (compact). 16px text keeps iOS Safari from zooming when a field is focused.
-const inputBase = "w-full h-10 bg-[#FAF9F5] dark:bg-white/5 border rounded-lg px-3 text-[16px] text-gray-900 dark:text-white outline-none transition-colors focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 placeholder-gray-400 dark:placeholder-gray-500";
+const inputBase = "w-full h-10 bg-[#FAF9F5] dark:bg-white/5 border rounded-lg px-3 text-[16px] text-gray-900 dark:text-white outline-none transition-colors focus:border-black focus:ring-2 focus:ring-black/10 dark:focus:border-violet-500 dark:focus:ring-violet-500/20 placeholder-gray-400 dark:placeholder-gray-500";
 const labelBase = "block text-[13px] font-medium text-gray-800 dark:text-gray-200";
 const borderOk = "border-black/10 dark:border-white/10";
-const borderErr = "border-red-500";
+const borderErr = "border-black dark:border-red-500";
 
 export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Props) {
     const [firstName, setFirstName] = useState("");
@@ -183,7 +183,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                 <div className="hidden md:flex md:w-5/12 bg-[#F7F6F2] dark:bg-[#121214] border-r border-black/5 dark:border-white/10 p-7 flex-col justify-between">
                     <div>
                         <div className="flex items-center gap-2 mb-6">
-                            <CircleDot size={20} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400" />
+                            <CircleDot size={20} strokeWidth={2.5} className="text-black dark:text-violet-400" />
                             <span 
                             //style={{ fontFamily: WORDMARK_FONT }} 
                             className="text-lg font-bold tracking-tight text-gray-900 dark:text-white">SomaGen</span>
@@ -202,7 +202,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                         <ul className="space-y-3.5">
                             {points.map((point, index) => (
                                 <li key={index} className="flex flex-row justify-start items-start gap-2.5">
-                                    <Check size={14} strokeWidth={2.5} className="mt-0.5 text-violet-600 dark:text-violet-400 shrink-0" />
+                                    <Check size={14} strokeWidth={2.5} className="mt-0.5 text-black dark:text-violet-400 shrink-0" />
                                     <p className="text-gray-700 dark:text-gray-300 text-[13px] leading-snug text-left">
                                         {point}
                                     </p>
@@ -229,7 +229,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                         {isSuccess ? (
                             /* --- SUCCESS STATE --- */
                             <div className="flex flex-col items-start justify-center py-6 animate-in fade-in duration-300">
-                                <CheckCircle2 size={32} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 mb-3" />
+                                <CheckCircle2 size={32} strokeWidth={1.75} className="text-black dark:text-emerald-400 mb-3" />
                                 <h2
                                     //style={{ fontFamily: HEADLINE_FONT }}
                                     className="text-2xl font-normal text-gray-900 dark:text-white tracking-tight mb-1"
@@ -352,7 +352,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                                                 <ul className="grid grid-cols-2 gap-y-1 gap-x-3 text-[11px]">
                                                     {validatedChecks.map((check, index) => (
                                                         <li key={index} className={`flex items-center gap-1.5 transition-colors ${
-                                                            check.isPassed ? 'text-emerald-700 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'
+                                                            check.isPassed ? 'text-black font-medium dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'
                                                         }`}>
                                                             {check.isPassed
                                                                 ? <Check size={12} strokeWidth={3} className="shrink-0" />
@@ -368,9 +368,9 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
 
                                 {/* Error Message */}
                                 {apiError && (
-                                    <div role="alert" className="mt-3 px-3 py-2 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-lg flex items-start gap-2 animate-in fade-in duration-200">
-                                        <AlertCircle size={16} className="text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
-                                        <p className="text-red-700 dark:text-red-300 text-[13px] leading-snug">{apiError}</p>
+                                    <div role="alert" className="mt-3 px-3 py-2 bg-neutral-100 dark:bg-red-500/10 border border-black/20 dark:border-red-500/20 rounded-lg flex items-start gap-2 animate-in fade-in duration-200">
+                                        <AlertCircle size={16} className="text-black dark:text-red-400 shrink-0 mt-0.5" />
+                                        <p className="text-black dark:text-red-300 text-[13px] leading-snug">{apiError}</p>
                                     </div>
                                 )}
 
@@ -379,7 +379,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
                                     <button
                                         onClick={signupUser}
                                         disabled={loading}
-                                        className="w-full h-10 bg-violet-600 hover:bg-violet-700 text-white rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                                        className="w-full h-10 bg-black hover:bg-neutral-800 dark:bg-violet-600 dark:hover:bg-violet-700 text-white rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
                                         {loading ? (
                                             <div className="flex items-center gap-2">
@@ -394,7 +394,7 @@ export default function CreateUserSheet({ isOpen, onClose, onSignupSuccess }: Pr
 
                                 {/* Footer Text */}
                                 <p className="mt-3 text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
-                                    By signing up, you agree to our <a href="/terms" className="text-violet-700 dark:text-violet-400 underline underline-offset-2">Terms of use</a> and acknowledge our <a href="/privacy" className="text-violet-700 dark:text-violet-400 underline underline-offset-2">Privacy notice</a>.
+                                    By signing up, you agree to our <a href="/terms" className="text-black dark:text-violet-400 underline underline-offset-2">Terms of use</a> and acknowledge our <a href="/privacy" className="text-black dark:text-violet-400 underline underline-offset-2">Privacy notice</a>.
                                 </p>
                             </>
                         )}
