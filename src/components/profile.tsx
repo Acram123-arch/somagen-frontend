@@ -75,7 +75,7 @@ const SlidingToggle = <T extends string>({
                         aria-checked={active}
                         disabled={disabled}
                         onClick={() => !active && onChange(o.value)}
-                        className={`relative z-10 flex items-center justify-center rounded-md text-[13px] lg:text-[12px] font-medium whitespace-nowrap transition-colors active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
+                        className={`relative z-10 flex items-center justify-center rounded-md text-[13px] lg:text-[12px] font-medium whitespace-nowrap transition-colors active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 dark:focus-visible:ring-white/40 ${
                             active
                                 ? 'text-gray-900 dark:text-white'
                                 : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
@@ -287,7 +287,7 @@ const Profile = () => {
                                 <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
                                     daysLeft <= 7
                                     ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
-                                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                    : 'bg-black/[0.06] text-black dark:bg-white/10 dark:text-white'
                                 }`}>
                                     <Clock size={10} />
                                     {daysLeft}d left
@@ -353,8 +353,8 @@ const Profile = () => {
                             className={menuRow}
                         >
                             {isPro
-                                ? <Sparkles size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-violet-600 dark:text-violet-400 shrink-0" />
-                                : <Rocket size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-violet-600 dark:text-violet-400 shrink-0" />}
+                                ? <Sparkles size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-black dark:text-white shrink-0" />
+                                : <Rocket size={16} strokeWidth={1.75} className="lg:w-3.5 lg:h-3.5 text-black dark:text-white shrink-0" />}
                             <span className="text-[18px] lg:text-[13px] leading-none text-gray-500 dark:text-gray-400">{isPro ? 'Extend subscription' : 'Upgrade to Pro'}</span>
                         </button>
 
@@ -381,7 +381,7 @@ const Profile = () => {
             {/* Trigger: account card (like Claude's bottom-left user card) */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full flex items-center justify-start gap-3 lg:gap-2.5 p-2 lg:p-1.5 rounded-xl text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
+                className={`w-full flex items-center justify-start gap-3 lg:gap-2.5 p-2 lg:p-1.5 rounded-xl text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 dark:focus-visible:ring-white/40 ${
                     isOpen
                     ? 'bg-black/[0.06] dark:bg-white/10'
                     : 'hover:bg-black/[0.04] dark:hover:bg-white/5'
@@ -389,7 +389,7 @@ const Profile = () => {
                 aria-expanded={isOpen}
                 aria-haspopup="menu"
             >
-                <div className="w-9 h-9 lg:w-8 lg:h-8 rounded-full bg-violet-600 flex items-center justify-center shrink-0 font-semibold text-white text-xs lg:text-[11px] tracking-wide">
+                <div className="w-9 h-9 lg:w-8 lg:h-8 rounded-full bg-black dark:bg-white flex items-center justify-center shrink-0 font-semibold text-white dark:text-black text-xs lg:text-[11px] tracking-wide">
                     {initials || '??'}
                 </div>
 
