@@ -28,7 +28,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.m
 type ScrollMode = 'scroll' | 'single';
 
 const iconBtn =
-    'h-9 w-9 inline-flex items-center justify-center rounded-lg text-gray-700 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent transition-colors focus:outline-none focus-visible:ring-2 ring-violet-500';
+    'h-9 w-9 inline-flex items-center justify-center rounded-lg text-gray-700 dark:text-gray-200 hover:bg-black/[0.05] dark:hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent transition-colors focus:outline-none focus-visible:ring-2 ring-black dark:ring-white';
 
 // New key (v2) so users with an old saved preference also get single page as the default
 const MODE_STORAGE_KEY = 'reader-scroll-mode-v2';
@@ -326,12 +326,12 @@ const BookReader = () => {
                     </button>
                 </div>
                 <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 px-6 text-center bg-[#F7F6F2] dark:bg-[#121214]">
-                    <Lock size={28} className="text-violet-600 dark:text-violet-400" />
+                    <Lock size={28} className="text-black dark:text-white" />
                     <p className="text-[15px] font-medium text-gray-900 dark:text-white">Sign in to read this book</p>
                     <button
                         type="button"
                         onClick={() => setIsAuthOpen(true)}
-                        className="h-10 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[14px] font-medium transition-colors"
+                        className="h-10 px-5 rounded-xl bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black text-[14px] font-medium transition-colors"
                     >
                         Sign in
                     </button>
@@ -404,7 +404,7 @@ const BookReader = () => {
                         onChange={(e) => setPageInput(e.target.value)}
                         onBlur={() => setPageInput(String(page))}
                         aria-label="Go to page"
-                        className="w-12 rounded border border-black/15 dark:border-white/15 bg-transparent px-1.5 py-0.5 text-center text-gray-900 dark:text-white focus:outline-none focus-visible:ring-2 ring-violet-500"
+                        className="w-12 rounded border border-black/15 dark:border-white/15 bg-transparent px-1.5 py-0.5 text-center text-gray-900 dark:text-white focus:outline-none focus-visible:ring-2 ring-black dark:ring-white"
                     />
                     <span>/ {numPages || '–'}</span>
                 </form>
@@ -430,12 +430,12 @@ const BookReader = () => {
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search in document…"
                             aria-label="Search in document"
-                            className="w-full max-w-xs rounded-md border border-black/15 dark:border-white/15 bg-transparent px-2.5 py-1 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus-visible:ring-2 ring-violet-500"
+                            className="w-full max-w-xs rounded-md border border-black/15 dark:border-white/15 bg-transparent px-2.5 py-1 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus-visible:ring-2 ring-black dark:ring-white"
                         />
                         <button
                             type="submit"
                             disabled={!pdfDoc || isSearching}
-                            className="rounded-md bg-violet-600 px-2.5 py-1 font-medium text-white hover:bg-violet-500 disabled:opacity-40 transition-colors"
+                            className="rounded-md bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 px-2.5 py-1 font-medium text-white dark:text-black disabled:opacity-40 transition-colors"
                         >
                             {isSearching ? 'Searching…' : 'Find'}
                         </button>
