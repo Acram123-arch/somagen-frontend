@@ -49,12 +49,12 @@ export default function RoleDropdown({ value, onChange, hasError }: RoleDropdown
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 aria-haspopup="listbox"
                 aria-expanded={isDropdownOpen}
-                className={`w-full h-12 px-4 flex items-center justify-between gap-2 rounded-xl border bg-[#FAF9F5] dark:bg-white/5 text-[16px] text-left outline-none transition-colors focus:ring-2 focus:ring-violet-500/20 ${
+                className={`w-full h-10 px-3 flex items-center justify-between gap-2 rounded-lg border bg-[#FAF9F5] dark:bg-white/5 text-[16px] text-left outline-none transition-colors focus:ring-2 focus:ring-black/10 dark:focus:ring-violet-500/20 ${
                     hasError
                         ? 'border-red-500 focus:border-red-500'
                         : isDropdownOpen
-                            ? 'border-violet-500'
-                            : 'border-black/10 dark:border-white/10 focus:border-violet-500'
+                            ? 'border-black dark:border-violet-500'
+                            : 'border-black/10 dark:border-white/10 focus:border-black dark:focus:border-violet-500'
                 }`}
             >
                 {!value ? (
@@ -64,15 +64,15 @@ export default function RoleDropdown({ value, onChange, hasError }: RoleDropdown
                 )}
 
                 <ChevronDown
-                    size={18}
-                    className={`shrink-0 text-gray-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}
+                    size={16}
+                    className={`shrink-0 text-black dark:text-gray-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}
                 />
             </button>
 
             {/* Options panel */}
             {isDropdownOpen && (
-                <div className="absolute z-50 w-full mt-2 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-xl shadow-lg shadow-black/10 overflow-hidden animate-in fade-in zoom-in-95 duration-100 origin-top">
-                    <ul role="listbox" className="max-h-60 overflow-y-auto p-1.5">
+                <div className="absolute z-50 w-full mt-1.5 bg-white dark:bg-[#1c1c1f] border border-black/10 dark:border-white/10 rounded-lg shadow-lg shadow-black/10 overflow-hidden animate-in fade-in zoom-in-95 duration-100 origin-top">
+                    <ul role="listbox" className="max-h-60 overflow-y-auto p-1">
                         {roleData.map((item) => {
                             const isSelected = value === item.value;
                             return (
@@ -84,14 +84,14 @@ export default function RoleDropdown({ value, onChange, hasError }: RoleDropdown
                                         onChange(item.value); // Sends selection back to main state
                                         setIsDropdownOpen(false);
                                     }}
-                                    className={`h-10 px-3 rounded-lg cursor-pointer flex items-center justify-between text-[15px] transition-colors ${
+                                    className={`h-9 px-3 rounded-md cursor-pointer flex items-center justify-between text-sm transition-colors ${
                                         isSelected
-                                            ? 'bg-black/[0.05] dark:bg-white/10 text-gray-900 dark:text-white font-medium'
+                                            ? 'bg-black/[0.05] dark:bg-white/10 text-black dark:text-white font-medium'
                                             : 'text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
                                     }`}
                                 >
                                     {item.label}
-                                    {isSelected && <Check size={16} strokeWidth={2.5} className="text-violet-600 dark:text-violet-400" />}
+                                    {isSelected && <Check size={14} strokeWidth={2.5} className="text-black dark:text-violet-400" />}
                                 </li>
                             );
                         })}
