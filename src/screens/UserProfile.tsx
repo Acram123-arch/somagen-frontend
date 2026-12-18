@@ -44,12 +44,12 @@ const SlidingToggle = <T extends string>({
 }) => {
     const idx = options.findIndex((o) => o.value === value);
     return (
-        <div className={`relative flex p-1 rounded-lg bg-black/[0.06] dark:bg-white/10 ${disabled ? 'opacity-60' : ''}`}>
+        <div className={`relative flex p-[3px] rounded-lg bg-black/[0.06] dark:bg-white/10 ${disabled ? 'opacity-60' : ''}`}>
             {idx >= 0 && (
                 <div
-                    className="absolute top-1 bottom-1 left-1 rounded-md bg-white dark:bg-[#3f3f46] shadow-sm transition-transform duration-200 ease-out"
+                    className="absolute top-[3px] bottom-[3px] left-[3px] rounded-md bg-white dark:bg-[#3f3f46] shadow-sm transition-transform duration-200 ease-out"
                     style={{
-                        width: `calc((100% - 0.5rem) / ${options.length})`,
+                        width: `calc((100% - 6px) / ${options.length})`,
                         transform: `translateX(${idx * 100}%)`,
                     }}
                 />
@@ -60,7 +60,7 @@ const SlidingToggle = <T extends string>({
                     type="button"
                     disabled={disabled}
                     onClick={() => o.value !== value && onChange(o.value)}
-                    className={`relative z-10 flex-1 py-1.5 text-[13px] font-medium rounded-md transition-colors focus:outline-none ${
+                    className={`relative z-10 flex-1 py-1 text-[13px] font-medium rounded-md transition-colors focus:outline-none ${
                         o.value === value
                             ? 'text-gray-900 dark:text-white'
                             : 'text-gray-500 dark:text-gray-400'
@@ -89,11 +89,11 @@ const DetailRow = ({
     trailing?: ReactNode;
     last?: boolean;
 }) => (
-    <div className={`flex items-center gap-3 px-4 py-3.5 text-left ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}>
-        <Icon size={18} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+    <div className={`flex items-center gap-2.5 px-3.5 py-2.5 text-left ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}>
+        <Icon size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
         <div className="flex-1 min-w-0">
-            <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
-            <p className={`text-[15px] font-medium truncate mt-0.5 ${valueClass}`}>{value}</p>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400">{label}</p>
+            <p className={`text-sm font-medium truncate mt-0.5 ${valueClass}`}>{value}</p>
         </div>
         {trailing}
     </div>
@@ -118,10 +118,10 @@ const ToggleRow = <T extends string>({
     disabled?: boolean;
     last?: boolean;
 }) => (
-    <div className={`flex items-start gap-3 px-4 py-3.5 text-left ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}>
-        <Icon size={18} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
+    <div className={`flex items-start gap-2.5 px-3.5 py-2.5 text-left ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}>
+        <Icon size={16} strokeWidth={1.75} className="text-gray-500 dark:text-gray-400 shrink-0" />
         <div className="flex-1 min-w-0">
-            <p className="text-xs leading-[18px] text-gray-500 dark:text-gray-400 mb-2">{label}</p>
+            <p className="text-[11px] leading-4 text-gray-500 dark:text-gray-400 mb-1.5">{label}</p>
             <SlidingToggle options={options} value={value} onChange={onChange} disabled={disabled} />
         </div>
     </div>
@@ -149,11 +149,11 @@ const ActionRow = ({
 }) => (
     <button
         onClick={onClick}
-        className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors focus:outline-none ${hoverClass} ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}
+        className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors focus:outline-none ${hoverClass} ${last ? '' : 'border-b border-black/5 dark:border-white/10'}`}
     >
-        <Icon size={18} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-        <span className={`flex-1 min-w-0 text-[15px] font-medium truncate ${labelClass}`}>{label}</span>
-        {showChevron && <ChevronRight size={18} className="text-gray-400 dark:text-gray-500 shrink-0" />}
+        <Icon size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+        <span className={`flex-1 min-w-0 text-sm font-medium truncate ${labelClass}`}>{label}</span>
+        {showChevron && <ChevronRight size={16} className="text-gray-400 dark:text-gray-500 shrink-0" />}
     </button>
 );
 
@@ -293,32 +293,32 @@ const UserProfile = () => {
         <div className="flex flex-col h-full w-full bg-[#FAF9F5] dark:bg-[#09090b] md:hidden overflow-y-auto relative text-left">
 
             {/* Header (flat, back button + title on the left) */}
-            <div className="sticky top-0 z-20 flex items-center gap-1 px-3 h-14 shrink-0 bg-[#FAF9F5] dark:bg-[#09090b]">
+            <div className="sticky top-0 z-20 flex items-center gap-1 px-3 h-12 shrink-0 bg-[#FAF9F5] dark:bg-[#09090b]">
                 <button
                     onClick={() => { navigate(-1) }}
                     aria-label="Go back"
-                    className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus:outline-none"
+                    className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus:outline-none"
                 >
-                    <ChevronLeft size={22} />
+                    <ChevronLeft size={20} />
                 </button>
-                <span className="font-semibold text-gray-900 dark:text-white text-lg ml-1">Profile</span>
+                <span className="font-semibold text-gray-900 dark:text-white text-base ml-1">Profile</span>
             </div>
 
-            <div className="px-5 pb-10 space-y-8 animate-in fade-in duration-300">
+            <div className="px-4 pb-8 space-y-5 animate-in fade-in duration-300">
 
                 {/* Avatar & basic info */}
-                <div className="flex flex-col items-center pt-2">
-                    <div className="w-20 h-20 rounded-full bg-violet-600 flex items-center justify-center mb-4">
-                        <span className="font-semibold text-white text-2xl tracking-wide">{initials || '??'}</span>
+                <div className="flex flex-col items-center pt-1">
+                    <div className="w-16 h-16 rounded-full bg-black dark:bg-white flex items-center justify-center mb-3">
+                        <span className="font-semibold text-white dark:text-black text-xl tracking-wide">{initials || '??'}</span>
                     </div>
 
-                    <h2 className="text-3xl font-normal text-gray-900 dark:text-white tracking-tight">
+                    <h2 className="text-2xl font-normal text-gray-900 dark:text-white tracking-tight">
                         {userInfo?.first_name} {userInfo?.last_name}
                     </h2>
 
-                    <span className={`mt-3 inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold ${
+                    <span className={`mt-2 inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${
                         isPro
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+                            ? 'bg-black text-white dark:bg-white dark:text-black'
                             : 'bg-black/[0.06] text-gray-700 dark:bg-white/10 dark:text-gray-300'
                     }`}>
                         {plan}
@@ -326,8 +326,8 @@ const UserProfile = () => {
                 </div>
 
                 {/* Account details */}
-                <div className="space-y-2">
-                    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 px-1">
+                <div className="space-y-1.5">
+                    <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 px-1">
                         Account Details
                     </h3>
 
@@ -363,15 +363,14 @@ const UserProfile = () => {
                                 icon={Calendar}
                                 label="Active until"
                                 value={formattedExpiryDate}
-                                valueClass="text-emerald-700 dark:text-emerald-400"
                                 last
                                 trailing={
-                                    <span className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold ${
+                                    <span className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
                                         daysLeft <= 7
                                         ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
-                                        : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                        : 'bg-black/[0.06] text-black dark:bg-white/10 dark:text-white'
                                     }`}>
-                                        <Clock size={11} />
+                                        <Clock size={10} />
                                         {daysLeft}d left
                                     </span>
                                 }
@@ -380,13 +379,13 @@ const UserProfile = () => {
                     </div>
 
                     {profileError && (
-                        <p className="px-1 text-sm text-red-600 dark:text-red-400">{profileError}</p>
+                        <p className="px-1 text-xs text-red-600 dark:text-red-400">{profileError}</p>
                     )}
                 </div>
 
                 {/* User actions */}
-                <div className="space-y-2">
-                    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 px-1">
+                <div className="space-y-1.5">
+                    <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 px-1">
                         User Actions
                     </h3>
 
@@ -394,7 +393,7 @@ const UserProfile = () => {
                         <ActionRow
                             icon={isPro ? Sparkles : Rocket}
                             label={isPro ? 'Extend subscription' : 'Upgrade to Pro'}
-                            iconClass="text-violet-600 dark:text-violet-400"
+                            iconClass="text-black dark:text-white"
                             onClick={() => navigate('/subscription')}
                         />
 
@@ -429,30 +428,33 @@ const UserProfile = () => {
                     <div
                         role="dialog"
                         aria-modal="true"
-                        className="bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl shadow-xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200 text-left"
+                        aria-labelledby="logout-title"
+                        className="bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-xl shadow-xl w-full max-w-[300px] p-4 animate-in zoom-in-95 duration-200 text-left"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Log out?</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                        <h3 id="logout-title" className="text-[15px] font-semibold text-gray-900 dark:text-white">Log out?</h3>
+                        <p className="mt-1 text-[13px] leading-snug text-gray-600 dark:text-gray-400">
                             You'll need to sign in again to access your chats.
                         </p>
 
-                        <div className="flex items-center justify-end gap-2 mt-6">
+                        <div className="flex items-center justify-end gap-2 mt-3">
                             <button
+                                type="button"
                                 disabled={isLoggingOut}
                                 onClick={() => setShowLogoutConfirm(false)}
-                                className="h-10 px-4 text-sm font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
+                                className="h-8 px-3 text-[13px] font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
                             >
                                 Cancel
                             </button>
                             <button
+                                type="button"
                                 disabled={isLoggingOut}
                                 onClick={handleLogOut}
-                                className="flex items-center justify-center gap-2 h-10 px-4 text-sm font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-50 min-w-[96px]"
+                                className="flex items-center justify-center gap-1.5 h-8 px-3 min-w-[80px] text-[13px] font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-50"
                             >
                                 {isLoggingOut ? (
                                     <>
-                                        <Loader2 size={16} className="animate-spin" />
+                                        <Loader2 size={14} className="animate-spin" />
                                         Logging out
                                     </>
                                 ) : (
@@ -473,17 +475,15 @@ const UserProfile = () => {
                     <div
                         role="dialog"
                         aria-modal="true"
-                        className="bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-2xl shadow-xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200 text-left"
+                        aria-labelledby="delete-account-title"
+                        className="bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 rounded-xl shadow-xl w-full max-w-[300px] p-4 animate-in zoom-in-95 duration-200 text-left"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Delete account?</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                        <h3 id="delete-account-title" className="text-[15px] font-semibold text-gray-900 dark:text-white">Delete account?</h3>
+                        <p className="mt-1 text-[13px] leading-snug text-gray-600 dark:text-gray-400">
                             This permanently deletes your profile, chat history and subscription data. This can't be undone.
                         </p>
 
-                        <label className="block mt-4 text-sm text-gray-600 dark:text-gray-400">
-                            Type <span className="font-semibold text-gray-900 dark:text-white">DELETE</span> to confirm
-                        </label>
                         <input
                             type="text"
                             value={deleteConfirmText}
@@ -493,30 +493,33 @@ const UserProfile = () => {
                             autoComplete="off"
                             autoCorrect="off"
                             spellCheck={false}
-                            placeholder="DELETE"
-                            className="mt-2 w-full h-11 px-3 rounded-lg text-[15px] bg-white dark:bg-[#09090b] text-gray-900 dark:text-white border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50"
+                            aria-label="Type DELETE to confirm"
+                            placeholder="Type DELETE to confirm"
+                            className="mt-3 w-full h-9 px-2.5 rounded-lg text-base bg-white dark:bg-[#09090b] text-gray-900 dark:text-white border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50"
                         />
 
                         {deleteError && (
-                            <p className="mt-3 text-sm text-red-600 dark:text-red-400">{deleteError}</p>
+                            <p className="mt-2 text-xs text-red-600 dark:text-red-400">{deleteError}</p>
                         )}
 
-                        <div className="flex items-center justify-end gap-2 mt-6">
+                        <div className="flex items-center justify-end gap-2 mt-3">
                             <button
+                                type="button"
                                 disabled={isDeleting}
                                 onClick={() => setShowDeleteConfirm(false)}
-                                className="h-10 px-4 text-sm font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
+                                className="h-8 px-3 text-[13px] font-medium text-gray-700 dark:text-gray-300 border border-black/10 dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
                             >
                                 Cancel
                             </button>
                             <button
+                                type="button"
                                 disabled={isDeleting || !canDelete}
                                 onClick={handleDeleteAccount}
-                                className="flex items-center justify-center gap-2 h-10 px-4 text-sm font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed min-w-[96px]"
+                                className="flex items-center justify-center gap-1.5 h-8 px-3 min-w-[80px] text-[13px] font-medium text-white bg-red-600 hover:bg-red-700 active:scale-95 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 {isDeleting ? (
                                     <>
-                                        <Loader2 size={16} className="animate-spin" />
+                                        <Loader2 size={14} className="animate-spin" />
                                         Deleting
                                     </>
                                 ) : (
