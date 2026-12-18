@@ -48,12 +48,12 @@ export default function EducationLevelDropdown({ value, onChange, hasError }: Ed
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 aria-haspopup="listbox"
                 aria-expanded={isDropdownOpen}
-                className={`w-full h-12 px-4 flex items-center justify-between gap-2 rounded-xl border bg-[#FAF9F5] dark:bg-white/5 text-[16px] text-left outline-none transition-colors focus:ring-2 focus:ring-black/10 dark:focus:ring-violet-500/20 ${
+                className={`w-full h-12 px-4 flex items-center justify-between gap-2 rounded-xl border bg-[#FAF9F5] dark:bg-white/5 text-[16px] text-left outline-none transition-colors focus:ring-2 focus:ring-black/10 dark:focus:ring-white/20 ${
                     hasError
                         ? 'border-red-500 focus:border-red-500'
                         : isDropdownOpen
-                            ? 'border-black dark:border-violet-500'
-                            : 'border-black/10 dark:border-white/10 focus:border-black dark:focus:border-violet-500'
+                            ? 'border-black dark:border-white/60'
+                            : 'border-black/10 dark:border-white/10 focus:border-black dark:focus:border-white/60'
                 }`}
             >
                 {!value ? (
@@ -90,7 +90,7 @@ export default function EducationLevelDropdown({ value, onChange, hasError }: Ed
                                     }`}
                                 >
                                     {item.label}
-                                    {isSelected && <Check size={16} strokeWidth={2.5} className="text-black dark:text-violet-400" />}
+                                    {isSelected && <Check size={16} strokeWidth={2.5} className="text-black dark:text-white" />}
                                 </li>
                             );
                         })}
