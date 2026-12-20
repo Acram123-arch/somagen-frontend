@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 
 // CRITICAL: You must import the KaTeX CSS for the math to render correctly!
 import 'katex/dist/katex.min.css';
@@ -10,6 +12,66 @@ import 'katex/dist/katex.min.css';
 interface LLMResponseRendererProps {
     content: string;
 }
+
+// ---------------------------------------------------------------------------
+// Highlight registry (fetched once from the backend, shared by all instances)
+// ---------------------------------------------------------------------------
+type HL = { label: string; fill: string; color: string };
+type HLMap = Record<string, HL>;
+
+const API_BASE = import.meta.env.VITE_API_URL ?? ''; // adjust to your project
+
+let cache: HLMap | null = null;
+let inflight: Promise<HLMap> | null = null;
+
+const loadHighlights = (): Promise<HLMap> => {
+    if (cache) return Promise.resolve(cache);
+    if (!inflight) {
+        inflight = fetch(`${API_BASE}/highlight-styles`)
+            .then((r) => (r.ok ? r.json() : {}))
+            .then((data: HLMap) => (cache = data))
+            .catch(() => ({} as HLMap))
+            .finally(() => {
+                inflight = null;
+            });
+    }
+    return inflight;
+};
+
+const useHighlights = (): HLMap => {
+    const [hl, setHl] = useState<HLMap>(cache ?? {});
+    useEffect(() => {
+        let alive = true;
+        loadHighlights().then((m) => alive && setHl(m));
+        return () => {
+            alive = false;
+        };
+    }, []);
+    return hl;
+};
+
+// ---------------------------------------------------------------------------
+// Parser: :::code text ::: -> colored <span>. Unregistered codes stay as written.
+// ---------------------------------------------------------------------------
+const TOKEN = /:::([a-z][a-z0-9_-]*)[ \t]+(.+?)[ \t]*:::/g;
+
+const preprocess = (text: string, hl: HLMap): string =>
+    text.replace(TOKEN, (full, code: string, body: string) => {
+        const s = hl[code];
+        if (!s) return full;
+        const tag = s.label ? `<b>[${s.label}]</b> ` : '';
+        return `<span style="background-color:${s.fill};color:${s.color};padding:1px 5px;border-radius:3px;">${tag}${body}</span>`;
+    });
+
+// Allow inline styles on spans only; keep className so KaTeX classes survive
+const sanitizeSchema = {
+    ...defaultSchema,
+    attributes: {
+        ...defaultSchema.attributes,
+        '*': [...(defaultSchema.attributes?.['*'] || []), 'className'],
+        span: [...(defaultSchema.attributes?.span || []), 'style'],
+    },
+};
 
 // Reply font, set here so the renderer looks right wherever it is used
 const REPLY_FONT = '"Times New Roman", Times, serif';
@@ -46,6 +108,8 @@ const extractYoutubeData = (urlString: string) => {
 // Font size is inherited from the parent (ChatScreen sets it responsively), so it can be smaller on phones.
 // Everything wraps instead of scrolling sideways.
 const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) => {
+    const hl = useHighlights();
+
     return (
         <div
             style={{ fontFamily: REPLY_FONT }}
@@ -53,7 +117,7 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
         >
             <ReactMarkdown
                 remarkPlugins={[remarkMath, remarkGfm]}
-                rehypePlugins={[rehypeKatex]}
+                rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema], rehypeKatex]}
                 components={{
                     // Paragraphs
                     p: ({ node, ...props }) => (
@@ -116,7 +180,6 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
 
                         const { id, start_time } = extractYoutubeData(href);
 
-                        // If it's a YouTube link, render an embedded iframe
                         if (id) {
                             const src = `https://www.youtube.com/embed/${id}${start_time ? `?start=${start_time}` : ''}`;
                             return (
@@ -133,7 +196,6 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
                             );
                         }
 
-                        // Otherwise, render a standard web link
                         return (
                             <a
                                 href={href}
@@ -165,7 +227,6 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
                                 </div>
                             );
                         }
-                        // Inline code
                         return (
                             <code
                                 className="bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 px-1.5 py-0.5 rounded text-[0.85em]"
@@ -178,7 +239,7 @@ const LLMResponseRenderer: React.FC<LLMResponseRendererProps> = ({ content }) =>
                     },
                 }}
             >
-                {content}
+                {preprocess(content, hl)}
             </ReactMarkdown>
         </div>
     );
