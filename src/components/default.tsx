@@ -10,12 +10,14 @@ import EconP2 from '../assets/econ_p2.png';
 import PE from '../assets/pe.png';
 import HistP1 from '../assets/advHist1.png';
 import HistP2 from '../assets/advHist2.png';
-import { ArrowUpRight, CircleDot } from 'lucide-react';
+import { ArrowUpRight, CircleDot, ChevronLeft, ChevronRight } from 'lucide-react';
 import Ophy from '../assets/ophy.png';
 import OrdMtc from '../assets/ordMtc.png';
 import EntP1 from '../assets/entP1.png';
 import EntP2 from '../assets/entP2.png';
 import OrdBio from '../assets/ordBio.png';
+import IslamP1 from '../assets/advIslam1.png';
+import IslamP2 from '../assets/advIslam2.png';
 
 
 type Level = 'A level' | 'O level';
@@ -184,6 +186,26 @@ const data: {
         category: 'Arts',
         id: 14
     },
+    {
+        image: IslamP1,
+        subject: 'islam_1',
+        label: 'Advanced Islam P1',
+        short: 'Quran, Hadith & beliefs',
+        description: 'Study the Quran, Hadith and core Islamic beliefs, with essay practice, exam-style questions and clear explanations.',
+        level: 'A level',
+        category: 'Arts',
+        id: 15
+    },
+    {
+        image: IslamP2,
+        subject: 'islam_2',
+        label: 'Advanced Islam P2',
+        short: 'History, law & thought',
+        description: 'Explore Islamic history, jurisprudence and contemporary issues, with essay practice, exam-style questions and clear explanations.',
+        level: 'A level',
+        category: 'Arts',
+        id: 16
+    },
     // When you add O level subjects, set `level: 'O level'` and they will show up under that chip.
 ];
 
@@ -197,6 +219,9 @@ const filters = [
     { key: 'a-arts', label: 'A level Arts', test: (s: (typeof data)[number]) => s.level === 'A level' && s.category === 'Arts' },
     { key: 'o-arts', label: 'O level Arts', test: (s: (typeof data)[number]) => s.level === 'O level' && s.category === 'Arts' }
 ];
+
+// Subjects shown per page. 16 fills 8 rows on mobile (2 columns) and 4 rows on large screens (4 columns).
+const PAGE_SIZE = 16;
 
 // Banner copy by role. Falls back to the general version when the role is unknown.
 const bannerCopy = {
@@ -228,6 +253,7 @@ const Subjects = () => {
     const setSubject = useChatStore((state) => state.setSubject);
     const reset = useChatStore((state) => state.reset);
     const [activeFilter, setActiveFilter] = useState('all');
+    const [page, setPage] = useState(1);
 
     // `role` is saved on the user's profile at signup. Cast so this compiles even if
     // your UserData type doesn't list it yet (better: add `role` to UserData).
@@ -235,7 +261,17 @@ const Subjects = () => {
     const banner = role === 'STUDENT' || role === 'TEACHER' ? bannerCopy[role] : bannerCopy.DEFAULT;
 
     const currentFilter = filters.find((f) => f.key === activeFilter) ?? filters[0];
-    const visibleSubjects = data.filter(currentFilter.test);
+    const filteredSubjects = data.filter(currentFilter.test);
+
+    const totalPages = Math.max(1, Math.ceil(filteredSubjects.length / PAGE_SIZE));
+    const safePage = Math.min(page, totalPages);
+    const visibleSubjects = filteredSubjects.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+    const goToPage = (next: number) => {
+        setPage(Math.min(Math.max(next, 1), totalPages));
+        // Bring the user back to the top of the subject list.
+        document.getElementById('select-subject')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
 
     return (
         <div className="h-full flex-1 min-h-0 overflow-y-auto overscroll-contain w-full bg-[#F7F6F2] dark:bg-[#262624] text-[#141413] dark:text-[#FAF9F5] transition-colors duration-200 font-sans antialiased pb-20">
@@ -286,7 +322,10 @@ const Subjects = () => {
                                 key={f.key}
                                 type="button"
                                 aria-pressed={active}
-                                onClick={() => setActiveFilter(f.key)}
+                                onClick={() => {
+                                    setActiveFilter(f.key);
+                                    setPage(1);
+                                }}
                                 className={`shrink-0 whitespace-nowrap rounded-xl lg:rounded-lg px-3.5 py-1.5 sm:px-5 sm:py-2 lg:px-3.5 lg:py-1.5 text-sm sm:text-base lg:text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/50 ${
                                     active
                                         ? 'bg-black text-white dark:bg-white dark:text-black'
@@ -301,6 +340,7 @@ const Subjects = () => {
 
                 {/* Subjects grid: 2 columns on mobile, 4 on large screens */}
                 {visibleSubjects.length > 0 ? (
+                    <>
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-5 lg:gap-4">
                         {visibleSubjects.map((item) => (
                             <button
@@ -348,6 +388,55 @@ const Subjects = () => {
                             </button>
                         ))}
                     </div>
+
+                    {/* Pagination: only shown when there is more than one page */}
+                    {totalPages > 1 && (
+                        <nav
+                            aria-label="Subject pages"
+                            className="mt-6 sm:mt-8 lg:mt-6 flex items-center justify-center gap-1.5 sm:gap-2"
+                        >
+                            <button
+                                type="button"
+                                onClick={() => goToPage(safePage - 1)}
+                                disabled={safePage === 1}
+                                aria-label="Previous page"
+                                className="w-9 h-9 sm:w-11 sm:h-11 lg:w-9 lg:h-9 rounded-xl lg:rounded-lg flex items-center justify-center bg-white dark:bg-[#343432] hover:bg-[#F3F2ED] dark:hover:bg-[#3E3E3C] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/50"
+                            >
+                                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                            </button>
+
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => {
+                                const current = n === safePage;
+                                return (
+                                    <button
+                                        key={n}
+                                        type="button"
+                                        onClick={() => goToPage(n)}
+                                        aria-label={`Page ${n}`}
+                                        aria-current={current ? 'page' : undefined}
+                                        className={`w-9 h-9 sm:w-11 sm:h-11 lg:w-9 lg:h-9 rounded-xl lg:rounded-lg text-sm sm:text-base lg:text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/50 ${
+                                            current
+                                                ? 'bg-black text-white dark:bg-white dark:text-black'
+                                                : 'bg-white dark:bg-[#343432] text-[#141413] dark:text-[#FAF9F5] hover:bg-[#F3F2ED] dark:hover:bg-[#3E3E3C]'
+                                        }`}
+                                    >
+                                        {n}
+                                    </button>
+                                );
+                            })}
+
+                            <button
+                                type="button"
+                                onClick={() => goToPage(safePage + 1)}
+                                disabled={safePage === totalPages}
+                                aria-label="Next page"
+                                className="w-9 h-9 sm:w-11 sm:h-11 lg:w-9 lg:h-9 rounded-xl lg:rounded-lg flex items-center justify-center bg-white dark:bg-[#343432] hover:bg-[#F3F2ED] dark:hover:bg-[#3E3E3C] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/50"
+                            >
+                                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                            </button>
+                        </nav>
+                    )}
+                    </>
                 ) : (
                     <div className="rounded-xl sm:rounded-2xl bg-white dark:bg-[#30302E] px-5 py-8 text-center text-sm sm:text-base lg:text-sm text-[#73726C] dark:text-[#B0AEA5]">
                         No {currentFilter.label} subjects yet. Try another filter.
