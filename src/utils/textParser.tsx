@@ -14,23 +14,39 @@ interface LLMResponseRendererProps {
 }
 
 // ---------------------------------------------------------------------------
-// Highlight registry (fetched once from the backend, shared by all instances)
+// Highlight registry
+// Built-in defaults work with no network. The backend list (if reachable)
+// is merged on top, so new subjects' codes can be added without a rebuild.
 // ---------------------------------------------------------------------------
 type HL = { label: string; fill: string; color: string };
 type HLMap = Record<string, HL>;
 
+const DEFAULT_HL: HLMap = {
+    intro: { label: 'INTRO',  fill: '#F3E8FF', color: '#581C87' },
+    ck:    { label: 'CK',     fill: '#DBEAFE', color: '#1E3A8A' },
+    cu:    { label: 'CU',     fill: '#DCFCE7', color: '#14532D' },
+    ap:    { label: 'AP',     fill: '#FEF3C7', color: '#78350F' },
+    negck: { label: 'NEG-CK', fill: '#FEE2E2', color: '#7F1D1D' },
+    score: { label: 'SCORE',  fill: '#CFFAFE', color: '#164E63' },
+};
+
 const API_BASE = import.meta.env.VITE_API_URL ?? ''; // adjust to your project
 
-let cache: HLMap | null = null;
-let inflight: Promise<HLMap> | null = null;
+let remote: HLMap | null = null;
+let inflight: Promise<HLMap | null> | null = null;
 
-const loadHighlights = (): Promise<HLMap> => {
-    if (cache) return Promise.resolve(cache);
+const loadRemote = (): Promise<HLMap | null> => {
+    if (remote) return Promise.resolve(remote);
     if (!inflight) {
         inflight = fetch(`${API_BASE}/highlight-styles`)
-            .then((r) => (r.ok ? r.json() : {}))
-            .then((data: HLMap) => (cache = data))
-            .catch(() => ({} as HLMap))
+            .then((r) => {
+                if (!r.ok) throw new Error('bad status');
+                const type = r.headers.get('content-type') || '';
+                if (!type.includes('application/json')) throw new Error('not json');
+                return r.json();
+            })
+            .then((data: HLMap) => (remote = data)) // cache real success only
+            .catch(() => null)                      // failures are not cached
             .finally(() => {
                 inflight = null;
             });
@@ -39,10 +55,12 @@ const loadHighlights = (): Promise<HLMap> => {
 };
 
 const useHighlights = (): HLMap => {
-    const [hl, setHl] = useState<HLMap>(cache ?? {});
+    const [hl, setHl] = useState<HLMap>({ ...DEFAULT_HL, ...(remote ?? {}) });
     useEffect(() => {
         let alive = true;
-        loadHighlights().then((m) => alive && setHl(m));
+        loadRemote().then((m) => {
+            if (alive && m) setHl({ ...DEFAULT_HL, ...m });
+        });
         return () => {
             alive = false;
         };
