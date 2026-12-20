@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
-import { BookOpen, Lock, Search } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Lock, Search } from 'lucide-react';
 import { db } from '../utils/firebase'; // <-- adjust to where your firebase.ts lives
 import AuthGate from '../components/authSheet';
 import { useAuthStore } from '../components/state';
@@ -16,6 +16,9 @@ export type Book = {
     coverUrl?: string;
     pdfUrl: string;
 };
+
+// Books shown per page. 12 divides evenly into the 2, 3 and 4 column layouts.
+const PAGE_SIZE = 12;
 
 // Turns a Firebase error code into a message the reader can act on
 const libraryErrorMessage = (code?: string) => {
@@ -34,6 +37,19 @@ const libraryErrorMessage = (code?: string) => {
     }
 };
 
+// Page numbers to show, with '…' where pages are skipped, e.g. 1 … 4 5 6 … 12
+const getPageItems = (current: number, total: number): (number | '…')[] => {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const items: (number | '…')[] = [1];
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+    if (start > 2) items.push('…');
+    for (let n = start; n <= end; n++) items.push(n);
+    if (end < total - 1) items.push('…');
+    items.push(total);
+    return items;
+};
+
 const LEVELS = ['All', 'O level', 'A level'] as const;
 const CATEGORIES = ['All', 'Sciences', 'Arts'] as const;
 
@@ -49,6 +65,9 @@ const Chip = ({ label, active, onClick }: { label: string; active: boolean; onCl
         {label}
     </button>
 );
+
+const pageBtnBase =
+    'h-9 min-w-9 px-2 rounded-xl text-[13px] font-medium border transition-colors duration-150 flex items-center justify-center focus:outline-none focus-visible:ring-2 ring-black dark:ring-white';
 
 const BookCard = ({ book, onOpen }: { book: Book; onOpen: () => void }) => (
     <button
@@ -86,6 +105,7 @@ const BookCard = ({ book, onOpen }: { book: Book; onOpen: () => void }) => (
 
 const Library = () => {
     const navigate = useNavigate();
+    const scrollRef = useRef<HTMLDivElement>(null);
     const [books, setBooks] = useState<Book[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -95,6 +115,7 @@ const Library = () => {
     const [level, setLevel] = useState<(typeof LEVELS)[number]>('All');
     const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All');
     const [search, setSearch] = useState('');
+    const [page, setPage] = useState(1);
 
     // Keep auth state fresh. Remove if you already call fetchUser higher up.
     useEffect(() => {
@@ -142,8 +163,25 @@ const Library = () => {
         );
     }, [books, level, category, search]);
 
+    // Go back to page 1 whenever the filters or search change
+    useEffect(() => {
+        setPage(1);
+    }, [level, category, search]);
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const safePage = Math.min(page, totalPages);
+    const pageBooks = useMemo(
+        () => filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+        [filtered, safePage],
+    );
+
+    const goToPage = (next: number) => {
+        setPage(Math.min(Math.max(next, 1), totalPages));
+        scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     return (
-        <div className="h-full overflow-y-auto">
+        <div ref={scrollRef} className="h-full overflow-y-auto">
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-2 md:pt-8 pb-10">
                 <p className="text-[14px] text-gray-500 dark:text-gray-400">Pick a book and read it right here.</p>
 
@@ -199,11 +237,66 @@ const Library = () => {
                             No books match these filters. Try clearing a filter or the search.
                         </p>
                     ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-7">
-                            {filtered.map((b) => (
-                                <BookCard key={b.id} book={b} onOpen={() => navigate(`/library/${b.id}`)} />
-                            ))}
-                        </div>
+                        <>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-7">
+                                {pageBooks.map((b) => (
+                                    <BookCard key={b.id} book={b} onOpen={() => navigate(`/library/${b.id}`)} />
+                                ))}
+                            </div>
+
+                            {/* Pagination: only shown when there is more than one page */}
+                            {totalPages > 1 && (
+                                <nav aria-label="Library pages" className="mt-8 flex flex-col items-center gap-2">
+                                    <div className="flex items-center justify-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => goToPage(safePage - 1)}
+                                            disabled={safePage === 1}
+                                            aria-label="Previous page"
+                                            className={`${pageBtnBase} border-black/10 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5 disabled:opacity-40 disabled:pointer-events-none`}
+                                        >
+                                            <ChevronLeft size={16} aria-hidden="true" />
+                                        </button>
+
+                                        {getPageItems(safePage, totalPages).map((item, i) =>
+                                            item === '…' ? (
+                                                <span key={`gap-${i}`} className="px-1 text-gray-400" aria-hidden="true">
+                                                    …
+                                                </span>
+                                            ) : (
+                                                <button
+                                                    key={item}
+                                                    type="button"
+                                                    onClick={() => goToPage(item)}
+                                                    aria-label={`Page ${item}`}
+                                                    aria-current={item === safePage ? 'page' : undefined}
+                                                    className={`${pageBtnBase} ${
+                                                        item === safePage
+                                                            ? 'bg-black border-black text-white dark:bg-white dark:border-white dark:text-black'
+                                                            : 'border-black/10 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5'
+                                                    }`}
+                                                >
+                                                    {item}
+                                                </button>
+                                            ),
+                                        )}
+
+                                        <button
+                                            type="button"
+                                            onClick={() => goToPage(safePage + 1)}
+                                            disabled={safePage === totalPages}
+                                            aria-label="Next page"
+                                            className={`${pageBtnBase} border-black/10 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:bg-black/[0.04] dark:hover:bg-white/5 disabled:opacity-40 disabled:pointer-events-none`}
+                                        >
+                                            <ChevronRight size={16} aria-hidden="true" />
+                                        </button>
+                                    </div>
+                                    <p className="text-[12.5px] text-gray-500 dark:text-gray-400">
+                                        Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length} books
+                                    </p>
+                                </nav>
+                            )}
+                        </>
                     )}
                 </div>
             </div>
