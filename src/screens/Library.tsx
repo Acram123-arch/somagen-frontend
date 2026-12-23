@@ -17,8 +17,23 @@ export type Book = {
     pdfUrl: string;
 };
 
-// Books shown per page. 12 divides evenly into the 2, 3 and 4 column layouts.
-const PAGE_SIZE = 12;
+// Books per page: 15 on large screens (3 rows of 5), otherwise 12 (even in 2, 3 and 4 columns)
+const LARGE_SCREEN = '(min-width: 1280px)'; // Tailwind's xl, where the grid has 5 columns
+const getPageSize = () => (window.matchMedia(LARGE_SCREEN).matches ? 15 : 12);
+
+const usePageSize = () => {
+    const [pageSize, setPageSize] = useState(getPageSize);
+
+    useEffect(() => {
+        const media = window.matchMedia(LARGE_SCREEN);
+        const update = () => setPageSize(getPageSize());
+        update();
+        media.addEventListener('change', update);
+        return () => media.removeEventListener('change', update);
+    }, []);
+
+    return pageSize;
+};
 
 // Turns a Firebase error code into a message the reader can act on
 const libraryErrorMessage = (code?: string) => {
@@ -116,6 +131,7 @@ const Library = () => {
     const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All');
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
+    const pageSize = usePageSize();
 
     // Keep auth state fresh. Remove if you already call fetchUser higher up.
     useEffect(() => {
@@ -168,11 +184,11 @@ const Library = () => {
         setPage(1);
     }, [level, category, search]);
 
-    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
     const safePage = Math.min(page, totalPages);
     const pageBooks = useMemo(
-        () => filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
-        [filtered, safePage],
+        () => filtered.slice((safePage - 1) * pageSize, safePage * pageSize),
+        [filtered, safePage, pageSize],
     );
 
     const goToPage = (next: number) => {
@@ -211,7 +227,7 @@ const Library = () => {
                 <div className="mt-6">
                     {loading ? (
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-7">
-                            {Array.from({ length: 10 }).map((_, i) => (
+                            {Array.from({ length: pageSize }).map((_, i) => (
                                 <div key={i} className="aspect-[3/4] rounded-xl bg-black/[0.05] dark:bg-white/5 animate-pulse" />
                             ))}
                         </div>
@@ -292,7 +308,7 @@ const Library = () => {
                                         </button>
                                     </div>
                                     <p className="text-[12.5px] text-gray-500 dark:text-gray-400">
-                                        Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length} books
+                                        Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filtered.length)} of {filtered.length} books
                                     </p>
                                 </nav>
                             )}
