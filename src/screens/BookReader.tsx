@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { db } from '../utils/firebase'; // <-- adjust to where your firebase.ts lives
 import AuthGate from '../components/authSheet';
+import BookOpeningLoader from '../components/BookOpeningLoader';
 import { useAuthStore } from '../components/state';
 import type { Book } from './Library';
 
@@ -43,6 +44,7 @@ const BookReader = () => {
 
     const [book, setBook] = useState<Book | null>(null);
     const [error, setError] = useState('');
+    const [ready, setReady] = useState(false); // true once the first page is drawn
     const [pdfDoc, setPdfDoc] = useState<pdfjs.PDFDocumentProxy | null>(null);
     const [numPages, setNumPages] = useState(0);
     const [page, setPage] = useState(1);
@@ -71,6 +73,9 @@ const BookReader = () => {
     const initialScrollDoneRef = useRef(false);
     const searchRunIdRef = useRef(0);
     const storageKey = `reader-page:${bookId}`;
+
+    // Show the loader again when a different book is opened
+    useEffect(() => setReady(false), [bookId]);
 
     // Keep the auth state fresh (same pattern as ChatScreen). Remove if called higher up.
     useEffect(() => {
@@ -486,76 +491,82 @@ const BookReader = () => {
             )}
 
             {/* Page area */}
-            <div ref={boxRef} className="flex-1 min-h-0 overflow-auto bg-[#F7F6F2] dark:bg-[#121214]">
-                {error ? (
-                    <p className="p-6 text-[14px] text-red-600 dark:text-red-400">{error}</p>
-                ) : !book ? (
-                    <p className="p-6 text-[14px] text-gray-500 dark:text-gray-400">Opening book…</p>
-                ) : (
-                    <div className="flex flex-col items-center py-4 px-3" style={{ minWidth: 'fit-content' }}>
-                        <Document
-                            file={book.pdfUrl}
-                            onLoadSuccess={(loadedPdf) => {
-                                setPdfDoc(loadedPdf);
-                                setNumPages(loadedPdf.numPages);
-                                const target = Math.min(page, loadedPdf.numPages);
-                                setPage(target);
-                                setPageInput(String(target));
+            <div className="relative flex-1 min-h-0 flex flex-col">
+                {!ready && !error && <BookOpeningLoader key={bookId} />}
 
-                                if (isScroll) {
-                                    requestAnimationFrame(() => {
-                                        if (target > 1) {
-                                            pageRefs.current[target]?.scrollIntoView({ block: 'start' });
-                                        }
+                <div ref={boxRef} className="flex-1 min-h-0 overflow-auto bg-[#F7F6F2] dark:bg-[#121214]">
+                    {error ? (
+                        <p className="p-6 text-[14px] text-red-600 dark:text-red-400">{error}</p>
+                    ) : !book ? null : (
+                        <div className="flex flex-col items-center py-4 px-3" style={{ minWidth: 'fit-content' }}>
+                            <Document
+                                file={book.pdfUrl}
+                                onLoadSuccess={(loadedPdf) => {
+                                    setPdfDoc(loadedPdf);
+                                    setNumPages(loadedPdf.numPages);
+                                    const target = Math.min(page, loadedPdf.numPages);
+                                    setPage(target);
+                                    setPageInput(String(target));
+
+                                    if (isScroll) {
+                                        requestAnimationFrame(() => {
+                                            if (target > 1) {
+                                                pageRefs.current[target]?.scrollIntoView({ block: 'start' });
+                                            }
+                                            initialScrollDoneRef.current = true;
+                                        });
+                                    } else {
                                         initialScrollDoneRef.current = true;
-                                    });
-                                } else {
-                                    initialScrollDoneRef.current = true;
-                                }
-                            }}
-                            onLoadError={(e) => {
-                                console.error(e);
-                                setError("Couldn't load the PDF. Ask support to check the file link.");
-                            }}
-                            loading={<p className="p-6 text-[14px] text-gray-500 dark:text-gray-400">Loading pages…</p>}
-                            className="flex flex-col items-center gap-4"
-                        >
-                            {isScroll ? (
-                                Array.from({ length: numPages }, (_, index) => {
-                                    const pageNumber = index + 1;
-                                    return (
-                                        <div
-                                            key={pageNumber}
-                                            ref={(el) => {
-                                                pageRefs.current[pageNumber] = el;
-                                            }}
-                                            data-page-number={pageNumber}
-                                            className="scroll-mt-4"
-                                        >
-                                            <Page
-                                                pageNumber={pageNumber}
-                                                width={pageWidth}
-                                                renderTextLayer={true}
-                                                customTextRenderer={customTextRenderer}
-                                                renderAnnotationLayer={false}
-                                                className="shadow-md bg-white"
-                                            />
-                                        </div>
-                                    );
-                                })
-                            ) : (
-                                <Page
-                                    pageNumber={page}
-                                    width={pageWidth}
-                                    renderTextLayer={true}
-                                    customTextRenderer={customTextRenderer}
-                                    renderAnnotationLayer={false}
-                                    className="shadow-md bg-white"
-                                />
-                            )}
-                        </Document>
-                    </div>
-                )}
+                                    }
+                                }}
+                                onLoadError={(e) => {
+                                    console.error(e);
+                                    setError("Couldn't load the PDF. Ask support to check the file link.");
+                                }}
+                                loading={null}
+                                className="flex flex-col items-center gap-4"
+                            >
+                                {isScroll ? (
+                                    Array.from({ length: numPages }, (_, index) => {
+                                        const pageNumber = index + 1;
+                                        return (
+                                            <div
+                                                key={pageNumber}
+                                                ref={(el) => {
+                                                    pageRefs.current[pageNumber] = el;
+                                                }}
+                                                data-page-number={pageNumber}
+                                                className="scroll-mt-4"
+                                            >
+                                                <Page
+                                                    pageNumber={pageNumber}
+                                                    width={pageWidth}
+                                                    renderTextLayer={true}
+                                                    customTextRenderer={customTextRenderer}
+                                                    renderAnnotationLayer={false}
+                                                    onRenderSuccess={() => setReady(true)}
+                                                    onRenderError={() => setReady(true)}
+                                                    className="shadow-md bg-white"
+                                                />
+                                            </div>
+                                        );
+                                    })
+                                ) : (
+                                    <Page
+                                        pageNumber={page}
+                                        width={pageWidth}
+                                        renderTextLayer={true}
+                                        customTextRenderer={customTextRenderer}
+                                        renderAnnotationLayer={false}
+                                        onRenderSuccess={() => setReady(true)}
+                                        onRenderError={() => setReady(true)}
+                                        className="shadow-md bg-white"
+                                    />
+                                )}
+                            </Document>
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );
