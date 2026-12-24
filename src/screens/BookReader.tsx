@@ -20,6 +20,7 @@ import {
 import { db } from '../utils/firebase'; // <-- adjust to where your firebase.ts lives
 import AuthGate from '../components/authSheet';
 import BookOpeningLoader from '../components/BookOpeningLoader';
+import EpubReader from '../components/EpubReader';
 import { useAuthStore } from '../components/state';
 import type { Book } from './Library';
 
@@ -91,12 +92,14 @@ const BookReader = () => {
 
     // Persist scroll vs. single-page preference
     useEffect(() => {
+        // The EPUB reader saves this preference itself
+        if (book && /\.epub($|\?)/i.test(book.pdfUrl)) return;
         try {
             localStorage.setItem(MODE_STORAGE_KEY, scrollMode);
         } catch { /* storage unavailable */ }
-    }, [scrollMode]);
+    }, [scrollMode, book]);
 
-    // Load book metadata (only once signed in, so guests never receive the PDF link)
+    // Load book metadata (only once signed in, so guests never receive the file link)
     const uid = user?.uid;
     useEffect(() => {
         if (!bookId || !uid) return;
@@ -343,6 +346,19 @@ const BookReader = () => {
                 </div>
                 <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
             </div>
+        );
+    }
+
+    // EPUB books get their own reader
+    if (book && book.id === bookId && /\.epub($|\?)/i.test(book.pdfUrl)) {
+        return (
+            <EpubReader
+                key={book.id}
+                bookId={book.id}
+                title={book.title}
+                url={book.pdfUrl}
+                onBack={() => navigate('/library')}
+            />
         );
     }
 
