@@ -11,10 +11,9 @@ api.interceptors.request.use(
         const user = auth.currentUser;
 
         if(user){
-            const token = await user.getIdToken(true);
+            const token = await user.getIdToken();
             if (config.headers){
             config.headers.Authorization = `Bearer ${token}`;
-            config.headers['ngrok-skip-browser-warning'] = '69420';
         };
         }
         return config;
