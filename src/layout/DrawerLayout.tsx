@@ -3,6 +3,7 @@ import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { MessageSquare, Menu, CircleDot, X, SquarePen, ChevronDown, ChevronRight, MessageCircle, Mail, Megaphone, ExternalLink, Sparkles, Rocket, Lock, BookOpen } from 'lucide-react';
 import { useAuthStore, useChatStore } from '../components/state';
 import Profile from '../components/profile';
+import AuthGate from '../components/authSheet';
 
 // --- SUPPORT CONTACT CONFIG: replace with your real details ---
 const SUPPORT_WHATSAPP_NUMBER = "256787361011"; // international format, digits only (no +, spaces or dashes)
@@ -91,6 +92,7 @@ const DrawerLayout = (
     const { user, userInfo, fetchUser, isSideBarOpen, setIsSideBarOpen } = useAuthStore();
 
     const navigate = useNavigate();
+    const [authGateOpen, setAuthGateOpen] = useState(false);
     const location = useLocation();
     const isLibrary = location.pathname.startsWith('/library');
 
@@ -98,6 +100,9 @@ const DrawerLayout = (
     const isPaid = ["ACTIVE", "COMPLETED"].includes(String(userInfo?.subscription_status ?? "").trim().toUpperCase());
     const isPro = isPaid;
     const initials = `${userInfo?.first_name?.[0] || ''}${userInfo?.last_name?.[0] || ''}`.toUpperCase();
+
+    // Chats is locked for guests and free plans
+    const chatsLocked = !user || !isPaid;
 
     // Load the app font once (Google Fonts) and make nested `font-sans` elements
     // (e.g. the Profile dropdown) inherit it instead of the system stack.
@@ -193,6 +198,12 @@ const DrawerLayout = (
         navigate("/");
     };
 
+    const handleChats = () => {
+        setIsSideBarOpen(false);
+        if (!user) setAuthGateOpen(true);
+        else navigate(isPaid ? "/chats" : "/subscription");
+    };
+
     const isHome = location.pathname === '/';
     const isChats = location.pathname === '/chats';
     const isUserPage = location.pathname === '/user';
@@ -240,13 +251,13 @@ const DrawerLayout = (
                 <div className="flex items-center justify-between h-12 px-[18px] w-full shrink-0">
                     <div className="flex items-center gap-2">
                         <CircleDot size={22} strokeWidth={3} className="md:w-[18px] md:h-[18px] text-violet-600 dark:text-violet-400" />
-                        <span 
-                        //style={{ fontFamily: GEORGIA }} 
+                        <span
+                        //style={{ fontFamily: GEORGIA }}
                         className="text-[20px] md:text-[17px] font-bold leading-none tracking-tight text-gray-900 dark:text-white">SomaGen</span>
                     </div>
 
                     {/* Close button for Mobile */}
-                    <button 
+                    <button
                         className="md:hidden p-2 -mr-2 rounded-lg text-gray-500 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
                         onClick={() => setIsSideBarOpen(false)}
                         aria-label="Close menu"
@@ -267,17 +278,16 @@ const DrawerLayout = (
                             <span className={`text-[14px] md:text-[13px] leading-none ${labelColor}`}>New chat</span>
                         </button>
 
-                        {/* Chats: visible to everyone, locked for free plans (sends them to /subscription) */}
-                        {user && (
-                            <button
-                                onClick={() => navigate(isPaid ? "/chats" : "/subscription")}
-                                className={`${rowBase} ${isChats ? rowActive : rowIdle}`}
-                            >
-                                <MessageSquare size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
-                                <span className={`flex-1 text-left text-[14px] md:text-[13px] leading-none ${labelColor}`}>Chats</span>
-                                {!isPaid && <Lock size={12} className="md:w-[11px] md:h-[11px] text-gray-400 shrink-0" />}
-                            </button>
-                        )}
+                        {/* Chats: visible to everyone, locked for guests and free plans */}
+                        <button
+                            onClick={handleChats}
+                            className={`${rowBase} ${isChats ? rowActive : rowIdle}`}
+                        >
+                            <MessageSquare size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
+                            <span className={`flex-1 text-left text-[14px] md:text-[13px] leading-none ${labelColor}`}>Chats</span>
+                            {chatsLocked && <Lock size={12} aria-label="Locked" className="md:w-[11px] md:h-[11px] text-gray-400 shrink-0" />}
+                        </button>
+
                         <button onClick={() => navigate('/library')} className={`${rowBase} ${isLibrary ? rowActive : rowIdle}`}>
                             <BookOpen size={16} strokeWidth={1.75} className={`shrink-0 ${iconClass}`} />
                             <span className={`flex-1 text-left text-[14px] md:text-[13px] leading-none ${labelColor}`}>Library</span>
@@ -391,6 +401,9 @@ const DrawerLayout = (
                     <Outlet/>
                 </div>
             </main>
+
+            {/* Sign-in popup for guests */}
+            <AuthGate isOpen={authGateOpen} onClose={() => setAuthGateOpen(false)} />
 
         </div>
     );
