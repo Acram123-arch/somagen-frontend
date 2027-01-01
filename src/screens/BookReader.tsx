@@ -10,7 +10,6 @@ import {
     ChevronRight,
     ChevronUp,
     FileText,
-    Lock,
     Minus,
     Plus,
     Rows2,
@@ -18,7 +17,6 @@ import {
     X,
 } from 'lucide-react';
 import { db } from '../utils/firebase'; // <-- adjust to where your firebase.ts lives
-import AuthGate from '../components/authSheet';
 import BookOpeningLoader from '../components/BookOpeningLoader';
 import EpubReader from '../components/EpubReader';
 import { useAuthStore } from '../components/state';
@@ -40,8 +38,7 @@ const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\
 const BookReader = () => {
     const { bookId } = useParams();
     const navigate = useNavigate();
-    const { user, fetchUser } = useAuthStore();
-    const [isAuthOpen, setIsAuthOpen] = useState(false);
+    const { fetchUser } = useAuthStore();
 
     const [book, setBook] = useState<Book | null>(null);
     const [error, setError] = useState('');
@@ -84,12 +81,6 @@ const BookReader = () => {
         return () => unsubscribe();
     }, [fetchUser]);
 
-    // Open the sign-in sheet right away for guests who land here directly
-    useEffect(() => {
-        if (!user) setIsAuthOpen(true);
-        else setIsAuthOpen(false);
-    }, [user]);
-
     // Persist scroll vs. single-page preference
     useEffect(() => {
         // The EPUB reader saves this preference itself
@@ -99,10 +90,9 @@ const BookReader = () => {
         } catch { /* storage unavailable */ }
     }, [scrollMode, book]);
 
-    // Load book metadata (only once signed in, so guests never receive the file link)
-    const uid = user?.uid;
+    // Load book metadata (guests included)
     useEffect(() => {
-        if (!bookId || !uid) return;
+        if (!bookId) return;
         (async () => {
             try {
                 const snap = await getDoc(doc(db, 'books', bookId));
@@ -113,7 +103,7 @@ const BookReader = () => {
                 setError("Couldn't open this book. Check your connection and try again.");
             }
         })();
-    }, [bookId, uid]);
+    }, [bookId]);
 
     // Resume where the reader stopped
     useEffect(() => {
@@ -323,31 +313,6 @@ const BookReader = () => {
 
     const pageWidth = Math.max(220, Math.min(boxWidth - 24, 900)) * zoom;
     const isScroll = scrollMode === 'scroll';
-
-    // Guests: show a sign-in prompt instead of the reader
-    if (!user) {
-        return (
-            <div className="h-full flex flex-col min-h-0">
-                <div className="shrink-0 flex items-center gap-1 px-2 sm:px-4 h-12 border-b border-black/5 dark:border-white/10 bg-white dark:bg-[#09090b]">
-                    <button onClick={() => navigate('/library')} className={iconBtn} aria-label="Back to library">
-                        <ArrowLeft size={18} />
-                    </button>
-                </div>
-                <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 px-6 text-center bg-[#F7F6F2] dark:bg-[#121214]">
-                    <Lock size={28} className="text-black dark:text-white" />
-                    <p className="text-[15px] font-medium text-gray-900 dark:text-white">Sign in to read this book</p>
-                    <button
-                        type="button"
-                        onClick={() => setIsAuthOpen(true)}
-                        className="h-10 px-5 rounded-xl bg-black hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black text-[14px] font-medium transition-colors"
-                    >
-                        Sign in
-                    </button>
-                </div>
-                <AuthGate isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
-            </div>
-        );
-    }
 
     // EPUB books get their own reader
     if (book && book.id === bookId && /\.epub($|\?)/i.test(book.pdfUrl)) {
